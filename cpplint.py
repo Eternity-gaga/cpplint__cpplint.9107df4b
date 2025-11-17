@@ -983,57 +983,92 @@ class ErrorSuppressions:
             return f"[{self.begin}-{self.end}]"
 
         def __contains__(self, obj):
-            return self.begin <= obj <= self.end
+            if isinstance(obj, int):
+                return self.begin <= obj <= self.end
+            return False
 
         def ContainsRange(self, other):
             return self.begin <= other.begin and self.end >= other.end
 
     def __init__(self):
-        self._suppressions = collections.defaultdict(list)
-        self._open_block_suppression = None
+        self._global_suppressions = set()  # Categories suppressed for entire file
+        self._line_suppressions = collections.defaultdict(set)  # {linenum: set(categories)}
+        self._block_suppressions = collections.defaultdict(list)  # {category: [LineRange]}
+        self._open_blocks = {}  # {category: start_linenum}
+        self._open_block_start = -1
 
     def _AddSuppression(self, category, line_range):
-        suppressed = self._suppressions[category]
-        if not (suppressed and suppressed[-1].ContainsRange(line_range)):
-            suppressed.append(line_range)
+        """Add a suppression range for a category"""
+        if category is None:  # Suppress all categories
+            for existing_category in list(self._block_suppressions.keys()):
+                self._block_suppressions[existing_category].append(line_range)
+        else:
+            self._block_suppressions[category].append(line_range)
 
     def GetOpenBlockStart(self):
         """:return: The start of the current open block or `-1` if there is not an open block"""
-        return self._open_block_suppression.begin if self._open_block_suppression else -1
+        return self._open_block_start
 
     def AddGlobalSuppression(self, category):
         """Add a suppression for `category` which is suppressed for the whole file"""
-        self._AddSuppression(category, self.LineRange(0, math.inf))
+        self._global_suppressions.add(category)
 
     def AddLineSuppression(self, category, linenum):
         """Add a suppression for `category` which is suppressed only on `linenum`"""
-        self._AddSuppression(category, self.LineRange(linenum, linenum))
+        if category is None:  # Suppress all categories
+            self._line_suppressions[linenum] = None
+        else:
+            if self._line_suppressions[linenum] is not None:
+                self._line_suppressions[linenum].add(category)
 
     def StartBlockSuppression(self, category, linenum):
         """Start a suppression block for `category` on `linenum`. inclusive"""
-        if self._open_block_suppression is None:
-            self._open_block_suppression = self.LineRange(linenum, math.inf)
-        self._AddSuppression(category, self._open_block_suppression)
+        self._open_blocks[category] = linenum
+        self._open_block_start = linenum
 
     def EndBlockSuppression(self, linenum):
         """End the current block suppression on `linenum`. inclusive"""
-        if self._open_block_suppression:
-            self._open_block_suppression.end = linenum
-            self._open_block_suppression = None
+        for category, start_linenum in self._open_blocks.items():
+            self._AddSuppression(category, self.LineRange(start_linenum, linenum))
+        self._open_blocks.clear()
+        self._open_block_start = -1
 
     def IsSuppressed(self, category, linenum):
         """:return: `True` if `category` is suppressed for `linenum`"""
-        suppressed = self._suppressions[category] + self._suppressions[None]
-        return any(linenum in lr for lr in suppressed)
+        # Check global suppressions first
+        if category in self._global_suppressions:
+            return True
+
+        # Check line-specific suppressions
+        line_suppressions = self._line_suppressions.get(linenum, set())
+        if line_suppressions is None:  # None means suppress all categories
+            return True
+        if category in line_suppressions:
+            return True
+
+        # Check block suppressions
+        for line_range in self._block_suppressions.get(category, []):
+            if linenum in line_range:
+                return True
+
+        # Check if any category is suppressed (None in block_suppressions)
+        for line_range in self._block_suppressions.get(None, []):
+            if linenum in line_range:
+                return True
+
+        return False
 
     def HasOpenBlock(self):
         """:return: `True` if a block suppression was started but not ended"""
-        return self._open_block_suppression is not None
+        return bool(self._open_blocks)
 
     def Clear(self):
         """Clear all current error suppressions"""
-        self._suppressions.clear()
-        self._open_block_suppression = None
+        self._global_suppressions.clear()
+        self._line_suppressions.clear()
+        self._block_suppressions.clear()
+        self._open_blocks.clear()
+        self._open_block_start = -1
 
 
 _error_suppressions = ErrorSuppressions()  # type: ignore[assignment]
