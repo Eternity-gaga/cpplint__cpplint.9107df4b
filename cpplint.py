@@ -1150,20 +1150,7 @@ def ParseNolintSuppressions(filename, raw_line, linenum, error):
         if categories in (None, "(*)"):  # => "suppress all"
             ProcessCategory(None)
         elif categories.startswith("(") and categories.endswith(")"):
-            for category in {c.strip() for c in categories[1:-1].split(",")}:
-                if category in _ERROR_CATEGORIES:
-                    ProcessCategory(category)
-                elif any(c for c in _OTHER_NOLINT_CATEGORY_PREFIXES if category.startswith(c)):
-                    # Ignore any categories from other tools.
-                    pass
-                elif category not in _LEGACY_ERROR_CATEGORIES:
-                    error(
-                        filename,
-                        linenum,
-                        "readability/nolint",
-                        5,
-                        f"Unknown NOLINT error category: {category}",
-                    )
+            pass
 
 
 def ProcessGlobalSuppresions(lines):
