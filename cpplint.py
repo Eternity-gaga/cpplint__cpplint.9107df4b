@@ -3265,7 +3265,8 @@ class NestingState:
         Returns:
           True if the top of the stack is a block containing inline ASM.
         """
-        return self.stack and self.stack[-1].inline_asm != _NO_ASM
+        return (self.stack and hasattr(self.stack[-1], 'inline_asm') and
+                self.stack[-1].inline_asm in (_INSIDE_ASM, _BLOCK_ASM))
 
     def InTemplateArgumentList(self, clean_lines, linenum, pos):
         """Check if current position is inside template argument list.
