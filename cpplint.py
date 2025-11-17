@@ -1808,7 +1808,7 @@ class FileInfo:
 
     def NoExtension(self):
         """File has no source file extension."""
-        return "/".join(self.Split()[0:2])
+        return not _IsSourceExtension(self.Extension()[1:])
 
     def IsSource(self):
         """File has a source file extension."""
