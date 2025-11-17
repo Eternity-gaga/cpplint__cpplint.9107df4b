@@ -576,36 +576,25 @@ void libvlc_InternalDestroy( libvlc_int_t *p_libvlc )
  * Parse command line for input files as well as their associated options.
  * An option always follows its associated input and begins with a ":".
  *****************************************************************************/
-static void GetFilenames( libvlc_int_t *p_vlc, unsigned n,
-                          const char *const args[] )
-{
-    while( n > 0 )
-    {
-        /* Count the input options */
-        unsigned i_options = 0;
-
-        while( args[--n][0] == ':' )
-        {
-            i_options++;
-            if( n == 0 )
-            {
-                msg_Warn( p_vlc, "options %s without item", args[n] );
-                return; /* syntax!? */
-            }
-        }
-
-        char *mrl = NULL;
-        if( strstr( args[n], "://" ) == NULL )
-        {
-            mrl = vlc_path2uri( args[n], NULL );
-            if( !mrl )
-                continue;
-        }
-
-        intf_InsertItem( p_vlc, (mrl != NULL) ? mrl : args[n], i_options,
-                         ( i_options ? &args[n + 1] : NULL ),
-                         VLC_INPUT_OPTION_TRUSTED );
-        free( mrl );
+static void GetFilenames(libvlc_int_t *p_vlc, unsigned n, const char *const args[]) {
+    for (unsigned i = 0; i < n; i++) {
+        const char *arg = args[i];
+        
+        /* Skip options (starting with :) */
+        if (arg[0] == ':')
+            continue;
+            
+        /* Count how many options follow this file */
+        unsigned j = i + 1;
+        while (j < n && args[j][0] == ':')
+            j++;
+            
+        /* Insert the item with its options */
+        intf_InsertItem(p_vlc, arg, j - i - 1, 
+                       (j > i + 1) ? args + i + 1 : NULL, 0);
+                       
+        /* Skip the options we just processed */
+        i = j - 1;
     }
 }
 
@@ -635,14 +624,22 @@ int libvlc_MetaRequest(libvlc_int_t *libvlc, input_item_t *item,
  * Requests retrieving/downloading art for an input item.
  * The retrieval is performed asynchronously.
  */
-int libvlc_ArtRequest(libvlc_int_t *libvlc, input_item_t *item,
-                      input_item_meta_request_option_t i_options)
+/**
+ * Requests retrieving/downloading art for an input item.
+ * The retrieval is performed asynchronously.
+ */
+int libvlc_ArtRequest(libvlc_int_t *libvlc, input_item_t *item, input_item_meta_request_option_t i_options)
 {
     libvlc_priv_t *priv = libvlc_priv(libvlc);
 
     if (unlikely(priv->parser == NULL))
         return VLC_ENOMEM;
 
-    playlist_preparser_fetcher_Push(priv->parser, item, i_options);
+    vlc_mutex_lock(&item->lock);
+    if (i_options & META_REQUEST_OPTION_DO_INTERACT)
+        item->b_preparse_interact = true;
+    vlc_mutex_unlock(&item->lock);
+    
+    playlist_preparser_Push(priv->parser, item, i_options | META_REQUEST_OPTION_FETCH_ART);
     return VLC_SUCCESS;
 }

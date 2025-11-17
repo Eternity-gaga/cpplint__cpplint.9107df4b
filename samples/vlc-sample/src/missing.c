@@ -164,10 +164,7 @@ int httpd_StreamSend (httpd_stream_t *stream, const block_t *p_block)
     vlc_assert_unreachable ();
 }
 
-int httpd_StreamSetHTTPHeaders (httpd_stream_t * stream,
-                                httpd_header * headers,
-                                size_t i_headers)
-{
+int httpd_StreamSetHTTPHeaders (httpd_stream_t * stream, httpd_header * headers, size_t i_headers) {
     (void) stream; (void) headers; (void) i_headers;
     vlc_assert_unreachable ();
 }
@@ -335,12 +332,10 @@ sout_stream_t *sout_StreamChainNew (sout_instance_t *p_sout, const char *psz_cha
     vlc_assert_unreachable ();
 }
 
-char *vlc_sdp_Start (vlc_object_t *obj, const char *cfg,
-                     const struct sockaddr *src, size_t srclen,
-                     const struct sockaddr *addr, size_t addrlen)
-{
-    VLC_UNUSED (obj); VLC_UNUSED (cfg); VLC_UNUSED (src); VLC_UNUSED (srclen);
-    VLC_UNUSED (addr); VLC_UNUSED (addrlen);
+char *vlc_sdp_Start (vlc_object_t *obj, const char *cfg, const struct sockaddr *src, size_t srclen, const struct sockaddr *addr, size_t addrlen) {
+    VLC_UNUSED(cfg); VLC_UNUSED(src); VLC_UNUSED(srclen);
+    VLC_UNUSED(addr); VLC_UNUSED(addrlen);
+    msg_Err(obj, "SDP support not compiled-in!");
     return NULL;
 }
 #endif /* !ENABLE_SOUT */
