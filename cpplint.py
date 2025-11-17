@@ -7020,10 +7020,8 @@ def CheckRedundantVirtual(filename, clean_lines, linenum, error):
     # decltype() or other things that use parentheses, but csearch suggests
     # that this is rare.
     end_col = -1
-    end_line = -1
     start_col = len(virtual.group(2))
     for start_line in range(linenum, min(linenum + 3, clean_lines.NumLines())):
-        line = clean_lines.elided[start_line][start_col:]
         parameter_list = re.match(r"^([^(]*)\(", line)
         if parameter_list:
             # Match parentheses to find the end of the parameter list
@@ -7039,7 +7037,6 @@ def CheckRedundantVirtual(filename, clean_lines, linenum, error):
     # Look for "override" or "final" after the parameter list
     # (possibly on the next few lines).
     for i in range(end_line, min(end_line + 3, clean_lines.NumLines())):
-        line = clean_lines.elided[i][end_col:]
         match = re.search(r"\b(override|final)\b", line)
         if match:
             error(
