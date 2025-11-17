@@ -3349,6 +3349,9 @@ class NestingState:
         elif re.match(r"^\s*#\s*(else|elif)\b", line):
             # Beginning of #else block
             if self.pp_stack:
+                # TODO(unknown): unexpected #else, issue warning?
+                pass
+            else:
                 if not self.pp_stack[-1].seen_else:
                     # This is the first #else or #elif block.  Remember the
                     # whole nesting stack up to this point.  This is what we
@@ -3358,9 +3361,6 @@ class NestingState:
 
                 # Restore the stack to how it was before the #if
                 self.stack = copy.deepcopy(self.pp_stack[-1].stack_before_if)
-            else:
-                # TODO(unknown): unexpected #else, issue warning?
-                pass
         elif re.match(r"^\s*#\s*endif\b", line):
             # End of #if or #else blocks.
             if self.pp_stack:
