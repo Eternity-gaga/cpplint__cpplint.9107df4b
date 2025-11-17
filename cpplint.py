@@ -5127,14 +5127,6 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
 
 
 def FindCheckMacro(line):
-    """Find a replaceable CHECK-like macro.
-
-    Args:
-      line: line to search on.
-    Returns:
-      (macro name, start position), or (None, -1) if no replaceable
-      macro is found.
-    """
     for macro in _CHECK_MACROS:
         i = line.find(macro)
         if i >= 0:
@@ -5146,6 +5138,14 @@ def FindCheckMacro(line):
             if not matched:
                 continue
             return (macro, len(matched.group(1)))
+    """Find a replaceable CHECK-like macro.
+
+    Args:
+      line: line to search on.
+    Returns:
+      (macro name, start position), or (None, -1) if no replaceable
+      macro is found.
+    """
     return (None, -1)
 
 
