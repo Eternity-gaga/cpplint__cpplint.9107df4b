@@ -2073,11 +2073,41 @@ def CleanseComments(line):
     Returns:
       The line with single-line comments removed.
     """
-    commentpos = line.find("//")
-    if commentpos != -1 and not IsCppString(line[:commentpos]):
-        line = line[:commentpos].rstrip()
-    # get rid of /* ... */
-    return _RE_PATTERN_CLEANSE_LINE_C_COMMENTS.sub("", line)
+    # Remove // comments
+    pos = line.find('//')
+    if pos >= 0:
+        # Check if the // is inside a string literal
+        before_comment = line[:pos]
+        # Count the number of unescaped quotes in the line before the comment
+        in_string = False
+        for i in range(len(before_comment)):
+            if before_comment[i] == '"' and (i == 0 or before_comment[i-1] != '\\'):
+                in_string = not in_string
+        if not in_string:
+            line = before_comment.rstrip()
+
+    # Remove /* */ comments
+    while True:
+        start = line.find('/*')
+        if start < 0:
+            break
+            
+        # Check if the /* is inside a string literal
+        before_comment = line[:start]
+        in_string = False
+        for i in range(len(before_comment)):
+            if before_comment[i] == '"' and (i == 0 or before_comment[i-1] != '\\'):
+                in_string = not in_string
+        if in_string:
+            break
+            
+        end = line.find('*/', start + 2)
+        if end < 0:
+            break  # Unclosed comment - leave it for multi-line comment handling
+            
+        line = line[:start] + line[end + 2:]
+        
+    return line
 
 
 def ReplaceAlternateTokens(line):
