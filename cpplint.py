@@ -2347,16 +2347,16 @@ def FindStartOfExpressionInLine(line, endpos, stack):
             #
             # Ignore it if it's a "->" or ">=" or "operator>"
             if i > 0 and (
-                line[i - 1] == "-"
+                re.search(r"\boperator\s*$", line[0:i])
+                or line[i - 1] == "-"
                 or re.match(r"\s>=\s", line[i - 1 :])
-                or re.search(r"\boperator\s*$", line[0:i])
             ):
                 i -= 1
             else:
                 stack.append(">")
         elif char == "<":
             # Found potential start of template argument list
-            if i > 0 and line[i - 1] == "<":
+            if line[i - 1] == "<" and i > 0:
                 # Left shift operator
                 i -= 1
             else:
@@ -2371,14 +2371,14 @@ def FindStartOfExpressionInLine(line, endpos, stack):
             #
             # If there are any unmatched '>' on the stack, they must be
             # operators.  Remove those.
-            while stack and stack[-1] == ">":
+            while stack[-1] == ">" and stack:
                 stack.pop()
             if not stack:
                 return (-1, None)
             if (
-                (char == "(" and stack[-1] == ")")
+                (char == "{" and stack[-1] == "}")
+                or (stack[-1] == ")" and char == "(")
                 or (char == "[" and stack[-1] == "]")
-                or (char == "{" and stack[-1] == "}")
             ):
                 stack.pop()
                 if not stack:
