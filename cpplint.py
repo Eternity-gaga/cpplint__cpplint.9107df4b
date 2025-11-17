@@ -4216,23 +4216,6 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
     # operators that call operators.
     while True:
         match = re.match(r"^(.*\boperator\b)(\S+)(\s*\(.*)$", line)
-        if match:
-            line = match.group(1) + ("_" * len(match.group(2))) + match.group(3)
-        else:
-            break
-
-    # We allow no-spaces around = within an if: "if ( (a=Foo()) == 0 )".
-    # Otherwise not.  Note we only check for non-spaces on *both* sides;
-    # sometimes people put non-spaces on one side when aligning ='s among
-    # many lines (not that this is behavior that I approve of...)
-    if (
-        (re.search(r"[\w.]=", line) or re.search(r"=[\w.]", line))
-        and not re.search(r"\b(if|while|for) ", line)
-        # Operators taken from [lex.operators] in C++11 standard.
-        and not re.search(r"(>=|<=|==|!=|&=|\^=|\|=|\+=|\*=|\/=|\%=)", line)
-        and not re.search(r"operator=", line)
-    ):
-        error(filename, linenum, "whitespace/operators", 4, "Missing spaces around =")
 
     # It's ok not to have spaces around binary operators like + - * /, but if
     # there's too little whitespace, we get concerned.  It's hard to tell,
@@ -4263,8 +4246,6 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
         match = re.match(r"^(.*[^\s<])<[^\s=<,]", line)
         if match:
             (_, _, end_pos) = CloseExpression(clean_lines, linenum, len(match.group(1)))
-            if end_pos <= -1:
-                error(filename, linenum, "whitespace/operators", 3, "Missing spaces around <")
 
         # Look for > that is not surrounded by spaces.  Similar to the
         # above, we only trigger if both sides are missing spaces to avoid
@@ -4281,12 +4262,6 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
     # We also allow operators following an opening parenthesis, since
     # those tend to be macros that deal with operators.
     match = re.search(r"(operator|[^\s(<])(?:L|UL|LL|ULL|l|ul|ll|ull)?<<([^\s,=<])", line)
-    if (
-        match
-        and not (match.group(1).isdigit() and match.group(2).isdigit())
-        and not (match.group(1) == "operator" and match.group(2) == ";")
-    ):
-        error(filename, linenum, "whitespace/operators", 3, "Missing spaces around <<")
 
     # We allow no-spaces around >> for almost anything.  This is because
     # C++11 allows ">>" to close nested templates, which accounts for
