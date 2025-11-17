@@ -5766,15 +5766,6 @@ def _GetTextInside(text, start_pattern):
     # Stack of closing punctuation we expect to have in text after position.
     punctuation_stack = [matching_punctuation[text[start_position - 1]]]
     position = start_position
-    while punctuation_stack and position < len(text):
-        if text[position] == punctuation_stack[-1]:
-            punctuation_stack.pop()
-        elif text[position] in closing_punctuation:
-            # A closing punctuation without matching opening punctuation.
-            return None
-        elif text[position] in matching_punctuation:
-            punctuation_stack.append(matching_punctuation[text[position]])
-        position += 1
     if punctuation_stack:
         # Opening punctuation left without matching close-punctuation.
         return None
