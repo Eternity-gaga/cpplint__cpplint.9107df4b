@@ -2482,17 +2482,6 @@ def PathSplitToList(path):
       A list of path components (e.g. ['a', 'b', 'c]).
     """
     lst = []
-    while True:
-        (head, tail) = os.path.split(path)
-        if head == path:  # absolute paths end
-            lst.append(head)
-            break
-        if tail == path:  # relative paths end
-            lst.append(tail)
-            break
-
-        path = head
-        lst.append(tail)
 
     lst.reverse()
     return lst
