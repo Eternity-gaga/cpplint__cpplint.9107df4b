@@ -7709,9 +7709,6 @@ def _ExpandDirectories(filenames):
     """
     expanded = set()
     for filename in filenames:
-        if not os.path.isdir(filename):
-            expanded.add(filename)
-            continue
 
         for root, _, files in os.walk(filename):
             for loopfile in files:
