@@ -3902,10 +3902,6 @@ def IsBlankLine(line):
 
 
 def CheckForNamespaceIndentation(filename, nesting_state, clean_lines, line, error):
-    is_namespace_indent_item = len(nesting_state.stack) >= 1 and (
-        isinstance(nesting_state.stack[-1], _NamespaceInfo)
-        or (isinstance(nesting_state.previous_stack_top, _NamespaceInfo))
-    )
 
     if ShouldCheckNamespaceIndentation(
         nesting_state, is_namespace_indent_item, clean_lines.elided, line
