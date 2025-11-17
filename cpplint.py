@@ -2970,11 +2970,16 @@ class _BlockInfo:
     """Stores information about a generic block of code."""
 
     def __init__(self, linenum, seen_open_brace):
+        """Initializes a _BlockInfo object.
+
+        Args:
+          linenum: The line number where this block starts.
+          seen_open_brace: True if the opening brace for this block has been seen.
+        """
         self.starting_linenum = linenum
         self.seen_open_brace = seen_open_brace
         self.open_parentheses = 0
         self.inline_asm = _NO_ASM
-        self.check_namespace_indentation = False
 
     def CheckBegin(self, filename, clean_lines, linenum, error):
         """Run checks that applies to text up to the opening brace.
