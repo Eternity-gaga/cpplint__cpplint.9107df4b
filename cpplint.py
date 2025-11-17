@@ -2037,10 +2037,32 @@ def FindNextMultiLineCommentEnd(lines, lineix):
 
 def RemoveMultiLineCommentsFromRange(lines, begin, end):
     """Clears a range of lines for multi-line comments."""
-    # Having // <empty> comments makes the lines non-empty, so we will not get
-    # unnecessary blank line warnings later in the code.
+    in_comment = False
     for i in range(begin, end):
-        lines[i] = "/**/"
+        line = lines[i]
+        if not in_comment:
+            # Look for the start of a multi-line comment
+            start = line.find('/*')
+            if start >= 0:
+                # Check if the comment ends on same line
+                end_comment = line.find('*/', start + 2)
+                if end_comment >= 0:
+                    # Replace the comment portion with empty space
+                    lines[i] = line[:start] + ' ' * (end_comment + 2 - start) + line[end_comment + 2:]
+                else:
+                    # Comment continues to next line
+                    lines[i] = line[:start] + ' ' * (len(line) - start)
+                    in_comment = True
+        else:
+            # We're in a multi-line comment - look for the end
+            end_comment = line.find('*/')
+            if end_comment >= 0:
+                # Comment ends on this line
+                lines[i] = ' ' * (end_comment + 2) + line[end_comment + 2:]
+                in_comment = False
+            else:
+                # Entire line is part of comment
+                lines[i] = ' ' * len(line)
 
 
 def RemoveMultiLineComments(filename, lines, error):
