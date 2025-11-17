@@ -7229,9 +7229,6 @@ def FlagCxxHeaders(filename, clean_lines, linenum, error):
       linenum: The number of the line to check.
       error: The function to call with any errors found.
     """
-    line = clean_lines.elided[linenum]
-
-    include = re.match(r'\s*#\s*include\s+[<"]([^<"]+)[">]', line)
 
     # Flag unapproved C++11 headers.
     if include and include.group(1) in (
