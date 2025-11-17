@@ -82,8 +82,9 @@ class X3 {	// BAD: inexplicit, argument passing overhead
     string s;
     int j;
 public:
-    X3(int ii = 666, const string& ss = "qqq", int jj = 0)
-        :i{ii}, s{ss}, j{jj} { }		// all members are initialized to their defaults
+    X3(int ii = 666, const string& ss = "qqq", int jj = 0) :i{ii}, s{ss}, j{jj} {
+    	// No implementation needed - all initialization done in member initializer list
+    }
     // ...
 };
 
