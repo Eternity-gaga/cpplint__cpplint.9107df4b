@@ -4488,37 +4488,7 @@ def CheckBracesSpacing(filename, clean_lines, linenum, nesting_state, error):
     match = re.match(r"^(.*[^ ({>]){", line)
 
     if match:
-        # Try a bit harder to check for brace initialization.  This
-        # happens in one of the following forms:
-        #   Constructor() : initializer_list_{} { ... }
-        #   Constructor{}.MemberFunction()
-        #   Type variable{};
-        #   FunctionCall(type{}, ...);
-        #   LastArgument(..., type{});
-        #   LOG(INFO) << type{} << " ...";
-        #   map_of_type[{...}] = ...;
-        #   ternary = expr ? new type{} : nullptr;
-        #   OuterTemplate<InnerTemplateConstructor<Type>{}>
-        #
-        # We check for the character following the closing brace, and
-        # silence the warning if it's one of those listed above, i.e.
-        # "{.;,)<>]:".
-        #
-        # To account for nested initializer list, we allow any number of
-        # closing braces up to "{;,)<".  We can't simply silence the
-        # warning on first sight of closing brace, because that would
-        # cause false negatives for things that are not initializer lists.
-        #   Silence this:         But not this:
-        #     Outer{                if (...) {
-        #       Inner{...}            if (...){  // Missing space before {
-        #     };                    }
-        #
-        # There is a false negative with this approach if people inserted
-        # spurious semicolons, e.g. "if (cond){};", but we will catch the
-        # spurious semicolon with a separate check.
-        leading_text = match.group(1)
         (endline, endlinenum, endpos) = CloseExpression(clean_lines, linenum, len(match.group(1)))
-        trailing_text = ""
         if endpos > -1:
             trailing_text = endline[endpos:]
         for offset in range(endlinenum + 1, min(endlinenum + 3, clean_lines.NumLines() - 1)):
