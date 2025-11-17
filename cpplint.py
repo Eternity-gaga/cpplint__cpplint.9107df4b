@@ -1995,6 +1995,8 @@ def CleanseRawStrings(raw_lines):
             if matched and not re.match(
                 r'^([^\'"]|\'(\\.|[^\'])*\'|"(\\.|[^"])*")*//', matched.group(1)
             ):
+                break
+            else:
                 delimiter = ")" + matched.group(2) + '"'
 
                 end = matched.group(3).find(delimiter)
@@ -2005,8 +2007,6 @@ def CleanseRawStrings(raw_lines):
                 else:
                     # Start of a multi-line raw string
                     line = matched.group(1) + '""'
-            else:
-                break
 
         lines_without_raw_strings.append(line)
 
