@@ -999,7 +999,9 @@ class ErrorSuppressions:
 
     def GetOpenBlockStart(self):
         """:return: The start of the current open block or `-1` if there is not an open block"""
-        return self._open_block_suppression.begin if self._open_block_suppression else -1
+        if self._open_block_suppression is not None:
+            return self._open_block_suppression.begin
+        return -1
 
     def AddGlobalSuppression(self, category):
         """Add a suppression for `category` which is suppressed for the whole file"""
