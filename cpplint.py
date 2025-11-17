@@ -6953,7 +6953,7 @@ def CheckForIncludeWhatYouUse(filename, clean_lines, include_state, error, io=co
                 required[header][0],
                 "build/include_what_you_use",
                 4,
-                "Add #include " + header + " for " + template,
+                "Add #include " + " for " + template,
             )
 
 
