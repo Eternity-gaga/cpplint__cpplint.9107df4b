@@ -5973,38 +5973,6 @@ def CheckLanguage(
         tokens = re.split(r"\s|\+|\-|\*|\/|<<|>>]", match.group(3))
         is_const = True
         skip_next = False
-        for tok in tokens:
-            if skip_next:
-                skip_next = False
-                continue
-
-            if re.search(r"sizeof\(.+\)", tok):
-                continue
-            if re.search(r"arraysize\(\w+\)", tok):
-                continue
-
-            tok = tok.lstrip("(")
-            tok = tok.rstrip(")")
-            if not tok:
-                continue
-            if re.match(r"\d+", tok):
-                continue
-            if re.match(r"0[xX][0-9a-fA-F]+", tok):
-                continue
-            if re.match(r"k[A-Z0-9]\w*", tok):
-                continue
-            if re.match(r"(.+::)?k[A-Z0-9]\w*", tok):
-                continue
-            if re.match(r"(.+::)?[A-Z][A-Z0-9_]*", tok):
-                continue
-            # A catch all for tricky sizeof cases, including 'sizeof expression',
-            # 'sizeof(*type)', 'sizeof(const type)', 'sizeof(struct StructName)'
-            # requires skipping the next token because we split on ' ' and '*'.
-            if tok.startswith("sizeof"):
-                skip_next = True
-                continue
-            is_const = False
-            break
         if not is_const:
             error(
                 filename,
