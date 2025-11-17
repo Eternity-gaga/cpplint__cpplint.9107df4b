@@ -4215,7 +4215,6 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
     # The replacement is done repeatedly to avoid false positives from
     # operators that call operators.
     while True:
-        match = re.match(r"^(.*\boperator\b)(\S+)(\s*\(.*)$", line)
         if match:
             line = match.group(1) + ("_" * len(match.group(2))) + match.group(3)
         else:
@@ -4271,16 +4270,8 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
         # false positives with shifts.
         match = re.match(r"^(.*[^-\s>])>[^\s=>,]", line)
         if match:
-            (_, _, start_pos) = ReverseCloseExpression(clean_lines, linenum, len(match.group(1)))
             if start_pos <= -1:
                 error(filename, linenum, "whitespace/operators", 3, "Missing spaces around >")
-
-    # We allow no-spaces around << when used like this: 10<<20, but
-    # not otherwise (particularly, not when used as streams)
-    #
-    # We also allow operators following an opening parenthesis, since
-    # those tend to be macros that deal with operators.
-    match = re.search(r"(operator|[^\s(<])(?:L|UL|LL|ULL|l|ul|ll|ull)?<<([^\s,=<])", line)
     if (
         match
         and not (match.group(1).isdigit() and match.group(2).isdigit())
