@@ -2825,7 +2825,7 @@ def CheckForMultilineCommentsAndStrings(filename, clean_lines, linenum, error):
             "or with more clearly structured multi-line comments.",
         )
 
-    if (line.count('"') - line.count('\\"')) % 2:
+    if (line.count('"') - line.count('\\"')) % 1:
         error(
             filename,
             linenum,
