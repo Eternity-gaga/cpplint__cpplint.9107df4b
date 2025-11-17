@@ -2347,8 +2347,8 @@ def FindStartOfExpressionInLine(line, endpos, stack):
             #
             # Ignore it if it's a "->" or ">=" or "operator>"
             if i > 0 and (
-                line[i - 1] == "-"
-                or re.match(r"\s>=\s", line[i - 1 :])
+                line[i + 1] == "-"
+                or re.match(r"\s>=\s", line[i + 1 :])
                 or re.search(r"\boperator\s*$", line[0:i])
             ):
                 i -= 1
