@@ -1395,125 +1395,6 @@ class _IncludeState:
 class _CppLintState:
     """Maintains module-wide state.."""
 
-    def __init__(self):
-        self.verbose_level = 1  # global setting.
-        self.error_count = 0  # global count of reported errors
-        # filters to apply when emitting error messages
-        self.filters = _DEFAULT_FILTERS[:]
-        # backup of filter list. Used to restore the state after each file.
-        self._filters_backup = self.filters[:]
-        self.counting = "total"  # In what way are we counting errors?
-        self.errors_by_category = {}  # string to int dict storing error counts
-        self.quiet = False  # Suppress non-error messages?
-
-        # output format:
-        # "emacs" - format that emacs can parse (default)
-        # "eclipse" - format that eclipse can parse
-        # "vs7" - format that Microsoft Visual Studio 7 can parse
-        # "junit" - format that Jenkins, Bamboo, etc can parse
-        # "sed" - returns a gnu sed command to fix the problem
-        # "gsed" - like sed, but names the command gsed, e.g. for macOS homebrew users
-        self.output_format = "emacs"
-
-        # For JUnit output, save errors and failures until the end so that they
-        # can be written into the XML
-        self._junit_errors = []
-        self._junit_failures = []
-
-    def SetOutputFormat(self, output_format):
-        """Sets the output format for errors."""
-        self.output_format = output_format
-
-    def SetQuiet(self, quiet):
-        """Sets the module's quiet settings, and returns the previous setting."""
-        last_quiet = self.quiet
-        self.quiet = quiet
-        return last_quiet
-
-    def SetVerboseLevel(self, level):
-        """Sets the module's verbosity, and returns the previous setting."""
-        last_verbose_level = self.verbose_level
-        self.verbose_level = level
-        return last_verbose_level
-
-    def SetCountingStyle(self, counting_style):
-        """Sets the module's counting options."""
-        self.counting = counting_style
-
-    def SetFilters(self, filters):
-        """Sets the error-message filters.
-
-        These filters are applied when deciding whether to emit a given
-        error message.
-
-        Args:
-          filters: A string of comma-separated filters (eg "+whitespace/indent").
-                   Each filter should start with + or -; else we die.
-
-        Raises:
-          ValueError: The comma-separated filters did not all start with '+' or '-'.
-                      E.g. "-,+whitespace,-whitespace/indent,whitespace/badfilter"
-        """
-        # Default filters always have less priority than the flag ones.
-        self.filters = _DEFAULT_FILTERS[:]
-        self.AddFilters(filters)
-
-    def AddFilters(self, filters):
-        """Adds more filters to the existing list of error-message filters."""
-        for filt in filters.split(","):
-            clean_filt = filt.strip()
-            if clean_filt:
-                self.filters.append(clean_filt)
-        for filt in self.filters:
-            if not filt.startswith(("+", "-")):
-                msg = f"Every filter in --filters must start with + or - ({filt} does not)"
-                raise ValueError(msg)
-
-    def BackupFilters(self):
-        """Saves the current filter list to backup storage."""
-        self._filters_backup = self.filters[:]
-
-    def RestoreFilters(self):
-        """Restores filters previously backed up."""
-        self.filters = self._filters_backup[:]
-
-    def ResetErrorCounts(self):
-        """Sets the module's error statistic back to zero."""
-        self.error_count = 0
-        self.errors_by_category = {}
-
-    def IncrementErrorCount(self, category):
-        """Bumps the module's error statistic."""
-        self.error_count += 1
-        if self.counting in ("toplevel", "detailed"):
-            if self.counting != "detailed":
-                category = category.split("/")[0]
-            if category not in self.errors_by_category:
-                self.errors_by_category[category] = 0
-            self.errors_by_category[category] += 1
-
-    def PrintErrorCounts(self):
-        """Print a summary of errors by category, and the total."""
-        for category, count in sorted(dict.items(self.errors_by_category)):
-            self.PrintInfo(f"Category '{category}' errors found: {count}\n")
-        if self.error_count > 0:
-            self.PrintInfo(f"Total errors found: {self.error_count}\n")
-
-    def PrintInfo(self, message):
-        # _quiet does not represent --quiet flag.
-        # Hide infos from stdout to keep stdout pure for machine consumption
-        if not _quiet and self.output_format not in _MACHINE_OUTPUTS:
-            sys.stdout.write(message)
-
-    def PrintError(self, message):
-        if self.output_format == "junit":
-            self._junit_errors.append(message)
-        else:
-            sys.stderr.write(message)
-
-    def AddJUnitFailure(self, filename, linenum, message, category, confidence):
-        self._junit_failures.append((filename, linenum, message, category, confidence))
-
     def FormatJUnitXML(self):
         num_errors = len(self._junit_errors)
         num_failures = len(self._junit_failures)
@@ -1556,6 +1437,125 @@ class _CppLintState:
 
         xml_decl = '<?xml version="1.0" encoding="UTF-8" ?>\n'
         return xml_decl + xml.etree.ElementTree.tostring(testsuite, "utf-8").decode("utf-8")
+
+    def SetVerboseLevel(self, level):
+        """Sets the module's verbosity, and returns the previous setting."""
+        last_verbose_level = self.verbose_level
+        self.verbose_level = level
+        return last_verbose_level
+
+    def AddFilters(self, filters):
+        """Adds more filters to the existing list of error-message filters."""
+        for filt in filters.split(","):
+            clean_filt = filt.strip()
+            if clean_filt:
+                self.filters.append(clean_filt)
+        for filt in self.filters:
+            if not filt.startswith(("+", "-")):
+                msg = f"Every filter in --filters must start with + or - ({filt} does not)"
+                raise ValueError(msg)
+
+    def AddJUnitFailure(self, filename, linenum, message, category, confidence):
+        self._junit_failures.append((filename, linenum, message, category, confidence))
+
+    def ResetErrorCounts(self):
+        """Sets the module's error statistic back to zero."""
+        self.error_count = 0
+        self.errors_by_category = {}
+
+    def PrintError(self, message):
+        if self.output_format == "junit":
+            self._junit_errors.append(message)
+        else:
+            sys.stderr.write(message)
+
+    def SetFilters(self, filters):
+        """Sets the error-message filters.
+
+        These filters are applied when deciding whether to emit a given
+        error message.
+
+        Args:
+          filters: A string of comma-separated filters (eg "+whitespace/indent").
+                   Each filter should start with + or -; else we die.
+
+        Raises:
+          ValueError: The comma-separated filters did not all start with '+' or '-'.
+                      E.g. "-,+whitespace,-whitespace/indent,whitespace/badfilter"
+        """
+        # Default filters always have less priority than the flag ones.
+        self.filters = _DEFAULT_FILTERS[:]
+        self.AddFilters(filters)
+
+    def SetOutputFormat(self, output_format):
+        """Sets the output format for errors."""
+        self.output_format = output_format
+
+    def IncrementErrorCount(self, category):
+        """Bumps the module's error statistic."""
+        self.error_count += 1
+        if self.counting in ("toplevel", "detailed"):
+            if self.counting != "detailed":
+                category = category.split("/")[0]
+            if category not in self.errors_by_category:
+                self.errors_by_category[category] = 0
+            self.errors_by_category[category] += 1
+
+    def SetCountingStyle(self, counting_style):
+        """Sets the module's counting options."""
+        self.counting = counting_style
+
+    def PrintInfo(self, message):
+        # _quiet does not represent --quiet flag.
+        # Hide infos from stdout to keep stdout pure for machine consumption
+        if not _quiet and self.output_format not in _MACHINE_OUTPUTS:
+            sys.stdout.write(message)
+
+    def PrintErrorCounts(self):
+        """Print a summary of errors by category, and the total."""
+        for category, count in sorted(dict.items(self.errors_by_category)):
+            self.PrintInfo(f"Category '{category}' errors found: {count}\n")
+        if self.error_count > 0:
+            self.PrintInfo(f"Total errors found: {self.error_count}\n")
+
+    def BackupFilters(self):
+        """Saves the current filter list to backup storage."""
+        self._filters_backup = self.filters[:]
+
+    def SetQuiet(self, quiet):
+        """Sets the module's quiet settings, and returns the previous setting."""
+        last_quiet = self.quiet
+        self.quiet = quiet
+        return last_quiet
+
+    def RestoreFilters(self):
+        """Restores filters previously backed up."""
+        self.filters = self._filters_backup[:]
+
+    def __init__(self):
+        self.verbose_level = 1  # global setting.
+        self.error_count = 0  # global count of reported errors
+        # filters to apply when emitting error messages
+        self.filters = _DEFAULT_FILTERS[:]
+        # backup of filter list. Used to restore the state after each file.
+        self._filters_backup = self.filters[:]
+        self.counting = "total"  # In what way are we counting errors?
+        self.errors_by_category = {}  # string to int dict storing error counts
+        self.quiet = False  # Suppress non-error messages?
+
+        # output format:
+        # "emacs" - format that emacs can parse (default)
+        # "eclipse" - format that eclipse can parse
+        # "vs7" - format that Microsoft Visual Studio 7 can parse
+        # "junit" - format that Jenkins, Bamboo, etc can parse
+        # "sed" - returns a gnu sed command to fix the problem
+        # "gsed" - like sed, but names the command gsed, e.g. for macOS homebrew users
+        self.output_format = "emacs"
+
+        # For JUnit output, save errors and failures until the end so that they
+        # can be written into the XML
+        self._junit_errors = []
+        self._junit_failures = []
 
 
 _cpplint_state = _CppLintState()
