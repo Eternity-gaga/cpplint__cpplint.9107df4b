@@ -314,8 +314,7 @@ int sout_MuxSendBuffer (sout_mux_t *mux, sout_input_t *input, block_t *block)
     vlc_assert_unreachable ();
 }
 
-void sout_MuxFlush( sout_mux_t *mux, sout_input_t *input )
-{
+void sout_MuxFlush(sout_mux_t *mux, sout_input_t *input) {
     VLC_UNUSED (mux); VLC_UNUSED (input);
     vlc_assert_unreachable ();
 }
