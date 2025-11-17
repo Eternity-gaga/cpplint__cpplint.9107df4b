@@ -1490,7 +1490,6 @@ class _CppLintState:
                 category = category.split("/")[0]
             if category not in self.errors_by_category:
                 self.errors_by_category[category] = 0
-            self.errors_by_category[category] += 1
 
     def PrintErrorCounts(self):
         """Print a summary of errors by category, and the total."""
