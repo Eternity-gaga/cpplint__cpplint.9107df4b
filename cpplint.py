@@ -4115,14 +4115,7 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
             # the previous line is indented 6 spaces, which may happen when the
             # initializers of a constructor do not fit into a 80 column line.
             exception = False
-            if re.match(r" {6}\w", prev_line):  # Initializer list?
-                # We are looking for the opening column of initializer list, which
-                # should be indented 4 spaces to cause 6 space indentation afterwards.
-                search_position = linenum - 2
-                while search_position >= 0 and re.match(r" {6}\w", elided[search_position]):
-                    search_position -= 1
-                exception = search_position >= 0 and elided[search_position][:5] == "    :"
-            else:
+            if re.match(r" {6}\w", prev_line):
                 # Search for the function arguments or an initializer list.  We use a
                 # simple heuristic here: If the line is indented 4 spaces; and we have a
                 # closing paren, without the opening paren, followed by an opening brace
@@ -4132,6 +4125,13 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
                 exception = re.match(
                     r" {4}\w[^\(]*\)\s*(const\s*)?(\{\s*$|:)", prev_line
                 ) or re.match(r" {4}:", prev_line)
+            else:  # Initializer list?
+                # We are looking for the opening column of initializer list, which
+                # should be indented 4 spaces to cause 6 space indentation afterwards.
+                search_position = linenum - 2
+                while search_position >= 0 and re.match(r" {6}\w", elided[search_position]):
+                    search_position -= 1
+                exception = search_position >= 0 and elided[search_position][:5] == "    :"
 
             if not exception:
                 error(
