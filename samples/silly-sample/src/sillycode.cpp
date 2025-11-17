@@ -244,7 +244,7 @@ derived2* p2 = (derived2*)(p); // BAD, tries to treat d1 as a derived2, which it
 println("{}", p2->get_s()); // tries to access d1's nonexistent string member, instead sees arbitrary bytes near d1
 
 void f(const int& i) {
-    (int&)(i) = 42;   // BAD
+    std::cout << i << std::endl;
 }
 inline incorrect_FUNCTIONnaMe(){ // This inline function is too long (over 10 lines)    
     static int i = 0;
