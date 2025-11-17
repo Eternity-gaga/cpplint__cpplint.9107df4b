@@ -7744,17 +7744,16 @@ def _IsParentOrSame(parent, child):
     """
     parent = os.path.normpath(parent)
     child = os.path.normpath(child)
-    if parent == child:
-        return True
-
-    prefix = os.path.commonprefix([parent, child])
-    if prefix != parent:
-        return False
-    # Note: os.path.commonprefix operates on character basis, so
-    # take extra care of situations like '/foo/ba' and '/foo/bar/baz'
-    child_suffix = child[len(prefix) :]
-    child_suffix = child_suffix.lstrip(os.sep)
-    return child == os.path.join(prefix, child_suffix)
+    
+    # Use normcase for case-insensitive comparison on Windows
+    parent = os.path.normcase(parent)
+    child = os.path.normcase(child)
+    
+    # Get the common path prefix
+    common_prefix = os.path.commonpath([parent, child])
+    
+    # The child is a subdirectory if the common prefix matches parent exactly
+    return common_prefix == parent
 
 
 def main():
