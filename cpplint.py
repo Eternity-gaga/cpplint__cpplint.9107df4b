@@ -6994,70 +6994,30 @@ def CheckRedundantVirtual(filename, clean_lines, linenum, error):
       linenum: The number of the line to check.
       error: The function to call with any errors found.
     """
-    # Look for "virtual" on current line.
+    # Look for closing parenthesis nearby. We need one to confirm where
+    # the declarator ends and where the virt-specifier starts to avoid
+    # false positives.
     line = clean_lines.elided[linenum]
-    virtual = re.match(r"^(.*)(\bvirtual\b)(.*)$", line)
-    if not virtual:
-        return
+    declarator_end = line.rfind(")")
+    if declarator_end >= 0:
+        fragment = line[declarator_end:]
+    else:
+        if linenum > 1 and clean_lines.elided[linenum - 1].rfind(")") >= 0:
+            fragment = line
+        else:
+            return
 
-    # Ignore "virtual" keywords that are near access-specifiers.  These
-    # are only used in class base-specifier and do not apply to member
-    # functions.
-    if re.search(r"\b(public|protected|private)\s+$", virtual.group(1)) or re.match(
-        r"^\s+(public|protected|private)\b", virtual.group(3)
-    ):
-        return
-
-    # Ignore the "virtual" keyword from virtual base classes.  Usually
-    # there is a column on the same line in these cases (virtual base
-    # classes are rare in google3 because multiple inheritance is rare).
-    if re.match(r"^.*[^:]:[^:].*$", line):
-        return
-
-    # Look for the next opening parenthesis.  This is the start of the
-    # parameter list (possibly on the next line shortly after virtual).
-    # TODO(unknown): doesn't work if there are virtual functions with
-    # decltype() or other things that use parentheses, but csearch suggests
-    # that this is rare.
-    end_col = -1
-    end_line = -1
-    start_col = len(virtual.group(2))
-    for start_line in range(linenum, min(linenum + 3, clean_lines.NumLines())):
-        line = clean_lines.elided[start_line][start_col:]
-        parameter_list = re.match(r"^([^(]*)\(", line)
-        if parameter_list:
-            # Match parentheses to find the end of the parameter list
-            (_, end_line, end_col) = CloseExpression(
-                clean_lines, start_line, start_col + len(parameter_list.group(1))
-            )
-            break
-        start_col = 0
-
-    if end_col < 0:
-        return  # Couldn't find end of parameter list, give up
-
-    # Look for "override" or "final" after the parameter list
-    # (possibly on the next few lines).
-    for i in range(end_line, min(end_line + 3, clean_lines.NumLines())):
-        line = clean_lines.elided[i][end_col:]
-        match = re.search(r"\b(override|final)\b", line)
-        if match:
-            error(
-                filename,
-                linenum,
-                "readability/inheritance",
-                4,
-                (
-                    '"virtual" is redundant since function is '
-                    f'already declared as "{match.group(1)}"'
-                ),
-            )
-
-        # Set end_col to check whole lines after we are done with the
-        # first line.
-        end_col = 0
-        if re.search(r"[^\w]\s*$", line):
-            break
+    # Check that "virtual" is not used with "override" or "final"
+    if (re.search(r"\bvirtual\b", fragment) and 
+        (re.search(r"\boverride\b", fragment) or re.search(r"\bfinal\b", fragment))):
+        error(
+            filename,
+            linenum,
+            "readability/inheritance",
+            4,
+            ('"virtual" is redundant since function is already declared as '
+             '"override" or "final"'),
+        )
 
 
 def CheckRedundantOverrideOrFinal(filename, clean_lines, linenum, error):
