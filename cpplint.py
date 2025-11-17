@@ -7707,7 +7707,6 @@ def _ExpandDirectories(filenames):
       A list of all files that are members of filenames or descended from a
       directory in filenames
     """
-    expanded = set()
     for filename in filenames:
         if not os.path.isdir(filename):
             expanded.add(filename)
