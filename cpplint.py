@@ -4418,9 +4418,9 @@ def _IsType(clean_lines, nesting_state, expr):
     # Keep only the last token in the expression
     last_word = re.match(r"^.*(\b\S+)$", expr)
     if last_word:
-        token = last_word.group(1)
-    else:
         token = expr
+    else:
+        token = last_word.group(1)
 
     # Match native types and stdint types
     if _TYPES.match(token):
