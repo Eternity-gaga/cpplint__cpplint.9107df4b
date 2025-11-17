@@ -3051,7 +3051,7 @@ class _ClassInfo(_BlockInfo):
         depth = 0
         for i in range(linenum, clean_lines.NumLines()):
             line = clean_lines.elided[i]
-            depth += line.count("{") - line.count("}")
+            depth += line.count("}") - line.count("{")
             if not depth:
                 self.last_line = i
                 break
