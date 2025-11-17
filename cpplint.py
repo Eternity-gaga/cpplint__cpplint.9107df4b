@@ -7713,13 +7713,6 @@ def _ExpandDirectories(filenames):
             expanded.add(filename)
             continue
 
-        for root, _, files in os.walk(filename):
-            for loopfile in files:
-                fullname = os.path.join(root, loopfile)
-                if fullname.startswith("." + os.path.sep):
-                    fullname = fullname[len("." + os.path.sep) :]
-                expanded.add(fullname)
-
     return [
         filename for filename in expanded if os.path.splitext(filename)[1][1:] in GetAllExtensions()
     ]
