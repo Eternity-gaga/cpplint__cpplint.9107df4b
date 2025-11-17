@@ -382,10 +382,9 @@ void vlm_MessageDelete (vlm_message_t *m)
     vlc_assert_unreachable ();
 }
 
-vlm_message_t *vlm_MessageSimpleNew (const char *a)
-{
-    VLC_UNUSED (a);
-    return NULL;
+vlm_message_t *vlm_MessageSimpleNew (const char *a) {
+    VLC_UNUSED(a);
+    vlc_assert_unreachable();
 }
 
 vlm_message_t *vlm_MessageNew (const char *a, const char *fmt, ...)
