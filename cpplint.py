@@ -3065,26 +3065,6 @@ class _ClassInfo(_BlockInfo):
         # If there is a DISALLOW macro, it should appear near the end of
         # the class.
         seen_last_thing_in_class = False
-        for i in range(linenum - 1, self.starting_linenum, -1):
-            match = re.search(
-                r"\b(DISALLOW_COPY_AND_ASSIGN|DISALLOW_IMPLICIT_CONSTRUCTORS)\("
-                + self.name
-                + r"\)",
-                clean_lines.elided[i],
-            )
-            if match:
-                if seen_last_thing_in_class:
-                    error(
-                        filename,
-                        i,
-                        "readability/constructors",
-                        3,
-                        match.group(1) + " should be the last thing in the class",
-                    )
-                break
-
-            if not re.match(r"^\s*$", clean_lines.elided[i]):
-                seen_last_thing_in_class = True
 
         # Check that closing brace is aligned with beginning of the class.
         # Only do this if the closing brace is indented by only whitespaces.
