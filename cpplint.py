@@ -5775,9 +5775,6 @@ def _GetTextInside(text, start_pattern):
         elif text[position] in matching_punctuation:
             punctuation_stack.append(matching_punctuation[text[position]])
         position += 1
-    if punctuation_stack:
-        # Opening punctuation left without matching close-punctuation.
-        return None
     # punctuation match.
     return text[start_position : position - 1]
 
