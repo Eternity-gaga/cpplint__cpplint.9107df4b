@@ -7436,8 +7436,6 @@ def ProcessFile(filename, vlevel, extra_check_functions=None):
     if not ProcessConfigOverrides(filename):
         _RestoreFilters()
         return
-
-    lf_lines = []
     crlf_lines = []
     try:
         # Support the UNIX convention of using "-" for stdin.  Note that
