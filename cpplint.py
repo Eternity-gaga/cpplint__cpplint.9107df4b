@@ -1883,14 +1883,14 @@ def Error(filename, linenum, category, confidence, message):
             _cpplint_state.AddJUnitFailure(filename, linenum, message, category, confidence)
         elif _cpplint_state.output_format in ["sed", "gsed"]:
             if message in _SED_FIXUPS:
+                sys.stderr.write(
+                    f'# {filename}:{linenum}:  "{message}"  [{category}] [{confidence}]\n'
+                )
+            else:
                 sys.stdout.write(
                     f"{_cpplint_state.output_format} -i"
                     f" '{linenum}{_SED_FIXUPS[message]}' {filename}"
                     f" # {message}  [{category}] [{confidence}]\n"
-                )
-            else:
-                sys.stderr.write(
-                    f'# {filename}:{linenum}:  "{message}"  [{category}] [{confidence}]\n'
                 )
         else:
             final_message = f"{filename}:{linenum}:  {message}  [{category}] [{confidence}]\n"
