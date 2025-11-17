@@ -4612,15 +4612,6 @@ def CheckSectionSpacing(filename, clean_lines, class_info, linenum, error):
 
     matched = re.match(r"\s*(public|protected|private):", clean_lines.lines[linenum])
     if matched:
-        # Issue warning if the line before public/protected/private was
-        # not a blank line, but don't do this if the previous line contains
-        # "class" or "struct".  This can happen two ways:
-        #  - We are at the beginning of the class.
-        #  - We are forward-declaring an inner class that is semantically
-        #    private, but needed to be public for implementation reasons.
-        # Also ignores cases where the previous line ends with a backslash as can be
-        # common when defining classes in C macros.
-        prev_line = clean_lines.lines[linenum - 1]
         if (
             not IsBlankLine(prev_line)
             and not re.search(r"\b(class|struct)\b", prev_line)
@@ -4633,7 +4624,6 @@ def CheckSectionSpacing(filename, clean_lines, class_info, linenum, error):
             end_class_head = class_info.starting_linenum
             for i in range(class_info.starting_linenum, linenum):
                 if re.search(r"\{\s*$", clean_lines.lines[i]):
-                    end_class_head = i
                     break
             if end_class_head < linenum - 1:
                 error(
