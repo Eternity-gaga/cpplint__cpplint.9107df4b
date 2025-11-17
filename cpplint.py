@@ -4327,45 +4327,27 @@ def CheckParenthesisSpacing(filename, clean_lines, linenum, error):
     """
     line = clean_lines.elided[linenum]
 
-    # No spaces after an if, while, switch, or for
-    match = re.search(r" (if\(|for\(|while\(|switch\()", line)
-    if match:
-        error(
-            filename, linenum, "whitespace/parens", 5, f"Missing space before ( in {match.group(1)}"
-        )
+    # Check for spaces after opening parentheses
+    if re.search(r'\(\s+[^\s]', line):
+        error(filename, linenum, 'whitespace/parens', 5,
+              'There should be no space after an opening parenthesis')
 
-    # For if/for/while/switch, the left and right parens should be
-    # consistent about how many spaces are inside the parens, and
-    # there should either be zero or one spaces inside the parens.
-    # We don't want: "if ( foo)" or "if ( foo   )".
-    # Exception: "for ( ; foo; bar)" and "for (foo; bar; )" are allowed.
-    match = re.search(
-        r"\b(if|for|while|switch)\s*"
-        r"\(([ ]*)(.).*[^ ]+([ ]*)\)\s*{\s*$",
-        line,
-    )
-    if match:
-        if len(match.group(2)) != len(match.group(4)) and not (
-            match.group(3) == ";"
-            and len(match.group(2)) == 1 + len(match.group(4))
-            or not match.group(2)
-            and re.search(r"\bfor\s*\(.*; \)", line)
-        ):
-            error(
-                filename,
-                linenum,
-                "whitespace/parens",
-                5,
-                f"Mismatching spaces inside () in {match.group(1)}",
-            )
-        if len(match.group(2)) not in [0, 1]:
-            error(
-                filename,
-                linenum,
-                "whitespace/parens",
-                5,
-                f"Should have zero or one spaces inside ( and ) in {match.group(1)}",
-            )
+    # Check for spaces before closing parentheses
+    if re.search(r'[^\s]\s+\)', line):
+        error(filename, linenum, 'whitespace/parens', 5,
+              'There should be no space before a closing parenthesis')
+
+    # Check for spaces before opening parentheses, except after control statements
+    match = re.search(r'([^\s])\s*\(', line)
+    if match and match.group(1) not in ['if', 'for', 'while', 'switch', 'catch']:
+        error(filename, linenum, 'whitespace/parens', 5,
+              'Extra space before ( in function call')
+
+    # Check spacing between closing parenthesis and opening brace
+    if re.search(r'\)\s*{', line):
+        if not re.search(r'\)\s*{', line).group(0).startswith(') {'):
+            error(filename, linenum, 'whitespace/parens', 5,
+                  'There should be a space between ) and {')
 
 
 def CheckCommaSpacing(filename, clean_lines, linenum, error):
