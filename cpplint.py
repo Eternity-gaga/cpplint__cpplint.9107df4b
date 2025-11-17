@@ -2357,15 +2357,15 @@ def FindStartOfExpressionInLine(line, endpos, stack):
         elif char == "<":
             # Found potential start of template argument list
             if i > 0 and line[i - 1] == "<":
-                # Left shift operator
-                i -= 1
-            else:
                 # If there is a matching '>', we can pop the expression stack.
                 # Otherwise, ignore this '<' since it must be an operator.
                 if stack and stack[-1] == ">":
                     stack.pop()
                     if not stack:
                         return (i, None)
+            else:
+                # Left shift operator
+                i -= 1
         elif char in "([{":
             # Found start of expression.
             #
