@@ -6397,7 +6397,7 @@ def CheckCasts(filename, clean_lines, linenum, error):
         line,
     )
     expecting_function = ExpectingFunctionArgs(clean_lines, linenum)
-    if match and not expecting_function:
+    if not expecting_function and match:
         matched_type = match.group(2)
 
         # matched_new_or_template is used to silence two false positives:
@@ -6426,16 +6426,16 @@ def CheckCasts(filename, clean_lines, linenum, error):
         # - Alias declarations
         matched_funcptr = match.group(3)
         if (
-            matched_new_or_template is None
+            not re.match(r"\s*using\s+\S+\s*=\s*" + matched_type, line)
+            and matched_new_or_template is None
             and not (
-                matched_funcptr
-                and (
+                (
                     re.match(r"\((?:[^() ]+::\s*\*\s*)?[^() ]+\)\s*\(", matched_funcptr)
                     or matched_funcptr.startswith("(*)")
                 )
+                and matched_funcptr
             )
-            and not re.match(r"\s*using\s+\S+\s*=\s*" + matched_type, line)
-            and not re.search(r"new\(\S+\)\s*" + matched_type, line)
+            and not re.search(matched_type + r"new\(\S+\)\s*", line)
         ):
             error(
                 filename,
@@ -6493,12 +6493,12 @@ def CheckCasts(filename, clean_lines, linenum, error):
         match = re.match(r"^(.*&(?:static|dynamic|down|reinterpret)_cast\b)<", line)
         if match:
             _, y1, x1 = CloseExpression(clean_lines, linenum, len(match.group(1)))
-            if x1 >= 0 and clean_lines.elided[y1][x1] == "(":
+            if clean_lines.elided[y1][x1] == "(" and x1 >= 0:
                 _, y2, x2 = CloseExpression(clean_lines, y1, x1)
                 if x2 >= 0:
                     extended_line = clean_lines.elided[y2][x2:]
                     if y2 < clean_lines.NumLines() - 1:
-                        extended_line += clean_lines.elided[y2 + 1]
+                        extended_line += clean_lines.elided[1 + y2]
                     if re.match(r"\s*(?:->|\[)", extended_line):
                         parenthesis_error = True
 
