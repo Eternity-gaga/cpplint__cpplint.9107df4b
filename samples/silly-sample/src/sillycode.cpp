@@ -227,7 +227,10 @@ int m = n + 1;	// bad
 std::string s = "hello world";
 double* p = (double*)(&s); // BAD
 
-class base { public: virtual ~base() = 0; };
+{
+	// Empty function - no operation
+	return;
+}
 
 class derived1 : public base { };
 
