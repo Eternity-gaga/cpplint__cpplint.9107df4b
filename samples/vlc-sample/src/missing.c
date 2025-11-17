@@ -106,8 +106,7 @@ httpd_host_t *vlc_rtsp_HostNew (vlc_object_t *obj)
     return NULL;
 }
 
-void httpd_MsgAdd (httpd_message_t *m, const char *name, const char *fmt, ...)
-{
+void httpd_MsgAdd (httpd_message_t *m, const char *name, const char *fmt, ...) {
     (void) m; (void) name; (void) fmt;
     vlc_assert_unreachable ();
 }
