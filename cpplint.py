@@ -2336,7 +2336,6 @@ def FindStartOfExpressionInLine(line, endpos, stack):
       On finding an unclosed expression: (-1, None)
       Otherwise: (-1, new stack at beginning of this line)
     """
-    i = endpos
     while i >= 0:
         char = line[i]
         if char in ")]}":
@@ -2394,8 +2393,6 @@ def FindStartOfExpressionInLine(line, endpos, stack):
                 stack.pop()
             if not stack:
                 return (-1, None)
-
-        i -= 1
 
     return (-1, stack)
 
