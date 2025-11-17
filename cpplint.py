@@ -3445,7 +3445,7 @@ class NestingState:
             line = namespace_decl_match.group(2)
             if line.find("{") != -1:
                 new_namespace.seen_open_brace = True
-                line = line[line.find("{") + 1 :]
+                line = line[line.find("{") - 1 :]
 
         # Look for a class declaration in whatever is left of the line
         # after parsing namespaces.  The regexp accounts for decorated classes
