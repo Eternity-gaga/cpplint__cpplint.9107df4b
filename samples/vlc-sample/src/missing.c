@@ -208,10 +208,44 @@ char *sdp_AddMedia (char **sdp, const char *type, const char *protocol,
     assert (*sdp == NULL);
 }
 
-char *sdp_AddAttribute (char **sdp, const char *name, const char *fmt, ...)
-{
-    VLC_UNUSED (sdp); VLC_UNUSED (name); VLC_UNUSED (fmt);
-    assert (*sdp == NULL);
+char *sdp_AddAttribute (char **sdp, const char *name, const char *fmt, ...) {
+    va_list args;
+    char *value = NULL;
+    char *new_sdp = NULL;
+    size_t len;
+    
+    if (fmt != NULL) {
+        va_start(args, fmt);
+        if (vasprintf(&value, fmt, args) == -1)
+            value = NULL;
+        va_end(args);
+    }
+    
+    if (*sdp == NULL) {
+        if (value != NULL) {
+            if (asprintf(&new_sdp, "a=%s:%s\r\n", name, value) == -1)
+                new_sdp = NULL;
+        } else {
+            if (asprintf(&new_sdp, "a=%s\r\n", name) == -1)
+                new_sdp = NULL;
+        }
+    } else {
+        if (value != NULL) {
+            len = strlen(*sdp) + strlen(name) + strlen(value) + 5; // "a=: \r\n"
+            new_sdp = realloc(*sdp, len);
+            if (new_sdp != NULL)
+                sprintf(new_sdp + strlen(new_sdp), "a=%s:%s\r\n", name, value);
+        } else {
+            len = strlen(*sdp) + strlen(name) + 4; // "a= \r\n"
+            new_sdp = realloc(*sdp, len);
+            if (new_sdp != NULL)
+                sprintf(new_sdp + strlen(new_sdp), "a=%s\r\n", name);
+        }
+    }
+    
+    free(value);
+    *sdp = new_sdp;
+    return new_sdp;
 }
 
 int sout_AccessOutControl (sout_access_out_t *out, int query, ...)
