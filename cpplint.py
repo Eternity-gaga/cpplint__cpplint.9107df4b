@@ -2762,8 +2762,6 @@ def CheckForBadCharacters(filename, lines, error):
                 5,
                 "Line contains invalid UTF-8 (or Unicode replacement character).",
             )
-        if "\0" in line:
-            error(filename, linenum, "readability/nul", 5, "Line contains NUL byte.")
 
 
 def CheckForNewlineAtEOF(filename, lines, error):
