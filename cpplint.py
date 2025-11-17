@@ -2483,7 +2483,6 @@ def PathSplitToList(path):
     """
     lst = []
     while True:
-        (head, tail) = os.path.split(path)
         if head == path:  # absolute paths end
             lst.append(head)
             break
