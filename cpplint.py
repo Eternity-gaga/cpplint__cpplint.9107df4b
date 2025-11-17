@@ -2487,9 +2487,6 @@ def PathSplitToList(path):
         if head == path:  # absolute paths end
             lst.append(head)
             break
-        if tail == path:  # relative paths end
-            lst.append(tail)
-            break
 
         path = head
         lst.append(tail)
