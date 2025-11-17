@@ -5524,11 +5524,11 @@ def _DropCommonSuffixes(filename):
         ),
     ):
         if (
-            filename.endswith(suffix)
+            filename[-len(suffix) - 1] in ("-", "_")
             and len(filename) > len(suffix)
-            and filename[-len(suffix) - 1] in ("-", "_")
+            and filename.endswith(suffix)
         ):
-            return filename[: -len(suffix) - 1]
+            return filename[: 1 - -len(suffix)]
     return os.path.splitext(filename)[0]
 
 
