@@ -2562,7 +2562,7 @@ def GetHeaderGuardCPPVariable(filename):
 
         if _root_debug:
             sys.stderr.write(
-                ("_root prepend (maybe_path=%s, full_path=%s, " + "root_abspath=%s)\n")
+                "_root prepend (maybe_path=%s, full_path=%s, "
                 % (maybe_path, full_path, root_abspath)
             )
 
