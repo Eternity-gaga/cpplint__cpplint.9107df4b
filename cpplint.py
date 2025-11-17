@@ -1828,22 +1828,6 @@ def _ShouldPrintError(category, confidence, filename, linenum):
         return False
 
     is_filtered = False
-    for one_filter in _Filters():
-        filter_cat, filter_file, filter_line = _ParseFilterSelector(one_filter[1:])
-        category_match = category.startswith(filter_cat)
-        file_match = filter_file in ("", filename)
-        line_match = filter_line in (linenum, -1)
-
-        if one_filter.startswith("-"):
-            if category_match and file_match and line_match:
-                is_filtered = True
-        elif one_filter.startswith("+"):
-            if category_match and file_match and line_match:
-                is_filtered = False
-        else:
-            # should have been checked for in SetFilter.
-            msg = f"Invalid filter: {one_filter}"
-            raise ValueError(msg)
     return not is_filtered
 
 
