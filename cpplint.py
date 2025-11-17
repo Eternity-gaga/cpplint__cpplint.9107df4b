@@ -3913,7 +3913,8 @@ def CheckForNamespaceIndentation(filename, nesting_state, clean_lines, line, err
         CheckItemIndentationInNamespace(filename, clean_lines.elided, line, error)
 
 
-def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, error):
+def CheckForFunctionLengths(filename, clean_lines, linenum, function_state,
+    error):
     """Reports for long function bodies.
 
     For an overview why this is done, see:
@@ -3935,53 +3936,45 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
       function_state: Current function name and lines in body so far.
       error: The function to call with any errors found.
     """
-    lines = clean_lines.lines
-    line = lines[linenum]
-    joined_line = ""
+    # Don't check if we're not inside a function
+    if not function_state.in_a_function:
+        return
 
-    starting_func = False
-    regexp = r"(\w(\w|::|\*|\&|\s)*)\("  # decls * & space::name( ...
-    match_result = re.match(regexp, line)
-    if match_result:
-        # If the name is all caps and underscores, figure it's a macro and
-        # ignore it, unless it's TEST or TEST_F.
-        function_name = match_result.group(1).split()[-1]
-        if function_name in {"TEST", "TEST_F"} or not re.match(r"[A-Z_]+$", function_name):
-            starting_func = True
+    # Check if this is the last line of the function
+    line = clean_lines.elided[linenum]
+    if line.find('}') != -1 and line.find('{') == -1:
+        # Look for NOLINT on this line
+        raw_line = clean_lines.lines_without_raw_strings[linenum]
+        if re.search(r'\bNOLINT\b', raw_line):
+            return
 
-    if starting_func:
-        body_found = False
-        for start_linenum in range(linenum, clean_lines.NumLines()):
-            start_line = lines[start_linenum]
-            joined_line += " " + start_line.lstrip()
-            if re.search(r"(;|})", start_line):  # Declarations and trivial functions
-                body_found = True
-                break  # ... ignore
-            if re.search(r"{", start_line):
-                body_found = True
-                function = re.search(r"((\w|:)*)\(", line).group(1)
-                if re.match(r"TEST", function):  # Handle TEST... macros
-                    parameter_regexp = re.search(r"(\(.*\))", joined_line)
-                    if parameter_regexp:  # Ignore bad syntax
-                        function += parameter_regexp.group(1)
-                else:
-                    function += "()"
-                function_state.Begin(function)
-                break
-        if not body_found:
-            # No body for the function (or evidence of a non-function) was found.
-            error(
-                filename,
-                linenum,
-                "readability/fn_size",
-                5,
-                "Lint failed to find start of function body.",
-            )
-    elif re.match(r"^\}\s*$", line):  # function end
-        function_state.Check(error, filename, linenum)
-        function_state.End()
-    elif not re.match(r"^\s*$", line):
-        function_state.Count()  # Count non-blank/non-comment lines.
+    # Determine if this is a test function
+    is_test_function = re.match(r"T(EST|est)", function_state.current_function)
+
+    # Set base limits based on function type
+    if is_test_function:
+        base_limit = function_state._TEST_TRIGGER
+    else:
+        base_limit = function_state._NORMAL_TRIGGER
+
+    # Calculate the actual limit based on verbosity level
+    limit = base_limit * 2 ** _VerboseLevel()
+
+    # Check if function exceeds limit
+    if function_state.lines_in_function > limit:
+        # Calculate error level based on how much we exceeded
+        error_level = int(math.log2(function_state.lines_in_function / base_limit))
+        error_level = min(error_level, 5)  # Cap at level 5
+
+        error(
+            filename,
+            linenum,
+            "readability/fn_size",
+            error_level,
+            "Small and focused functions are preferred:"
+            f" {function_state.current_function} has {function_state.lines_in_function} non-comment lines"
+            f" (error triggered by exceeding {limit} lines).",
+        )
 
 
 _RE_PATTERN_TODO = re.compile(r"^//(\s*)TODO(\(.+?\))?:?(\s|$)?")
