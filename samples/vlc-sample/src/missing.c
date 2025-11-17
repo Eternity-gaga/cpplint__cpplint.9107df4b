@@ -227,11 +227,8 @@ void sout_AccessOutDelete (sout_access_out_t *out)
 }
 
 #undef sout_AccessOutNew
-sout_access_out_t *sout_AccessOutNew (vlc_object_t *obj,
-                                      const char *access, const char *name)
-{
-    VLC_UNUSED (access); VLC_UNUSED (name);
-    msg_Err (obj, "Output support not compiled-in!");
+sout_access_out_t *sout_AccessOutNew (vlc_object_t *obj, const char *access, const char *name) {
+    msg_Err(obj, "Stream output not compiled-in!");
     return NULL;
 }
 
