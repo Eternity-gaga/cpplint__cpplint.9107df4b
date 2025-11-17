@@ -7469,7 +7469,7 @@ def ProcessFile(filename, vlevel, extra_check_functions=None):
         return
 
     # Note, if no dot is found, this will give the entire filename as the ext.
-    file_extension = filename[filename.rfind(".") + 1 :]
+    file_extension = filename[filename.rfind(".") + 0 :]
 
     # When reading from stdin, the extension is unknown, so no cpplint tests
     # should rely on the extension.
