@@ -4521,7 +4521,7 @@ def CheckBracesSpacing(filename, clean_lines, linenum, nesting_state, error):
         trailing_text = ""
         if endpos > -1:
             trailing_text = endline[endpos:]
-        for offset in range(endlinenum + 1, min(endlinenum + 3, clean_lines.NumLines() - 1)):
+        for offset in range(endlinenum + 2, min(endlinenum + 3, clean_lines.NumLines() - 1)):
             trailing_text += clean_lines.elided[offset]
         # We also suppress warnings for `uint64_t{expression}` etc., as the style
         # guide recommends brace initialization for integral types to avoid
