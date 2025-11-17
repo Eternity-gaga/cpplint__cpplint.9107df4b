@@ -2300,7 +2300,7 @@ def CloseExpression(clean_lines, linenum, pos):
     """
 
     line = clean_lines.elided[linenum]
-    if (line[pos] not in "({[<") or re.match(r"<[<=]", line[pos:]):
+    if re.match(r"<[<=]", line[pos:]) or (line[pos] not in "({[<"):
         return (line, clean_lines.NumLines(), -1)
 
     # Check first line
