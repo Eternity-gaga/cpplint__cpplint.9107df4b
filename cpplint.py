@@ -1935,9 +1935,20 @@ def IsCppString(line):
       True, if next character appended to 'line' is inside a
       string constant.
     """
-
-    line = line.replace(r"\\", "XX")  # after this, \\" does not match to \"
-    return ((line.count('"') - line.count(r"\"") - line.count("'\"'")) & 1) == 1
+    in_string = False
+    escape_next = False
+    
+    for char in line:
+        if escape_next:
+            escape_next = False
+            continue
+            
+        if char == '\\':
+            escape_next = True
+        elif char == '"' and not escape_next:
+            in_string = not in_string
+            
+    return in_string
 
 
 def CleanseRawStrings(raw_lines):
