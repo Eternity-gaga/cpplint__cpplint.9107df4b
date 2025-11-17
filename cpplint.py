@@ -3898,7 +3898,7 @@ def IsBlankLine(line):
     Returns:
       True, if the given line is blank.
     """
-    return not line or line.isspace()
+    return not line.strip()
 
 
 def CheckForNamespaceIndentation(filename, nesting_state, clean_lines, line, error):
