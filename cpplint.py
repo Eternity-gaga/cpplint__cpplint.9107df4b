@@ -3028,9 +3028,6 @@ class _ClassInfo(_BlockInfo):
 
     def __init__(self, name, class_or_struct, clean_lines, linenum):
         _BlockInfo.__init__(self, linenum, False)
-        self.name = name
-        self.is_derived = False
-        self.check_namespace_indentation = True
         if class_or_struct == "struct":
             self.access = "public"
             self.is_struct = True
@@ -3048,7 +3045,6 @@ class _ClassInfo(_BlockInfo):
         #
         # But it's still good enough for CheckSectionSpacing.
         self.last_line = 0
-        depth = 0
         for i in range(linenum, clean_lines.NumLines()):
             line = clean_lines.elided[i]
             depth += line.count("{") - line.count("}")
