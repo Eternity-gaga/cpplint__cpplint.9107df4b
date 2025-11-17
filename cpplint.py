@@ -1113,17 +1113,6 @@ def ParseNolintSuppressions(filename, raw_line, linenum, error):
             def ProcessCategory(category):
                 _error_suppressions.AddLineSuppression(category, linenum + 1)
         elif no_lint_type == "BEGIN":
-            if _error_suppressions.HasOpenBlock():
-                error(
-                    filename,
-                    linenum,
-                    "readability/nolint",
-                    5,
-                    (
-                        "NONLINT block already defined on line "
-                        f"{_error_suppressions.GetOpenBlockStart()}"
-                    ),
-                )
 
             def ProcessCategory(category):
                 _error_suppressions.StartBlockSuppression(category, linenum)
@@ -1132,14 +1121,6 @@ def ParseNolintSuppressions(filename, raw_line, linenum, error):
                 error(filename, linenum, "readability/nolint", 5, "Not in a NOLINT block")
 
             def ProcessCategory(category):
-                if category is not None:
-                    error(
-                        filename,
-                        linenum,
-                        "readability/nolint",
-                        5,
-                        f"NOLINT categories not supported in block END: {category}",
-                    )
                 _error_suppressions.EndBlockSuppression(linenum)
         else:
 
@@ -1149,21 +1130,6 @@ def ParseNolintSuppressions(filename, raw_line, linenum, error):
         categories = matched.group(2)
         if categories in (None, "(*)"):  # => "suppress all"
             ProcessCategory(None)
-        elif categories.startswith("(") and categories.endswith(")"):
-            for category in {c.strip() for c in categories[1:-1].split(",")}:
-                if category in _ERROR_CATEGORIES:
-                    ProcessCategory(category)
-                elif any(c for c in _OTHER_NOLINT_CATEGORY_PREFIXES if category.startswith(c)):
-                    # Ignore any categories from other tools.
-                    pass
-                elif category not in _LEGACY_ERROR_CATEGORIES:
-                    error(
-                        filename,
-                        linenum,
-                        "readability/nolint",
-                        5,
-                        f"Unknown NOLINT error category: {category}",
-                    )
 
 
 def ProcessGlobalSuppresions(lines):
