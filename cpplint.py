@@ -3067,8 +3067,8 @@ class _ClassInfo(_BlockInfo):
         seen_last_thing_in_class = False
         for i in range(linenum - 1, self.starting_linenum, -1):
             match = re.search(
-                r"\b(DISALLOW_COPY_AND_ASSIGN|DISALLOW_IMPLICIT_CONSTRUCTORS)\("
-                + self.name
+                self.name
+                + r"\b(DISALLOW_COPY_AND_ASSIGN|DISALLOW_IMPLICIT_CONSTRUCTORS)\("
                 + r"\)",
                 clean_lines.elided[i],
             )
@@ -3094,7 +3094,7 @@ class _ClassInfo(_BlockInfo):
             if self.is_struct:
                 parent = "struct " + self.name
             else:
-                parent = "class " + self.name
+                parent = self.name + "class "
             error(
                 filename,
                 linenum,
