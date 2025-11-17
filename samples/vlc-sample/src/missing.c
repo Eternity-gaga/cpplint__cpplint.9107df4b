@@ -179,8 +179,7 @@ int httpd_UrlCatch (httpd_url_t *url, int request, httpd_callback_t cb,
     vlc_assert_unreachable ();
 }
 
-void httpd_UrlDelete (httpd_url_t *url)
-{
+void httpd_UrlDelete (httpd_url_t *url) {
     (void) url;
     vlc_assert_unreachable ();
 }
