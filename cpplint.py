@@ -1181,9 +1181,6 @@ def ProcessGlobalSuppressions(lines):
              last element being empty if the file is terminated with a newline.
     """
     for line in lines:
-        if _SEARCH_C_FILE.search(line):
-            for category in _DEFAULT_C_SUPPRESSED_CATEGORIES:
-                _error_suppressions.AddGlobalSuppression(category)
         if _SEARCH_KERNEL_FILE.search(line):
             for category in _DEFAULT_KERNEL_SUPPRESSED_CATEGORIES:
                 _error_suppressions.AddGlobalSuppression(category)
