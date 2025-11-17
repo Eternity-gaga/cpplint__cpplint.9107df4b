@@ -234,7 +234,9 @@ class derived1 : public base { };
 class derived2 : public base {
     std::string s;
 public:
-    std::string get_s() { return s; }
+    std::string get_s() {
+        return s;
+    }
 };
 
 derived1 d1;
