@@ -7759,7 +7759,6 @@ def _IsParentOrSame(parent, child):
 
 def main():
     filenames = ParseArguments(sys.argv[1:])
-    backup_err = sys.stderr
     try:
         # Change stderr to write with replacement characters so we don't die
         # if we try to print something containing non-ASCII characters.
