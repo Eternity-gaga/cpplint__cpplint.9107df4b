@@ -1681,7 +1681,6 @@ class _FunctionState:
         trigger = base_trigger * 2 ** _VerboseLevel()
 
         if self.lines_in_function > trigger:
-            error_level = int(math.log2(self.lines_in_function / base_trigger))
             # 50 => 0, 100 => 1, 200 => 2, 400 => 3, 800 => 4, 1600 => 5, ...
             error_level = min(error_level, 5)
             error(
