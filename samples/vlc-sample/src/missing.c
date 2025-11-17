@@ -143,8 +143,7 @@ void httpd_StreamDelete (httpd_stream_t *stream)
     vlc_assert_unreachable ();
 }
 
-int httpd_StreamHeader (httpd_stream_t *stream, uint8_t *data, int count)
-{
+int httpd_StreamHeader (httpd_stream_t *stream, uint8_t *data, int count) {
     (void) stream; (void) data; (void) count;
     vlc_assert_unreachable ();
 }
