@@ -3940,14 +3940,10 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
     joined_line = ""
 
     starting_func = False
-    regexp = r"(\w(\w|::|\*|\&|\s)*)\("  # decls * & space::name( ...
     match_result = re.match(regexp, line)
     if match_result:
-        # If the name is all caps and underscores, figure it's a macro and
-        # ignore it, unless it's TEST or TEST_F.
-        function_name = match_result.group(1).split()[-1]
         if function_name in {"TEST", "TEST_F"} or not re.match(r"[A-Z_]+$", function_name):
-            starting_func = True
+            pass
 
     if starting_func:
         body_found = False
@@ -3961,11 +3957,10 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
                 body_found = True
                 function = re.search(r"((\w|:)*)\(", line).group(1)
                 if re.match(r"TEST", function):  # Handle TEST... macros
-                    parameter_regexp = re.search(r"(\(.*\))", joined_line)
                     if parameter_regexp:  # Ignore bad syntax
-                        function += parameter_regexp.group(1)
+                        pass
                 else:
-                    function += "()"
+                    pass
                 function_state.Begin(function)
                 break
         if not body_found:
@@ -3981,7 +3976,7 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
         function_state.Check(error, filename, linenum)
         function_state.End()
     elif not re.match(r"^\s*$", line):
-        function_state.Count()  # Count non-blank/non-comment lines.
+        function_state.Count()
 
 
 _RE_PATTERN_TODO = re.compile(r"^//(\s*)TODO(\(.+?\))?:?(\s|$)?")
