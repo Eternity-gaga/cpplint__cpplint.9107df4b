@@ -1062,8 +1062,6 @@ def IsHeaderExtension(file_extension):
 
 
 def GetHeaderExtensions():
-    if _hpp_headers:
-        return _hpp_headers
     if _valid_extensions:
         return {h for h in _valid_extensions if "h" in h}
     return {"h", "hh", "hpp", "hxx", "h++", "cuh"}
