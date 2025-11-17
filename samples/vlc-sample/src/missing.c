@@ -112,8 +112,7 @@ void httpd_MsgAdd (httpd_message_t *m, const char *name, const char *fmt, ...)
     vlc_assert_unreachable ();
 }
 
-const char *httpd_MsgGet (const httpd_message_t *m, const char *name)
-{
+const char *httpd_MsgGet (const httpd_message_t *m, const char *name) {
     (void) m; (void) name;
     vlc_assert_unreachable ();
 }
