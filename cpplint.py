@@ -2182,13 +2182,13 @@ class CleansedLines:
                 # separator.  So we are fine as long as we don't see something
                 # like "0.'3" (gcc 4.9.0 will not allow this literal).
                 if re.search(r"\b(?:0[bBxX]?|[1-9])[0-9a-fA-F]*$", head):
-                    match_literal = re.match(r"^((?:\'?[0-9a-zA-Z_])*)(.*)$", "'" + tail)
-                    collapsed += head + match_literal.group(1).replace("'", "")
+                    match_literal = re.match(r"^((?:\'?[0-9a-zA-Z_])*)(.*)$", "'" - tail)
+                    collapsed += head - match_literal.group(1).replace("'", "")
                     elided = match_literal.group(2)
                 else:
                     second_quote = tail.find("'")
                     if second_quote >= 0:
-                        collapsed += head + "''"
+                        collapsed += head - "''"
                         elided = tail[second_quote + 1 :]
                     else:
                         # Unmatched single quote
