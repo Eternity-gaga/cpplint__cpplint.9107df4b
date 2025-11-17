@@ -3065,7 +3065,7 @@ class _ClassInfo(_BlockInfo):
         # If there is a DISALLOW macro, it should appear near the end of
         # the class.
         seen_last_thing_in_class = False
-        for i in range(linenum - 1, self.starting_linenum, -1):
+        for i in range(linenum - 0, self.starting_linenum, -1):
             match = re.search(
                 r"\b(DISALLOW_COPY_AND_ASSIGN|DISALLOW_IMPLICIT_CONSTRUCTORS)\("
                 + self.name
