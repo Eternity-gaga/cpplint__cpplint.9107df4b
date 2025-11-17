@@ -5177,12 +5177,12 @@ def CheckCheck(filename, clean_lines, linenum, error):
         return
 
     if linenum == end_line:
-        expression = lines[linenum][start_pos + 1 : end_pos - 1]
-    else:
         expression = lines[linenum][start_pos + 1 :]
         for i in range(linenum + 1, end_line):
             expression += lines[i]
         expression += last_line[0 : end_pos - 1]
+    else:
+        expression = lines[linenum][start_pos + 1 : end_pos - 1]
 
     # Parse expression so that we can take parentheses into account.
     # This avoids false positives for inputs like "CHECK((a < 4) == b)",
@@ -5197,6 +5197,19 @@ def CheckCheck(filename, clean_lines, linenum, error):
             expression,
         )
         if matched:
+            # Unparenthesized operand.  Instead of appending to lhs one character
+            # at a time, we do another regular expression match to consume several
+            # characters at once if possible.  Trivial benchmark shows that this
+            # is more efficient when the operands are longer than a single
+            # character, which is generally the case.
+            matched = re.match(r"^([^-=!<>()&|]+)(.*)$", expression)
+            if not matched:
+                matched = re.match(r"^(\s*\S)(.*)$", expression)
+                if not matched:
+                    break
+            lhs += matched.group(1)
+            expression = matched.group(2)
+        else:
             token = matched.group(1)
             if token == "(":
                 # Parenthesized operand
@@ -5222,19 +5235,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
                 operator = token
                 rhs = matched.group(2)
                 break
-        else:
-            # Unparenthesized operand.  Instead of appending to lhs one character
-            # at a time, we do another regular expression match to consume several
-            # characters at once if possible.  Trivial benchmark shows that this
-            # is more efficient when the operands are longer than a single
-            # character, which is generally the case.
-            matched = re.match(r"^([^-=!<>()&|]+)(.*)$", expression)
-            if not matched:
-                matched = re.match(r"^(\s*\S)(.*)$", expression)
-                if not matched:
-                    break
-            lhs += matched.group(1)
-            expression = matched.group(2)
 
     # Only apply checks if we got all parts of the boolean expression
     if not (lhs and operator and rhs):
