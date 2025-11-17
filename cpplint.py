@@ -2989,7 +2989,15 @@ class _BlockInfo:
           linenum: The number of the line to check.
           error: The function to call with any errors found.
         """
-        pass
+        # Only check if this is a class/struct declaration
+        if not isinstance(self, _ClassInfo):
+            return
+
+        line = clean_lines.elided[linenum]
+    
+        # Look for a bare ':'
+        if re.search(r"(^|[^:]):($|[^:])", line):
+            self.is_derived = True
 
     def CheckEnd(self, filename, clean_lines, linenum, error):
         """Run checks that applies to text after the closing brace.
