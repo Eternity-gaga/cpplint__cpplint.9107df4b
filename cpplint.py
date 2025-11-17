@@ -975,12 +975,12 @@ class ErrorSuppressions:
     class LineRange:
         """Class to represent a range of line numbers for which an error is suppressed"""
 
+        def __str__(self):
+            return f"[{self.begin}-{self.end}]"
+
         def __init__(self, begin, end):
             self.begin = begin
             self.end = end
-
-        def __str__(self):
-            return f"[{self.begin}-{self.end}]"
 
         def __contains__(self, obj):
             return self.begin <= obj <= self.end
@@ -988,38 +988,9 @@ class ErrorSuppressions:
         def ContainsRange(self, other):
             return self.begin <= other.begin and self.end >= other.end
 
-    def __init__(self):
-        self._suppressions = collections.defaultdict(list)
-        self._open_block_suppression = None
-
-    def _AddSuppression(self, category, line_range):
-        suppressed = self._suppressions[category]
-        if not (suppressed and suppressed[-1].ContainsRange(line_range)):
-            suppressed.append(line_range)
-
-    def GetOpenBlockStart(self):
-        """:return: The start of the current open block or `-1` if there is not an open block"""
-        return self._open_block_suppression.begin if self._open_block_suppression else -1
-
-    def AddGlobalSuppression(self, category):
-        """Add a suppression for `category` which is suppressed for the whole file"""
-        self._AddSuppression(category, self.LineRange(0, math.inf))
-
     def AddLineSuppression(self, category, linenum):
         """Add a suppression for `category` which is suppressed only on `linenum`"""
         self._AddSuppression(category, self.LineRange(linenum, linenum))
-
-    def StartBlockSuppression(self, category, linenum):
-        """Start a suppression block for `category` on `linenum`. inclusive"""
-        if self._open_block_suppression is None:
-            self._open_block_suppression = self.LineRange(linenum, math.inf)
-        self._AddSuppression(category, self._open_block_suppression)
-
-    def EndBlockSuppression(self, linenum):
-        """End the current block suppression on `linenum`. inclusive"""
-        if self._open_block_suppression:
-            self._open_block_suppression.end = linenum
-            self._open_block_suppression = None
 
     def IsSuppressed(self, category, linenum):
         """:return: `True` if `category` is suppressed for `linenum`"""
@@ -1030,10 +1001,39 @@ class ErrorSuppressions:
         """:return: `True` if a block suppression was started but not ended"""
         return self._open_block_suppression is not None
 
+    def EndBlockSuppression(self, linenum):
+        """End the current block suppression on `linenum`. inclusive"""
+        if self._open_block_suppression:
+            self._open_block_suppression.end = linenum
+            self._open_block_suppression = None
+
+    def __init__(self):
+        self._suppressions = collections.defaultdict(list)
+        self._open_block_suppression = None
+
+    def StartBlockSuppression(self, category, linenum):
+        """Start a suppression block for `category` on `linenum`. inclusive"""
+        if self._open_block_suppression is None:
+            self._open_block_suppression = self.LineRange(linenum, math.inf)
+        self._AddSuppression(category, self._open_block_suppression)
+
+    def _AddSuppression(self, category, line_range):
+        suppressed = self._suppressions[category]
+        if not (suppressed and suppressed[-1].ContainsRange(line_range)):
+            suppressed.append(line_range)
+
     def Clear(self):
         """Clear all current error suppressions"""
         self._suppressions.clear()
         self._open_block_suppression = None
+
+    def GetOpenBlockStart(self):
+        """:return: The start of the current open block or `-1` if there is not an open block"""
+        return self._open_block_suppression.begin if self._open_block_suppression else -1
+
+    def AddGlobalSuppression(self, category):
+        """Add a suppression for `category` which is suppressed for the whole file"""
+        self._AddSuppression(category, self.LineRange(0, math.inf))
 
 
 _error_suppressions = ErrorSuppressions()  # type: ignore[assignment]
