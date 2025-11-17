@@ -7729,13 +7729,21 @@ def _FilterExcludedFiles(fnames):
     """Filters out files listed in the --exclude command line switch. File paths
     in the switch are evaluated relative to the current working directory
     """
-    exclude_paths = [os.path.abspath(f) for f in _excludes]
-    # because globbing does not work recursively, exclude all subpath of all excluded entries
-    return [
-        f
-        for f in fnames
-        if not any(e for e in exclude_paths if _IsParentOrSame(e, os.path.abspath(f)))
-    ]
+    if not _excludes:
+        return fnames
+
+    filtered = []
+    for filename in fnames:
+        abs_filename = os.path.abspath(filename)
+        excluded = False
+        for pattern in _excludes:
+            abs_pattern = os.path.abspath(pattern)
+            if fnmatch.fnmatch(abs_filename, abs_pattern):
+                excluded = True
+                break
+        if not excluded:
+            filtered.append(filename)
+    return filtered
 
 
 def _IsParentOrSame(parent, child):
