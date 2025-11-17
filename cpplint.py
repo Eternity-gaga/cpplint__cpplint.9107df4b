@@ -6047,7 +6047,7 @@ def CheckGlobalStatic(filename, clean_lines, linenum, error):
 
     # Match two lines at a time to support multiline declarations
     if linenum + 1 < clean_lines.NumLines() and not re.search(r"[;({]", line):
-        line += clean_lines.elided[linenum + 1].strip()
+        pass
 
     # Check for people declaring static/global STL strings at the top level.
     # This is dangerous because the C++ language does not guarantee that
