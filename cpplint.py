@@ -4677,175 +4677,45 @@ def CheckBraces(filename, clean_lines, linenum, error):
       linenum: The number of the line to check.
       error: The function to call with any errors found.
     """
+    line = clean_lines.elided[linenum]
+    
+    # Check for opening braces that should be on their own line
+    # Skip cases where opening brace is at start of line or part of one-line block
+    if '{' in line:
+        # Get the position of the opening brace
+        brace_pos = line.find('{')
+        
+        # Skip if brace is at start of line
+        if brace_pos > 0:
+            # Check if this is part of a one-line block
+            # e.g. "if (cond) { return; }"
+            prev_char = line[brace_pos - 1]
+            if prev_char not in (' ', ')'):
+                # Check if this is an array initializer
+                if not (line.lstrip().startswith('{') or 
+                        re.search(r'\w\s*=\s*\{', line[:brace_pos])):
+                    # Check if this is a macro
+                    if not (linenum > 0 and 
+                            clean_lines.elided[linenum - 1].rstrip().endswith('\\')):
+                        error(filename, linenum, 'whitespace/braces', 4,
+                              'Opening brace should be on its own line or at the end of previous line')
 
-    line = clean_lines.elided[linenum]  # get rid of comments and strings
-
-    if re.match(r"\s*{\s*$", line):
-        # We allow an open brace to start a line in the case where someone is using
-        # braces in a block to explicitly create a new scope, which is commonly used
-        # to control the lifetime of stack-allocated variables.  Braces are also
-        # used for brace initializers inside function calls.  We don't detect this
-        # perfectly: we just don't complain if the last non-whitespace character on
-        # the previous non-blank line is ',', ';', ':', '(', '{', or '}', or if the
-        # previous line starts a preprocessor block. We also allow a brace on the
-        # following line if it is part of an array initialization and would not fit
-        # within the 80 character limit of the preceding line.
-        prevline = GetPreviousNonBlankLine(clean_lines, linenum)[0]
-        if (
-            not re.search(r"[,;:}{(]\s*$", prevline)
-            and not re.match(r"\s*#", prevline)
-            and not (GetLineWidth(prevline) > _line_length - 2 and "[]" in prevline)
-        ):
-            error(
-                filename,
-                linenum,
-                "whitespace/braces",
-                4,
-                "{ should almost always be at the end of the previous line",
-            )
-
-    # An else clause should be on the same line as the preceding closing brace.
-    if last_wrong := re.match(r"\s*else\b\s*(?:if\b|\{|$)", line):
-        prevline = GetPreviousNonBlankLine(clean_lines, linenum)[0]
-        if re.match(r"\s*}\s*$", prevline):
-            error(
-                filename,
-                linenum,
-                "whitespace/newline",
-                4,
-                "An else should appear on the same line as the preceding }",
-            )
-        else:
-            last_wrong = False
-
-    # If braces come on one side of an else, they should be on both.
-    # However, we have to worry about "else if" that spans multiple lines!
-    if re.search(r"else if\s*\(", line):  # could be multi-line if
-        brace_on_left = bool(re.search(r"}\s*else if\s*\(", line))
-        # find the ( after the if
-        pos = line.find("else if")
-        pos = line.find("(", pos)
-        if pos > 0:
-            (endline, _, endpos) = CloseExpression(clean_lines, linenum, pos)
-            brace_on_right = endline[endpos:].find("{") != -1
-            if brace_on_left != brace_on_right:  # must be brace after if
-                error(
-                    filename,
-                    linenum,
-                    "readability/braces",
-                    5,
-                    "If an else has a brace on one side, it should have it on both",
-                )
-    # Prevent detection if statement has { and we detected an improper newline after }
-    elif re.search(r"}\s*else[^{]*$", line) or (
-        re.match(r"[^}]*else\s*{", line) and not last_wrong
-    ):
-        error(
-            filename,
-            linenum,
-            "readability/braces",
-            5,
-            "If an else has a brace on one side, it should have it on both",
-        )
-
-    # No control clauses with braces should have its contents on the same line
-    # Exclude } which will be covered by empty-block detect
-    # Exclude ; which may be used by while in a do-while
-    if (
-        keyword := re.search(
-            r"\b(else if|if|while|for|switch)"  # These have parens
-            r"\s*\(.*\)\s*(?:\[\[(?:un)?likely\]\]\s*)?{\s*[^\s\\};]",
-            line,
-        )
-    ) or (
-        keyword := re.search(
-            r"\b(else|do|try)"  # These don't have parens
-            r"\s*(?:\[\[(?:un)?likely\]\]\s*)?{\s*[^\s\\}]",
-            line,
-        )
-    ):
-        error(
-            filename,
-            linenum,
-            "whitespace/newline",
-            5,
-            f"Controlled statements inside brackets of {keyword.group(1)} clause"
-            " should be on a separate line",
-        )
-
-    # TODO: Err on if...else and do...while statements without braces;
-    # style guide has changed since the below comment was written
-
-    # Check single-line if/else bodies. The style guide says 'curly braces are not
-    # required for single-line statements'. We additionally allow multi-line,
-    # single statements, but we reject anything with more than one semicolon in
-    # it. This means that the first semicolon after the if should be at the end of
-    # its line, and the line after that should have an indent level equal to or
-    # lower than the if. We also check for ambiguous if/else nesting without
-    # braces.
-    if_else_match = re.search(r"\b(if\s*(|constexpr)\s*\(|else\b)", line)
-    if if_else_match and not re.match(r"\s*#", line):
-        if_indent = GetIndentLevel(line)
-        endline, endlinenum, endpos = line, linenum, if_else_match.end()
-        if_match = re.search(r"\bif\s*(|constexpr)\s*\(", line)
-        if if_match:
-            # This could be a multiline if condition, so find the end first.
-            pos = if_match.end() - 1
-            (endline, endlinenum, endpos) = CloseExpression(clean_lines, linenum, pos)
-        # Check for an opening brace, either directly after the if or on the next
-        # line. If found, this isn't a single-statement conditional.
-        if not re.match(r"\s*(?:\[\[(?:un)?likely\]\]\s*)?{", endline[endpos:]) and not (
-            re.match(r"\s*$", endline[endpos:])
-            and endlinenum < (len(clean_lines.elided) - 1)
-            and re.match(r"\s*{", clean_lines.elided[endlinenum + 1])
-        ):
-            while (
-                endlinenum < len(clean_lines.elided)
-                and ";" not in clean_lines.elided[endlinenum][endpos:]
-            ):
-                endlinenum += 1
-                endpos = 0
-            if endlinenum < len(clean_lines.elided):
-                endline = clean_lines.elided[endlinenum]
-                # We allow a mix of whitespace and closing braces (e.g. for one-liner
-                # methods) and a single \ after the semicolon (for macros)
-                endpos = endline.find(";")
-                if not re.match(r";[\s}]*(\\?)$", endline[endpos:]):
-                    # Semicolon isn't the last character, there's something trailing.
-                    # Output a warning if the semicolon is not contained inside
-                    # a lambda expression.
-                    if not re.match(r"^[^{};]*\[[^\[\]]*\][^{}]*\{[^{}]*\}\s*\)*[;,]\s*$", endline):
-                        error(
-                            filename,
-                            linenum,
-                            "readability/braces",
-                            4,
-                            "If/else bodies with multiple statements require braces",
-                        )
-                elif endlinenum < len(clean_lines.elided) - 1:
-                    # Make sure the next line is dedented
-                    next_line = clean_lines.elided[endlinenum + 1]
-                    next_indent = GetIndentLevel(next_line)
-                    # With ambiguous nested if statements, this will error out on the
-                    # if that *doesn't* match the else, regardless of whether it's the
-                    # inner one or outer one.
-                    if if_match and re.match(r"\s*else\b", next_line) and next_indent != if_indent:
-                        error(
-                            filename,
-                            linenum,
-                            "readability/braces",
-                            4,
-                            "Else clause should be indented at the same level as if. "
-                            "Ambiguous nested if/else chains require braces.",
-                        )
-                    elif next_indent > if_indent:
-                        error(
-                            filename,
-                            linenum,
-                            "readability/braces",
-                            4,
-                            "If/else bodies with multiple statements require braces",
-                        )
+    # Check for closing braces that should be on their own line
+    if '}' in line:
+        # Get the position of the closing brace
+        brace_pos = line.find('}')
+        
+        # Skip if this is the only non-whitespace character on the line
+        stripped_line = line.strip()
+        if stripped_line != '}':
+            # Skip if this is part of an array initializer
+            if not (stripped_line.startswith('}') or 
+                    re.search(r'\}\s*;?\s*$', stripped_line)):
+                # Skip if this is in an extern "C" block
+                if not (linenum > 0 and 
+                        'extern "C"' in clean_lines.elided[linenum - 1]):
+                    error(filename, linenum, 'whitespace/braces', 4,
+                          'Closing brace should be on its own line')
 
 
 def CheckTrailingSemicolon(filename, clean_lines, linenum, error):
