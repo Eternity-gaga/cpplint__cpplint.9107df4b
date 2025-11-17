@@ -7108,16 +7108,6 @@ def IsBlockInNameSpace(nesting_state, is_forward_declaration):
         return len(nesting_state.stack) >= 1 and (
             isinstance(nesting_state.stack[-1], _NamespaceInfo)
         )
-
-    if len(nesting_state.stack) >= 1:
-        if isinstance(nesting_state.stack[-1], _NamespaceInfo):
-            return True
-        if (
-            len(nesting_state.stack) > 1
-            and isinstance(nesting_state.previous_stack_top, _NamespaceInfo)
-            and isinstance(nesting_state.stack[-2], _NamespaceInfo)
-        ):
-            return True
     return False
 
 
