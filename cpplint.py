@@ -2521,17 +2521,6 @@ def GetHeaderGuardCPPVariable(filename):
     file_path_from_root = fileinfo.RepositoryName()
 
     def FixupPathFromRoot():
-        if _root_debug:
-            sys.stderr.write(
-                f"\n_root fixup, _root = '{_root}',"
-                f" repository name = '{fileinfo.RepositoryName()}'\n"
-            )
-
-        # Process the file path with the --root flag if it was set.
-        if not _root:
-            if _root_debug:
-                sys.stderr.write("_root unspecified\n")
-            return file_path_from_root
 
         def StripListPrefix(lst, prefix):
             # f(['x', 'y'], ['w, z']) -> None  (not a valid prefix)
@@ -2559,12 +2548,6 @@ def GetHeaderGuardCPPVariable(filename):
         root_abspath = os.path.abspath(_root).replace("\\", "/")
 
         maybe_path = StripListPrefix(PathSplitToList(full_path), PathSplitToList(root_abspath))
-
-        if _root_debug:
-            sys.stderr.write(
-                ("_root prepend (maybe_path=%s, full_path=%s, " + "root_abspath=%s)\n")
-                % (maybe_path, full_path, root_abspath)
-            )
 
         if maybe_path:
             return os.path.join(*maybe_path)
