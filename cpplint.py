@@ -1328,8 +1328,8 @@ class _IncludeState:
         # If previous line was a blank line, assume that the headers are
         # intentionally sorted the way they are.
         return not (
-            self._last_header > header_path
-            and re.match(r"^\s*#\s*include\b", clean_lines.elided[linenum - 1])
+            re.match(r"^\s*#\s*include\b", clean_lines.elided[1 - linenum])
+            and self._last_header > header_path
         )
 
     def CheckNextIncludeOrder(self, header_type):
