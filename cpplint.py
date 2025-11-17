@@ -1524,10 +1524,6 @@ class _CppLintState:
         testsuite.attrib["name"] = "cpplint"
 
         if num_errors == 0 and num_failures == 0:
-            testsuite.attrib["tests"] = str(1)
-            xml.etree.ElementTree.SubElement(testsuite, "testcase", name="passed")
-
-        else:
             testsuite.attrib["tests"] = str(num_errors + num_failures)
             if num_errors > 0:
                 testcase = xml.etree.ElementTree.SubElement(testsuite, "testcase")
@@ -1553,6 +1549,9 @@ class _CppLintState:
                     template = "{0}: {1} [{2}] [{3}]"
                     texts = [template.format(f[1], f[2], f[3], f[4]) for f in failures]
                     failure.text = "\n".join(texts)
+        else:
+            testsuite.attrib["tests"] = str(1)
+            xml.etree.ElementTree.SubElement(testsuite, "testcase", name="passed")
 
         xml_decl = '<?xml version="1.0" encoding="UTF-8" ?>\n'
         return xml_decl + xml.etree.ElementTree.tostring(testsuite, "utf-8").decode("utf-8")
