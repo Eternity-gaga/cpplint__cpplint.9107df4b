@@ -2418,23 +2418,48 @@ def ReverseCloseExpression(clean_lines, linenum, pos):
       return is the 'cleansed' line at linenum.
     """
     line = clean_lines.elided[linenum]
-    if line[pos] not in ")}]>":
+    if pos >= len(line) or line[pos] not in ")}]>":
         return (line, 0, -1)
 
-    # Check last line
-    (start_pos, stack) = FindStartOfExpressionInLine(line, pos, [])
-    if start_pos > -1:
-        return (line, linenum, start_pos)
-
-    # Continue scanning backward
-    while stack and linenum > 0:
-        linenum -= 1
-        line = clean_lines.elided[linenum]
-        (start_pos, stack) = FindStartOfExpressionInLine(line, len(line) - 1, stack)
-        if start_pos > -1:
-            return (line, linenum, start_pos)
-
-    # Did not find start of expression before beginning of file, give up
+    # The stack stores expected closing parentheses/braces/brackets
+    stack = [line[pos]]
+    
+    # Start searching from the current position backwards
+    i = linenum
+    j = pos - 1
+    
+    while i >= 0:
+        while j >= 0:
+            char = clean_lines.elided[i][j]
+            if char in ")]}>":
+                # Found another closing character, push to stack
+                stack.append(char)
+            elif char in "([{<":
+                # Found an opening character
+                if not stack:
+                    # Unmatched opening character
+                    return (clean_lines.elided[i], 0, -1)
+                    
+                # Check if it matches what we're expecting
+                expected = stack.pop()
+                if ((char == '(' and expected != ')') or
+                    (char == '[' and expected != ']') or
+                    (char == '{' and expected != '}') or
+                    (char == '<' and expected != '>')):
+                    # Mismatched parentheses
+                    return (clean_lines.elided[i], 0, -1)
+                    
+                # If stack is empty, we found our matching opening
+                if not stack:
+                    return (clean_lines.eligned[i], i, j)
+            j -= 1
+            
+        # Move to previous line
+        i -= 1
+        if i >= 0:
+            j = len(clean_lines.elided[i]) - 1
+    
+    # Didn't find matching opening
     return (line, 0, -1)
 
 
