@@ -3663,38 +3663,10 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
             "Inner-style forward declarations are invalid.  Remove this line.",
         )
 
-    if re.search(r"(\w+|[+-]?\d+(\.\d*)?)\s*(<|>)\?=?\s*(\w+|[+-]?\d+)(\.\d*)?", line):
-        error(
-            filename,
-            linenum,
-            "build/deprecated",
-            3,
-            ">? and <? (max and min) operators are non-standard and deprecated.",
-        )
-
-    if re.search(r"^\s*const\s*string\s*&\s*\w+\s*;", line):
-        # TODO(unknown): Could it be expanded safely to arbitrary references,
-        # without triggering too many false positives? The first
-        # attempt triggered 5 warnings for mostly benign code in the regtest, hence
-        # the restriction.
-        # Here's the original regexp, for the reference:
-        # type_name = r'\w+((\s*::\s*\w+)|(\s*<\s*\w+?\s*>))?'
-        # r'\s*const\s*' + type_name + '\s*&\s*\w+\s*;'
-        error(
-            filename,
-            linenum,
-            "runtime/member_string_references",
-            2,
-            "const string& members are dangerous. It is much better to use "
-            "alternatives, such as pointers or simple constants.",
-        )
-
     # Everything else in this function operates on class declarations.
     # Return early if the top of the nesting stack is not a class, or if
     # the class head is not completed yet.
     classinfo = nesting_state.InnermostClass()
-    if not classinfo or not classinfo.seen_open_brace:
-        return
 
     # The class may have been declared with namespace or classname qualifiers.
     # The constructor and destructor will not have those qualifiers.
@@ -3708,87 +3680,6 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
         r"\(((?:[^()]|\([^()]*\))*)\)",
         line,
     )
-
-    if explicit_constructor_match:
-        is_marked_explicit = explicit_constructor_match.group(1)
-
-        if not explicit_constructor_match.group(2):
-            constructor_args = []
-        else:
-            constructor_args = explicit_constructor_match.group(2).split(",")
-
-        # collapse arguments so that commas in template parameter lists and function
-        # argument parameter lists don't split arguments in two
-        i = 0
-        while i < len(constructor_args):
-            constructor_arg = constructor_args[i]
-            while constructor_arg.count("<") > constructor_arg.count(">") or constructor_arg.count(
-                "("
-            ) > constructor_arg.count(")"):
-                constructor_arg += "," + constructor_args[i + 1]
-                del constructor_args[i + 1]
-            constructor_args[i] = constructor_arg
-            i += 1
-
-        variadic_args = [arg for arg in constructor_args if "&&..." in arg]
-        defaulted_args = [arg for arg in constructor_args if "=" in arg]
-        noarg_constructor = (
-            not constructor_args  # empty arg list
-            or
-            # 'void' arg specifier
-            (len(constructor_args) == 1 and constructor_args[0].strip() == "void")
-        )
-        onearg_constructor = (
-            (
-                len(constructor_args) == 1  # exactly one arg
-                and not noarg_constructor
-            )
-            or
-            # all but at most one arg defaulted
-            (
-                len(constructor_args) >= 1
-                and not noarg_constructor
-                and len(defaulted_args) >= len(constructor_args) - 1
-            )
-            or
-            # variadic arguments with zero or one argument
-            (len(constructor_args) <= 2 and len(variadic_args) >= 1)
-        )
-        initializer_list_constructor = bool(
-            onearg_constructor
-            and re.search(r"\bstd\s*::\s*initializer_list\b", constructor_args[0])
-        )
-        copy_constructor = bool(
-            onearg_constructor
-            and re.match(
-                r"((const\s+(volatile\s+)?)?|(volatile\s+(const\s+)?))?"
-                rf"{re.escape(base_classname)}(\s*<[^>]*>)?(\s+const)?\s*(?:<\w+>\s*)?&",
-                constructor_args[0].strip(),
-            )
-        )
-
-        if (
-            not is_marked_explicit
-            and onearg_constructor
-            and not initializer_list_constructor
-            and not copy_constructor
-        ):
-            if defaulted_args or variadic_args:
-                error(
-                    filename,
-                    linenum,
-                    "runtime/explicit",
-                    4,
-                    "Constructors callable with one argument should be marked explicit.",
-                )
-            else:
-                error(
-                    filename,
-                    linenum,
-                    "runtime/explicit",
-                    4,
-                    "Single-parameter constructors should be marked explicit.",
-                )
 
 
 def CheckSpacingForFunctionCall(filename, clean_lines, linenum, error):
