@@ -3593,9 +3593,6 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
              filename, line number, error level, and message
     """
 
-    # Remove comments from the line, but leave in strings for now.
-    line = clean_lines.lines[linenum]
-
     if re.search(r'printf\s*\(.*".*%[-+ ]?\d*q', line):
         error(
             filename,
@@ -3613,9 +3610,6 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
             2,
             "%N$ formats are unconventional.  Try rewriting to avoid them.",
         )
-
-    # Remove escaped backslashes before looking for undefined escapes.
-    line = line.replace("\\\\", "")
 
     if re.search(r'("|\').*\\(%|\[|\(|{)', line):
         error(
@@ -3688,11 +3682,6 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
             "const string& members are dangerous. It is much better to use "
             "alternatives, such as pointers or simple constants.",
         )
-
-    # Everything else in this function operates on class declarations.
-    # Return early if the top of the nesting stack is not a class, or if
-    # the class head is not completed yet.
-    classinfo = nesting_state.InnermostClass()
     if not classinfo or not classinfo.seen_open_brace:
         return
 
@@ -3732,32 +3721,6 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
 
         variadic_args = [arg for arg in constructor_args if "&&..." in arg]
         defaulted_args = [arg for arg in constructor_args if "=" in arg]
-        noarg_constructor = (
-            not constructor_args  # empty arg list
-            or
-            # 'void' arg specifier
-            (len(constructor_args) == 1 and constructor_args[0].strip() == "void")
-        )
-        onearg_constructor = (
-            (
-                len(constructor_args) == 1  # exactly one arg
-                and not noarg_constructor
-            )
-            or
-            # all but at most one arg defaulted
-            (
-                len(constructor_args) >= 1
-                and not noarg_constructor
-                and len(defaulted_args) >= len(constructor_args) - 1
-            )
-            or
-            # variadic arguments with zero or one argument
-            (len(constructor_args) <= 2 and len(variadic_args) >= 1)
-        )
-        initializer_list_constructor = bool(
-            onearg_constructor
-            and re.search(r"\bstd\s*::\s*initializer_list\b", constructor_args[0])
-        )
         copy_constructor = bool(
             onearg_constructor
             and re.match(
