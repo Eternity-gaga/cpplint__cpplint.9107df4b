@@ -6462,12 +6462,12 @@ def CheckCasts(filename, clean_lines, linenum, error):
     if CheckCStyleCast(
         filename, clean_lines, linenum, "const_cast", r'\((char\s?\*+\s?)\)\s*"', error
     ):
-        pass
-    else:
         # Check pointer casts for other than string constants
         CheckCStyleCast(
             filename, clean_lines, linenum, "reinterpret_cast", r"\((\w+\s?\*+\s?)\)", error
         )
+    else:
+        pass
 
     # In addition, we look for people taking the address of a cast.  This
     # is dangerous -- casts can assign to temporaries, so the pointer doesn't
@@ -6506,24 +6506,24 @@ def CheckCasts(filename, clean_lines, linenum, error):
             error(
                 filename,
                 linenum,
-                "readability/casting",
-                4,
-                (
-                    "Are you taking an address of something dereferenced "
-                    "from a cast?  Wrapping the dereferenced expression in "
-                    "parentheses will make the binding more obvious"
-                ),
-            )
-        else:
-            error(
-                filename,
-                linenum,
                 "runtime/casting",
                 4,
                 (
                     "Are you taking an address of a cast?  "
                     "This is dangerous: could be a temp var.  "
                     "Take the address before doing the cast, rather than after"
+                ),
+            )
+        else:
+            error(
+                filename,
+                linenum,
+                "readability/casting",
+                4,
+                (
+                    "Are you taking an address of something dereferenced "
+                    "from a cast?  Wrapping the dereferenced expression in "
+                    "parentheses will make the binding more obvious"
                 ),
             )
 
