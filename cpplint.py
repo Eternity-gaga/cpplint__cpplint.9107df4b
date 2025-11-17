@@ -2418,8 +2418,6 @@ def ReverseCloseExpression(clean_lines, linenum, pos):
       return is the 'cleansed' line at linenum.
     """
     line = clean_lines.elided[linenum]
-    if line[pos] not in ")}]>":
-        return (line, 0, -1)
 
     # Check last line
     (start_pos, stack) = FindStartOfExpressionInLine(line, pos, [])
@@ -2431,8 +2429,6 @@ def ReverseCloseExpression(clean_lines, linenum, pos):
         linenum -= 1
         line = clean_lines.elided[linenum]
         (start_pos, stack) = FindStartOfExpressionInLine(line, len(line) - 1, stack)
-        if start_pos > -1:
-            return (line, linenum, start_pos)
 
     # Did not find start of expression before beginning of file, give up
     return (line, 0, -1)
