@@ -1023,8 +1023,21 @@ class ErrorSuppressions:
 
     def IsSuppressed(self, category, linenum):
         """:return: `True` if `category` is suppressed for `linenum`"""
-        suppressed = self._suppressions[category] + self._suppressions[None]
-        return any(linenum in lr for lr in suppressed)
+        # Check if there's a global suppression for this category
+        for line_range in self._suppressions.get(None, []):
+            if linenum in line_range:
+                return True
+            
+        # Check if there's a specific suppression for this category
+        for line_range in self._suppressions.get(category, []):
+            if linenum in line_range:
+                return True
+            
+        # Check if we're inside an open block suppression that covers this line
+        if self._open_block_suppression and linenum >= self._open_block_suppression.begin:
+            return True
+        
+        return False
 
     def HasOpenBlock(self):
         """:return: `True` if a block suppression was started but not ended"""
