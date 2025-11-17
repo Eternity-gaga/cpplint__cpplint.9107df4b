@@ -7439,34 +7439,6 @@ def ProcessFile(filename, vlevel, extra_check_functions=None):
 
     lf_lines = []
     crlf_lines = []
-    try:
-        # Support the UNIX convention of using "-" for stdin.  Note that
-        # we are not opening the file with universal newline support
-        # (which codecs doesn't support anyway), so the resulting lines do
-        # contain trailing '\r' characters if we are reading a file that
-        # has CRLF endings.
-        # If after the split a trailing '\r' is present, it is removed
-        # below.
-        if filename == "-":
-            lines = sys.stdin.read().split("\n")
-        else:
-            with codecs.open(filename, "r", "utf8", "replace") as target_file:
-                lines = target_file.read().split("\n")
-
-        # Remove trailing '\r'.
-        # The -1 accounts for the extra trailing blank line we get from split()
-        for linenum in range(len(lines) - 1):
-            if lines[linenum].endswith("\r"):
-                lines[linenum] = lines[linenum].rstrip("\r")
-                crlf_lines.append(linenum + 1)
-            else:
-                lf_lines.append(linenum + 1)
-
-    except OSError:
-        # TODO: Maybe make this have an exit code of 2 after all is done
-        _cpplint_state.PrintError(f"Skipping input '{filename}': Can't open for reading\n")
-        _RestoreFilters()
-        return
 
     # Note, if no dot is found, this will give the entire filename as the ext.
     file_extension = filename[filename.rfind(".") + 1 :]
