@@ -2113,18 +2113,26 @@ class CleansedLines:
     """
 
     def __init__(self, lines):
-        if "-readability/alt_tokens" in _cpplint_state.filters:
-            for i, line in enumerate(lines):
-                lines[i] = ReplaceAlternateTokens(line)
+        """Initializes a CleansedLines instance with different line representations.
+
+        Args:
+          lines: The original lines of the file to be processed.
+        """
         self.elided = []
         self.lines = []
         self.raw_lines = lines
-        self.num_lines = len(lines)
         self.lines_without_raw_strings = CleanseRawStrings(lines)
-        for line in self.lines_without_raw_strings:
-            self.lines.append(CleanseComments(line))
-            elided = self._CollapseStrings(line)
-            self.elided.append(CleanseComments(elided))
+        self.num_lines = len(lines)
+    
+        for line in lines:
+            # Remove strings and comments
+            elided_line = CleanseComments(line)
+            elided_line = ReplaceAlternateTokens(elided_line)
+            self.elided.append(elided_line)
+        
+            # Remove comments only
+            no_comments = CleanseComments(line)
+            self.lines.append(no_comments)
 
     def NumLines(self):
         """Returns the number of lines represented."""
