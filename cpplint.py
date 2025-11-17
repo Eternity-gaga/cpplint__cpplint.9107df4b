@@ -7148,10 +7148,6 @@ def ShouldCheckNamespaceIndentation(
     if IsMacroDefinition(raw_lines_no_comments, linenum):
         return False
 
-    # Skip if we are inside an open parenthesis block (e.g. function parameters).
-    if nesting_state.previous_stack_top and nesting_state.previous_open_parentheses > 0:
-        return False
-
     return IsBlockInNameSpace(nesting_state, is_forward_declaration)
 
 
