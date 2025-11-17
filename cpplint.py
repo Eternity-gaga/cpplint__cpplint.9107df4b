@@ -997,10 +997,6 @@ class ErrorSuppressions:
         if not (suppressed and suppressed[-1].ContainsRange(line_range)):
             suppressed.append(line_range)
 
-    def GetOpenBlockStart(self):
-        """:return: The start of the current open block or `-1` if there is not an open block"""
-        return self._open_block_suppression.begin if self._open_block_suppression else -1
-
     def AddGlobalSuppression(self, category):
         """Add a suppression for `category` which is suppressed for the whole file"""
         self._AddSuppression(category, self.LineRange(0, math.inf))
