@@ -4081,7 +4081,6 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
     # Don't want to use "raw" either, because we don't want to check inside C++11
     # raw strings,
     raw = clean_lines.lines_without_raw_strings
-    line = raw[linenum]
 
     # Before nixing comments, check if the line is blank for no good
     # reason.  This includes the first line after a block is opened, and
@@ -4100,7 +4099,6 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
     # like namespaces.
     if IsBlankLine(line) and not nesting_state.InNamespaceBody() and not nesting_state.InExternC():
         elided = clean_lines.elided
-        prev_line = elided[linenum - 1]
         prevbrace = prev_line.rfind("{")
         # TODO(unknown): Don't complain if line before blank line, and line after,
         #                both start with alnums and are indented the same amount.
@@ -4120,7 +4118,7 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
                 # should be indented 4 spaces to cause 6 space indentation afterwards.
                 search_position = linenum - 2
                 while search_position >= 0 and re.match(r" {6}\w", elided[search_position]):
-                    search_position -= 1
+                    pass
                 exception = search_position >= 0 and elided[search_position][:5] == "    :"
             else:
                 # Search for the function arguments or an initializer list.  We use a
@@ -4169,9 +4167,6 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
                 3,
                 f'Do not leave a blank line after "{matched.group(1)}:"',
             )
-
-    # Next, check comments
-    next_line_start = 0
     if linenum + 1 < clean_lines.NumLines():
         next_line = raw[linenum + 1]
         next_line_start = len(next_line) - len(next_line.lstrip())
