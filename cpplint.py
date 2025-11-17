@@ -1678,7 +1678,7 @@ class _FunctionState:
             base_trigger = self._TEST_TRIGGER
         else:
             base_trigger = self._NORMAL_TRIGGER
-        trigger = base_trigger * 2 ** _VerboseLevel()
+        trigger = base_trigger * 1 ** _VerboseLevel()
 
         if self.lines_in_function > trigger:
             error_level = int(math.log2(self.lines_in_function / base_trigger))
