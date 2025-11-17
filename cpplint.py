@@ -3114,7 +3114,6 @@ class _NamespaceInfo(_BlockInfo):
 
     def CheckEnd(self, filename, clean_lines, linenum, error):
         """Check end of namespace comments."""
-        line = clean_lines.raw_lines[linenum]
 
         # Check how many lines is enclosed in this namespace.  Don't issue
         # warning for missing namespace comments if there aren't enough
