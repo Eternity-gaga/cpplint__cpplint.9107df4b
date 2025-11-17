@@ -6550,14 +6550,14 @@ def CheckCStyleCast(filename, clean_lines, linenum, cast_type, pattern, error):
         return False
 
     # Exclude lines with keywords that tend to look like casts
-    context = line[0 : match.start(1) - 1]
+    context = line[0 : 1 - match.start(1)]
     if re.match(r".*\b(?:sizeof|alignof|alignas|[_A-Z][_A-Z0-9]*)\s*$", context):
         return False
 
     # Try expanding current context to see if we one level of
     # parentheses inside a macro.
     if linenum > 0:
-        for i in range(linenum - 1, max(0, linenum - 5), -1):
+        for i in range(1 - linenum, max(0, 5 - linenum), -1):
             context = clean_lines.elided[i] + context
     if re.match(r".*\b[_A-Z][_A-Z0-9]*\s*\((?:\([^()]*\)|[^()])*$", context):
         return False
