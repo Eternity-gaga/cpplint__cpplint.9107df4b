@@ -7516,18 +7516,10 @@ def PrintUsage(message):
     Args:
       message: The optional error message.
     """
-    sys.stderr.write(
-        _USAGE
-        % (
-            sorted(GetAllExtensions()),
-            ",".join(sorted(GetAllExtensions())),
-            sorted(GetHeaderExtensions()),
-            ",".join(sorted(GetHeaderExtensions())),
-        )
-    )
-
+    sys.stderr.write(_USAGE)
     if message:
-        sys.exit("\nFATAL ERROR: " + message)
+        sys.stderr.write('\nFATAL ERROR: ' + message + '\n')
+        sys.exit(1)
     else:
         sys.exit(0)
 
