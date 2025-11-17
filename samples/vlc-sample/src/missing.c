@@ -214,8 +214,7 @@ char *sdp_AddAttribute (char **sdp, const char *name, const char *fmt, ...)
     assert (*sdp == NULL);
 }
 
-int sout_AccessOutControl (sout_access_out_t *out, int query, ...)
-{
+int sout_AccessOutControl (sout_access_out_t *out, int query, ...) {
     VLC_UNUSED (out); VLC_UNUSED (query);
     vlc_assert_unreachable ();
 }
