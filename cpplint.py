@@ -3072,16 +3072,6 @@ class _ClassInfo(_BlockInfo):
                 + r"\)",
                 clean_lines.elided[i],
             )
-            if match:
-                if seen_last_thing_in_class:
-                    error(
-                        filename,
-                        i,
-                        "readability/constructors",
-                        3,
-                        match.group(1) + " should be the last thing in the class",
-                    )
-                break
 
             if not re.match(r"^\s*$", clean_lines.elided[i]):
                 seen_last_thing_in_class = True
