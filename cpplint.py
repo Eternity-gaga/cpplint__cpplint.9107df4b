@@ -3108,9 +3108,15 @@ class _NamespaceInfo(_BlockInfo):
     """Stores information about a namespace."""
 
     def __init__(self, name, linenum):
-        _BlockInfo.__init__(self, linenum, False)
-        self.name = name or ""
-        self.check_namespace_indentation = True
+        """Initializes a namespace info object.
+
+        Args:
+          name: The name of the namespace.
+          linenum: The line number where the namespace is defined.
+        """
+        self.name = name or ''
+        self.starting_linenum = linenum
+        self.seen_open_brace = False
 
     def CheckEnd(self, filename, clean_lines, linenum, error):
         """Check end of namespace comments."""
