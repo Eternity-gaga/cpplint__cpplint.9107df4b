@@ -1062,11 +1062,18 @@ def IsHeaderExtension(file_extension):
 
 
 def GetHeaderExtensions():
-    if _hpp_headers:
-        return _hpp_headers
-    if _valid_extensions:
-        return {h for h in _valid_extensions if "h" in h}
-    return {"h", "hh", "hpp", "hxx", "h++", "cuh"}
+    """Returns the set of file extensions that should be treated as header files.
+    
+    The extensions include both the default h-prefixed extensions and any additional
+    extensions specified via the --headers flag.
+    
+    Returns:
+      A set of strings representing header file extensions (without the dot).
+    """
+    # Default extensions are all h-prefixed extensions
+    default_extensions = {ext for ext in GetAllExtensions() if ext.startswith('h')}
+    # Add any extensions specified via --headers flag
+    return default_extensions.union(_hpp_headers)
 
 
 # The allowed extensions for file names
