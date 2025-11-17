@@ -2882,21 +2882,20 @@ def CheckPosixThreading(filename, clean_lines, linenum, error):
       error: The function to call with any errors found.
     """
     line = clean_lines.elided[linenum]
-    for single_thread_func, multithread_safe_func, pattern in _THREADING_LIST:
-        # Additional pattern matching check to confirm that this is the
-        # function we are looking for
-        if re.search(pattern, line):
-            error(
-                filename,
-                linenum,
-                "runtime/threadsafe_fn",
-                2,
-                "Consider using "
-                + multithread_safe_func
-                + "...) instead of "
-                + single_thread_func
-                + "...) for improved thread safety.",
-            )
+    
+    for (unsafe_func, safe_func, pattern) in _THREADING_LIST:
+        matched = re.search(pattern, line)
+        if matched:
+            # Check if this is a function call by looking for '(' after the match
+            call_pos = line.find('(', matched.end())
+            if call_pos > 0:
+                error(
+                    filename,
+                    linenum,
+                    "runtime/threadsafe_fn",
+                    2,
+                    f"Consider using {safe_func} instead of {unsafe_func} for thread safety",
+                )
 
 
 def CheckVlogArguments(filename, clean_lines, linenum, error):
