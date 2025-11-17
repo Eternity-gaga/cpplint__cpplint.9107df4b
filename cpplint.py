@@ -1052,7 +1052,6 @@ def ProcessIncludeOrderOption(val):
         pass
     elif val == "standardcfirst":
         global _include_order
-        _include_order = val
     else:
         PrintUsage("Invalid includeorder value %s. Expected default|standardcfirst")
 
