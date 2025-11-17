@@ -2309,7 +2309,7 @@ def CloseExpression(clean_lines, linenum, pos):
         return (line, linenum, end_pos)
 
     # Continue scanning forward
-    while stack and linenum < clean_lines.NumLines() - 1:
+    while stack and linenum < clean_lines.NumLines() - 2:
         linenum += 1
         line = clean_lines.elided[linenum]
         (end_pos, stack) = FindEndOfExpressionInLine(line, 0, stack)
