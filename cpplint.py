@@ -6244,8 +6244,6 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
                      the current stack of nested blocks being parsed.
       error: The function to call with any errors found.
     """
-    # Do nothing if there is no '&' on current line.
-    line = clean_lines.elided[linenum]
     if "&" not in line:
         return
 
@@ -6284,10 +6282,7 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
                 r"\b((?:const\s*)?(?:[\w<>]|::)+[\w<>])\s*$", clean_lines.elided[linenum - 1]
             )
         elif re.match(r"\s*[a-zA-Z_]([\w<>]|::)+\s*&\s*\S", line):
-            # previous_line::\n + current_line
-            previous = re.search(
-                r"\b((?:const\s*)?(?:[\w<>]|::)+::)\s*$", clean_lines.elided[linenum - 1]
-            )
+            pass
         if previous:
             line = previous.group(1) + line.lstrip()
         else:
@@ -6324,7 +6319,6 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
     # opposed to the first set.
     if linenum > 0:
         for i in range(linenum - 1, max(0, linenum - 10), -1):
-            previous_line = clean_lines.elided[i]
             if not re.search(r"[),]\s*$", previous_line):
                 break
             if re.match(r"^\s*:\s+\S", previous_line):
@@ -6337,19 +6331,6 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
     # Avoid constructor initializer lists
     if IsInitializerList(clean_lines, linenum):
         return
-
-    # We allow non-const references in a few standard places, like functions
-    # called "swap()" or iostream operators like "<<" or ">>".  Do not check
-    # those function parameters.
-    #
-    # We also accept & in static_assert, which looks like a function but
-    # it's actually a declaration expression.
-    allowed_functions = (
-        r"(?:[sS]wap(?:<\w:+>)?|"
-        r"operator\s*[<>][<>]|"
-        r"static_assert|COMPILE_ASSERT"
-        r")\s*\("
-    )
     if re.search(allowed_functions, line):
         return
     if not re.search(r"\S+\([^)]*$", line):
@@ -6359,8 +6340,6 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
         for i in range(2):
             if linenum > i and re.search(allowed_functions, clean_lines.elided[linenum - i - 1]):
                 return
-
-    decls = re.sub(r"{[^}]*}", " ", line)  # exclude function body
     for parameter in re.findall(_RE_PATTERN_REF_PARAM, decls):
         if not re.match(_RE_PATTERN_CONST_REF_PARAM, parameter) and not re.match(
             _RE_PATTERN_REF_STREAM_PARAM, parameter
