@@ -3997,66 +3997,84 @@ def CheckComment(line, filename, linenum, next_line_start, error):
       next_line_start: The first non-whitespace column of the next line.
       error: The function to call with any errors found.
     """
-    commentpos = line.find("//")
-    if commentpos != -1:
-        # Check if the // may be in quotes.  If so, ignore it
-        if re.sub(r"\\.", "", line[0:commentpos]).count('"') % 2 == 0:
-            # Allow one space for new scopes, two spaces otherwise:
-            if not (re.match(r"^.*{ *//", line) and next_line_start == commentpos) and (
-                (commentpos >= 1 and line[commentpos - 1] not in string.whitespace)
-                or (commentpos >= 2 and line[commentpos - 2] not in string.whitespace)
-            ):
-                error(
-                    filename,
-                    linenum,
-                    "whitespace/comments",
-                    2,
-                    "At least two spaces is best between code and comments",
-                )
+    commentpos = line.find('//')
+    if commentpos == -1:
+        return
 
-            # Checks for common mistakes in TODO comments.
-            comment = line[commentpos:]
-            match = _RE_PATTERN_TODO.match(comment)
-            if match:
-                # One whitespace is correct; zero whitespace is handled elsewhere.
-                leading_whitespace = match.group(1)
-                if len(leading_whitespace) > 1:
-                    error(filename, linenum, "whitespace/todo", 2, "Too many spaces before TODO")
+    # Check for space after // (unless it's a URL or ///)
+    comment = line[commentpos + 2 :]
+    if (not re.match(r'^[ /]', comment) and  # Don't check /// or ///
+        not re.match(r'^http(s?)://', comment) and  # Don't check URLs
+        not re.match(r'^[A-Za-z0-9_]+:', comment)):  # Don't check //namespace:
+        error(
+            filename,
+            linenum,
+            'whitespace/comments',
+            2,
+            'Should have a space between // and comment',
+        )
 
-                username = match.group(2)
-                if not username:
-                    error(
-                        filename,
-                        linenum,
-                        "readability/todo",
-                        2,
-                        "Missing username in TODO; it should look like "
-                        '"// TODO(my_username): Stuff."',
-                    )
+    # Check for TODO comments without owner or bug number
+    match = _RE_PATTERN_TODO.match(line)
+    if match:
+        if not match.group(2):  # No username/bug number
+            error(
+                filename,
+                linenum,
+                'readability/todo',
+                2,
+                'TODO comment should include username or bug number, e.g. TODO(johndoe): ...',
+            )
+        if match.group(3) and not match.group(3).isspace():  # No space after colon
+            error(
+                filename,
+                linenum,
+                'whitespace/comments',
+                2,
+                'Missing space after TODO colon',
+            )
 
-                middle_whitespace = match.group(3)
-                # Comparisons made explicit for correctness
-                #  -- pylint: disable=g-explicit-bool-comparison
-                if middle_whitespace not in {" ", ""}:
-                    error(
-                        filename,
-                        linenum,
-                        "whitespace/todo",
-                        2,
-                        "TODO(my_username) should be followed by a space",
-                    )
+    # Check for lowercase comments that should be capitalized
+    if (len(comment) > 1 and comment[0].islower() and
+        comment[0].isalpha() and  # Don't check punctuation
+        not comment.startswith('@') and  # Don't check Doxygen tags
+        not comment.startswith('\\') and  # Don't check Doxygen tags
+        not comment.startswith('TODO') and  # Already checked TODO
+        not comment.startswith('FIXME') and  # Similar to TODO
+        not comment.startswith('XXX')):  # Similar to TODO
+        error(
+            filename,
+            linenum,
+            'readability/comments',
+            2,
+            'Comments should start with a capital letter',
+        )
 
-            # If the comment contains an alphanumeric character, there
-            # should be a space somewhere between it and the // unless
-            # it's a /// or //! Doxygen comment.
-            if re.match(r"//[^ ]*\w", comment) and not re.match(r"(///|//\!)(\s+|$)", comment):
-                error(
-                    filename,
-                    linenum,
-                    "whitespace/comments",
-                    4,
-                    "Should have a space between // and comment",
-                )
+    # Check for sentence comments missing a period
+    if (len(comment) > 1 and
+        comment[0].isupper() and  # Starts with capital
+        not comment.endswith('.') and  # Doesn't end with period
+        not comment.endswith('?') and  # Doesn't end with question
+        not comment.endswith('!') and  # Doesn't end with exclamation
+        not comment.endswith('>') and  # Doesn't end with template
+        not comment.endswith('"') and  # Doesn't end with quote
+        not comment.endswith("'") and  # Doesn't end with quote
+        not comment.endswith(':') and  # Doesn't end with colon
+        not comment.endswith(';') and  # Doesn't end with semicolon
+        not comment.endswith(',') and  # Doesn't end with comma
+        not comment.endswith(')') and  # Doesn't end with paren
+        not comment.endswith(']') and  # Doesn't end with bracket
+        not comment.endswith('}') and  # Doesn't end with brace
+        not comment.endswith('*') and  # Doesn't end with asterisk
+        not comment.endswith('\\') and  # Doesn't end with backslash
+        not re.search(r'\w$', comment)):  # Ends with word character
+        error(
+            filename,
+            linenum,
+            'readability/comments',
+            2,
+            'Sentence comments should end with a period',
+        )
 
 
 def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
