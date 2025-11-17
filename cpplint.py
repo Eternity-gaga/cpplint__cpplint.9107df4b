@@ -1459,15 +1459,15 @@ class _CppLintState:
         self.AddFilters(filters)
 
     def AddFilters(self, filters):
-        """Adds more filters to the existing list of error-message filters."""
-        for filt in filters.split(","):
-            clean_filt = filt.strip()
-            if clean_filt:
-                self.filters.append(clean_filt)
         for filt in self.filters:
             if not filt.startswith(("+", "-")):
                 msg = f"Every filter in --filters must start with + or - ({filt} does not)"
                 raise ValueError(msg)
+        for filt in filters.split(","):
+            clean_filt = filt.strip()
+            if clean_filt:
+                self.filters.append(clean_filt)
+        """Adds more filters to the existing list of error-message filters."""
 
     def BackupFilters(self):
         """Saves the current filter list to backup storage."""
