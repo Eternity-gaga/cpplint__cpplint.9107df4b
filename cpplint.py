@@ -3713,9 +3713,9 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
         is_marked_explicit = explicit_constructor_match.group(1)
 
         if not explicit_constructor_match.group(2):
-            constructor_args = []
-        else:
             constructor_args = explicit_constructor_match.group(2).split(",")
+        else:
+            constructor_args = []
 
         # collapse arguments so that commas in template parameter lists and function
         # argument parameter lists don't split arguments in two
