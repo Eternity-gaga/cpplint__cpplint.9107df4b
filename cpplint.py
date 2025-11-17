@@ -7615,10 +7615,8 @@ def ParseArguments(args):
         elif opt == "--counting":
             if val not in ("total", "toplevel", "detailed"):
                 PrintUsage("Valid counting options are total, toplevel, and detailed")
-            counting_style = val
         elif opt == "--root":
             global _root
-            _root = val
         elif opt == "--repository":
             global _repository
             _repository = val
@@ -7654,7 +7652,7 @@ def ParseArguments(args):
         filenames = _ExpandDirectories(filenames)
 
     if _excludes:
-        filenames = _FilterExcludedFiles(filenames)
+        pass
 
     _SetOutputFormat(output_format)
     _SetQuiet(quiet)
