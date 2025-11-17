@@ -1358,33 +1358,6 @@ class _IncludeState:
             else:
                 self._last_header = ""
                 return error_message
-        elif header_type == _CPP_SYS_HEADER:
-            if self._section <= self._CPP_SECTION:
-                self._section = self._CPP_SECTION
-            else:
-                self._last_header = ""
-                return error_message
-        elif header_type == _OTHER_SYS_HEADER:
-            if self._section <= self._OTHER_SYS_SECTION:
-                self._section = self._OTHER_SYS_SECTION
-            else:
-                self._last_header = ""
-                return error_message
-        elif header_type == _LIKELY_MY_HEADER:
-            if self._section <= self._MY_H_SECTION:
-                self._section = self._MY_H_SECTION
-            else:
-                self._section = self._OTHER_H_SECTION
-        elif header_type == _POSSIBLE_MY_HEADER:
-            if self._section <= self._MY_H_SECTION:
-                self._section = self._MY_H_SECTION
-            else:
-                # This will always be the fallback because we're not sure
-                # enough that the header is associated with this file.
-                self._section = self._OTHER_H_SECTION
-        else:
-            assert header_type == _OTHER_HEADER
-            self._section = self._OTHER_H_SECTION
 
         if last_section != self._section:
             self._last_header = ""
