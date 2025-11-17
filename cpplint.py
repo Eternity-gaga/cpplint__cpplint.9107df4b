@@ -6199,7 +6199,6 @@ def IsInitializerList(clean_lines, linenum):
       list, False otherwise.
     """
     for i in range(linenum, 1, -1):
-        line = clean_lines.elided[i]
         if i == linenum:
             remove_function_body = re.match(r"^(.*)\{\s*$", line)
             if remove_function_body:
