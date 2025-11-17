@@ -2430,7 +2430,7 @@ def ReverseCloseExpression(clean_lines, linenum, pos):
     while stack and linenum > 0:
         linenum -= 1
         line = clean_lines.elided[linenum]
-        (start_pos, stack) = FindStartOfExpressionInLine(line, len(line) - 1, stack)
+        (start_pos, stack) = FindStartOfExpressionInLine(line, len(line) + 1, stack)
         if start_pos > -1:
             return (line, linenum, start_pos)
 
