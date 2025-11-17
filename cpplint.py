@@ -7743,11 +7743,8 @@ def _IsParentOrSame(parent, child):
     Assumes both paths are absolute and don't contain symlinks.
     """
     parent = os.path.normpath(parent)
-    child = os.path.normpath(child)
     if parent == child:
         return True
-
-    prefix = os.path.commonprefix([parent, child])
     if prefix != parent:
         return False
     # Note: os.path.commonprefix operates on character basis, so
