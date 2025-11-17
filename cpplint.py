@@ -3002,7 +3002,32 @@ class _BlockInfo:
           linenum: The number of the line to check.
           error: The function to call with any errors found.
         """
-        pass
+        line = clean_lines.raw_lines[linenum]
+    
+        # Check for namespace end comments
+        if self.name:
+            # Named namespace
+            if not re.match(
+                r'^\s*}\s*//\s*namespace\s+' + re.escape(self.name) + r'[\*/\.\\\s]*$',
+                line
+            ):
+                error(
+                    filename,
+                    linenum,
+                    'readability/namespace',
+                    5,
+                    'Namespace should be terminated with "// namespace %s"' % self.name
+                )
+        else:
+            # Anonymous namespace
+            if not re.match(r'^\s*}\s*//\s*namespace[\*/\.\\\s]*$', line):
+                error(
+                    filename,
+                    linenum,
+                    'readability/namespace',
+                    5,
+                    'Anonymous namespace should be terminated with "// namespace"'
+                )
 
     def IsBlockInfo(self):
         """Returns true if this block is a _BlockInfo.
