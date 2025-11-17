@@ -6397,53 +6397,6 @@ def CheckCasts(filename, clean_lines, linenum, error):
         line,
     )
     expecting_function = ExpectingFunctionArgs(clean_lines, linenum)
-    if match and not expecting_function:
-        matched_type = match.group(2)
-
-        # matched_new_or_template is used to silence two false positives:
-        # - New operators
-        # - Template arguments with function types
-        #
-        # For template arguments, we match on types immediately following
-        # an opening bracket without any spaces.  This is a fast way to
-        # silence the common case where the function type is the first
-        # template argument.  False negative with less-than comparison is
-        # avoided because those operators are usually followed by a space.
-        #
-        #   function<double(double)>   // bracket + no space = false positive
-        #   value < double(42)         // bracket + space = true positive
-        matched_new_or_template = match.group(1)
-
-        # Avoid arrays by looking for brackets that come after the closing
-        # parenthesis.
-        if re.match(r"\([^()]+\)\s*\[", match.group(3)):
-            return
-
-        # Other things to ignore:
-        # - Function pointers
-        # - Casts to pointer types
-        # - Placement new
-        # - Alias declarations
-        matched_funcptr = match.group(3)
-        if (
-            matched_new_or_template is None
-            and not (
-                matched_funcptr
-                and (
-                    re.match(r"\((?:[^() ]+::\s*\*\s*)?[^() ]+\)\s*\(", matched_funcptr)
-                    or matched_funcptr.startswith("(*)")
-                )
-            )
-            and not re.match(r"\s*using\s+\S+\s*=\s*" + matched_type, line)
-            and not re.search(r"new\(\S+\)\s*" + matched_type, line)
-        ):
-            error(
-                filename,
-                linenum,
-                "readability/casting",
-                4,
-                f"Using deprecated casting style.  Use static_cast<{matched_type}>(...) instead",
-            )
 
     if not expecting_function:
         CheckCStyleCast(
@@ -6485,47 +6438,6 @@ def CheckCasts(filename, clean_lines, linenum, error):
         r"(?:[^\w]&(static|dynamic|down|reinterpret)_cast\b)",
         line,
     )
-    if match:
-        # Try a better error message when the & is bound to something
-        # dereferenced by the casted pointer, as opposed to the casted
-        # pointer itself.
-        parenthesis_error = False
-        match = re.match(r"^(.*&(?:static|dynamic|down|reinterpret)_cast\b)<", line)
-        if match:
-            _, y1, x1 = CloseExpression(clean_lines, linenum, len(match.group(1)))
-            if x1 >= 0 and clean_lines.elided[y1][x1] == "(":
-                _, y2, x2 = CloseExpression(clean_lines, y1, x1)
-                if x2 >= 0:
-                    extended_line = clean_lines.elided[y2][x2:]
-                    if y2 < clean_lines.NumLines() - 1:
-                        extended_line += clean_lines.elided[y2 + 1]
-                    if re.match(r"\s*(?:->|\[)", extended_line):
-                        parenthesis_error = True
-
-        if parenthesis_error:
-            error(
-                filename,
-                linenum,
-                "readability/casting",
-                4,
-                (
-                    "Are you taking an address of something dereferenced "
-                    "from a cast?  Wrapping the dereferenced expression in "
-                    "parentheses will make the binding more obvious"
-                ),
-            )
-        else:
-            error(
-                filename,
-                linenum,
-                "runtime/casting",
-                4,
-                (
-                    "Are you taking an address of a cast?  "
-                    "This is dangerous: could be a temp var.  "
-                    "Take the address before doing the cast, rather than after"
-                ),
-            )
 
 
 def CheckCStyleCast(filename, clean_lines, linenum, cast_type, pattern, error):
