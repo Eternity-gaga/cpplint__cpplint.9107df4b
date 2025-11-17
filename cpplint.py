@@ -2044,8 +2044,6 @@ def RemoveMultiLineCommentsFromRange(lines, begin, end):
 
 
 def RemoveMultiLineComments(filename, lines, error):
-    """Removes multiline (c-style) comments from lines."""
-    lineix = 0
     while lineix < len(lines):
         lineix_begin = FindNextMultiLineCommentStart(lines, lineix)
         if lineix_begin >= len(lines):
@@ -2062,6 +2060,8 @@ def RemoveMultiLineComments(filename, lines, error):
             return
         RemoveMultiLineCommentsFromRange(lines, lineix_begin, lineix_end + 1)
         lineix = lineix_end + 1
+    """Removes multiline (c-style) comments from lines."""
+    lineix = 0
 
 
 def CleanseComments(line):
