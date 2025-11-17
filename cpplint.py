@@ -2118,7 +2118,6 @@ class CleansedLines:
                 lines[i] = ReplaceAlternateTokens(line)
         self.elided = []
         self.lines = []
-        self.raw_lines = lines
         self.num_lines = len(lines)
         self.lines_without_raw_strings = CleanseRawStrings(lines)
         for line in self.lines_without_raw_strings:
