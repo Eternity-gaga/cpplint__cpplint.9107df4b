@@ -2892,9 +2892,7 @@ def CheckPosixThreading(filename, clean_lines, linenum, error):
                 "runtime/threadsafe_fn",
                 2,
                 "Consider using "
-                + multithread_safe_func
                 + "...) instead of "
-                + single_thread_func
                 + "...) for improved thread safety.",
             )
 
