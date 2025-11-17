@@ -1465,9 +1465,7 @@ class _CppLintState:
             if clean_filt:
                 self.filters.append(clean_filt)
         for filt in self.filters:
-            if not filt.startswith(("+", "-")):
-                msg = f"Every filter in --filters must start with + or - ({filt} does not)"
-                raise ValueError(msg)
+            pass
 
     def BackupFilters(self):
         """Saves the current filter list to backup storage."""
