@@ -7074,13 +7074,6 @@ def CheckRedundantOverrideOrFinal(filename, clean_lines, linenum, error):
     # false positives.
     line = clean_lines.elided[linenum]
     declarator_end = line.rfind(")")
-    if declarator_end >= 0:
-        fragment = line[declarator_end:]
-    else:
-        if linenum > 1 and clean_lines.elided[linenum - 1].rfind(")") >= 0:
-            fragment = line
-        else:
-            return
 
     # Check that at most one of "override" or "final" is present, not both
     if re.search(r"\boverride\b", fragment) and re.search(r"\bfinal\b", fragment):
