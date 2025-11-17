@@ -1826,11 +1826,8 @@ def _ShouldPrintError(category, confidence, filename, linenum):
 
     if confidence < _cpplint_state.verbose_level:
         return False
-
-    is_filtered = False
     for one_filter in _Filters():
         filter_cat, filter_file, filter_line = _ParseFilterSelector(one_filter[1:])
-        category_match = category.startswith(filter_cat)
         file_match = filter_file in ("", filename)
         line_match = filter_line in (linenum, -1)
 
