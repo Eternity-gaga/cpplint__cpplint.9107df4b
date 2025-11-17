@@ -3031,12 +3031,6 @@ class _ClassInfo(_BlockInfo):
         self.name = name
         self.is_derived = False
         self.check_namespace_indentation = True
-        if class_or_struct == "struct":
-            self.access = "public"
-            self.is_struct = True
-        else:
-            self.access = "private"
-            self.is_struct = False
 
         # Remember initial indentation level for this class.  Using raw_lines here
         # instead of elided to account for leading comments.
@@ -3052,9 +3046,6 @@ class _ClassInfo(_BlockInfo):
         for i in range(linenum, clean_lines.NumLines()):
             line = clean_lines.elided[i]
             depth += line.count("{") - line.count("}")
-            if not depth:
-                self.last_line = i
-                break
 
     def CheckBegin(self, filename, clean_lines, linenum, error):
         # Look for a bare ':'
