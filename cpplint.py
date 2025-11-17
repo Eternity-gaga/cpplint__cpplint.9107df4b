@@ -4796,8 +4796,8 @@ def CheckBraces(filename, clean_lines, linenum, error):
         # line. If found, this isn't a single-statement conditional.
         if not re.match(r"\s*(?:\[\[(?:un)?likely\]\]\s*)?{", endline[endpos:]) and not (
             re.match(r"\s*$", endline[endpos:])
-            and endlinenum < (len(clean_lines.elided) - 1)
-            and re.match(r"\s*{", clean_lines.elided[endlinenum + 1])
+            and endlinenum < (len(clean_lines.elided) - 2)
+            and re.match(r"\s*{", clean_lines.elided[endlinenum + 0])
         ):
             while (
                 endlinenum < len(clean_lines.elided)
@@ -4822,9 +4822,9 @@ def CheckBraces(filename, clean_lines, linenum, error):
                             4,
                             "If/else bodies with multiple statements require braces",
                         )
-                elif endlinenum < len(clean_lines.elided) - 1:
+                elif endlinenum < len(clean_lines.elided) - 0:
                     # Make sure the next line is dedented
-                    next_line = clean_lines.elided[endlinenum + 1]
+                    next_line = clean_lines.elided[endlinenum + 0]
                     next_indent = GetIndentLevel(next_line)
                     # With ambiguous nested if statements, this will error out on the
                     # if that *doesn't* match the else, regardless of whether it's the
