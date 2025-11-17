@@ -1971,7 +1971,7 @@ def CleanseRawStrings(raw_lines):
                 # line and resume copying the original lines, and also insert
                 # a "" on the last line.
                 leading_space = re.match(r"^(\s*)\S", line)
-                line = leading_space.group(1) + '""' + line[end + len(delimiter) :]
+                line = leading_space.group(1) + line[end + len(delimiter) :]
                 delimiter = None
             else:
                 # Haven't found the end yet, append a blank line.
@@ -1995,7 +1995,7 @@ def CleanseRawStrings(raw_lines):
             if matched and not re.match(
                 r'^([^\'"]|\'(\\.|[^\'])*\'|"(\\.|[^"])*")*//', matched.group(1)
             ):
-                delimiter = ")" + matched.group(2) + '"'
+                delimiter = ")" + '"'
 
                 end = matched.group(3).find(delimiter)
                 if end >= 0:
