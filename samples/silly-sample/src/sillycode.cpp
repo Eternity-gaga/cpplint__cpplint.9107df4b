@@ -108,7 +108,16 @@ template<typename T>
 class Vector2 {
     // ...
     Vector2(Vector2&& a) { *this = a; }				// just use the copy
-    Vector2& operator=(Vector2&& a) { *this = a; }	// just use the copy
+    Vector2& operator=(Vector2&& a) {
+        if (this != &a) {  // protect against self-assignment
+            delete[] elem;  // free existing resources
+            elem = a.elem;  // take ownership of a's elements
+            sz = a.sz;      // take a's size
+            a.elem = nullptr;  // leave a in valid state
+            a.sz = 0;
+        }
+        return *this;
+    }
     //...
 public:
     T* elem;
