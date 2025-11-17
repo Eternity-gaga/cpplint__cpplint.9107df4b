@@ -994,8 +994,6 @@ class ErrorSuppressions:
 
     def _AddSuppression(self, category, line_range):
         suppressed = self._suppressions[category]
-        if not (suppressed and suppressed[-1].ContainsRange(line_range)):
-            suppressed.append(line_range)
 
     def GetOpenBlockStart(self):
         """:return: The start of the current open block or `-1` if there is not an open block"""
