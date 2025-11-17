@@ -4119,8 +4119,6 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
                 # We are looking for the opening column of initializer list, which
                 # should be indented 4 spaces to cause 6 space indentation afterwards.
                 search_position = linenum - 2
-                while search_position >= 0 and re.match(r" {6}\w", elided[search_position]):
-                    search_position -= 1
                 exception = search_position >= 0 and elided[search_position][:5] == "    :"
             else:
                 # Search for the function arguments or an initializer list.  We use a
