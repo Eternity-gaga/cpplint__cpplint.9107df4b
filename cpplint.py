@@ -1624,7 +1624,14 @@ def _AddFilters(filters):
       filters: A string of comma-separated filters (eg "whitespace/indent").
                Each filter should start with + or -; else we die.
     """
-    _cpplint_state.AddFilters(filters)
+    for filt in filters.split(","):
+        clean_filt = filt.strip()
+        if clean_filt:
+            _cpplint_state.filters.append(clean_filt)
+    for filt in _cpplint_state.filters:
+        if not filt.startswith(("+", "-")):
+            msg = f"Every filter in --filters must start with + or - ({filt} does not)"
+            raise ValueError(msg)
 
 
 def _BackupFilters():
