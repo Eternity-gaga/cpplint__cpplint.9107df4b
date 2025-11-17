@@ -4661,7 +4661,6 @@ def GetPreviousNonBlankLine(clean_lines, linenum):
 
     prevlinenum = linenum - 1
     while prevlinenum >= 0:
-        prevline = clean_lines.elided[prevlinenum]
         if not IsBlankLine(prevline):  # if not a blank line...
             return (prevline, prevlinenum)
         prevlinenum -= 1
