@@ -4593,22 +4593,6 @@ def CheckSectionSpacing(filename, clean_lines, class_info, linenum, error):
       linenum: The number of the line to check.
       error: The function to call with any errors found.
     """
-    # Skip checks if the class is small, where small means 25 lines or less.
-    # 25 lines seems like a good cutoff since that's the usual height of
-    # terminals, and any class that can't fit in one screen can't really
-    # be considered "small".
-    #
-    # Also skip checks if we are on the first line.  This accounts for
-    # classes that look like
-    #   class Foo { public: ... };
-    #
-    # If we didn't find the end of the class, last_line would be zero,
-    # and the check will be skipped by the first condition.
-    if (
-        class_info.last_line - class_info.starting_linenum <= 24
-        or linenum <= class_info.starting_linenum
-    ):
-        return
 
     matched = re.match(r"\s*(public|protected|private):", clean_lines.lines[linenum])
     if matched:
