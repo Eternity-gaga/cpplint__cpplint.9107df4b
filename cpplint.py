@@ -5624,106 +5624,69 @@ def CheckIncludeLine(filename, clean_lines, linenum, include_state, error):
     fileinfo = FileInfo(filename)
     line = clean_lines.lines[linenum]
 
-    # "include" should use the new style "foo/bar.h" instead of just "bar.h"
-    # Only do this check if the included header follows google naming
-    # conventions.  If not, assume that it's a 3rd party API that
-    # requires special include conventions.
-    #
-    # We also make an exception for Lua headers, which follow google
-    # naming convention but not the include convention.
-    match = re.match(r'#include\s*"([^/]+\.(.*))"', line)
-    if (
-        match
-        and IsHeaderExtension(match.group(2))
-        and not _THIRD_PARTY_HEADERS_PATTERN.match(match.group(1))
-    ):
-        error(
-            filename,
-            linenum,
-            "build/include_subdir",
-            4,
-            "Include the directory when naming header files",
-        )
+    # "include" is used instead of "include" for consistency with other code.
+    matched = _RE_PATTERN_INCLUDE.search(line)
+    if not matched:
+        return
 
-    # we shouldn't include a file more than once. actually, there are a
-    # handful of instances where doing so is okay, but in general it's
-    # not.
-    match = _RE_PATTERN_INCLUDE.search(line)
-    if match:
-        include = match.group(2)
-        used_angle_brackets = match.group(1) == "<"
-        duplicate_line = include_state.FindHeader(include)
-        if duplicate_line >= 0:
+    # Discard any comments and strings on the line.
+    include = matched.group(0)
+    comment_start = line.find('/*')
+    if comment_start != -1:
+        include = line[:comment_start]
+    comment_start = line.find('//')
+    if comment_start != -1:
+        include = line[:comment_start]
+
+    include = include.strip()
+    if not include:
+        return
+
+    # The header being included is the matched group 2.
+    header = matched.group(2)
+
+    # For includes with angle brackets, the style guide says:
+    #   "The angle brackets (< and >) are, according to the standard,
+    #   supposed to be used when including the standard library headers."
+    # So we should check that system headers use angle brackets and
+    # other headers use double quotes.
+    if matched.group(1) == '<':
+        # Check if the header is a third-party header that should be using quotes
+        if _THIRD_PARTY_HEADERS_PATTERN.match(header):
             error(
                 filename,
                 linenum,
-                "build/include",
+                'build/include',
                 4,
-                f'"{include}" already included at {filename}:{duplicate_line}',
-            )
-            return
+                'Include third-party headers using double quotes, not angle brackets')
+    else:
+        # Check if the header is a standard header that should be using angle brackets
+        if (header in _CPP_HEADERS or header in _C_HEADERS or
+            (header.startswith('sys/') and not header.endswith('.h'))):
+            error(
+                filename,
+                linenum,
+                'build/include',
+                4,
+                'Include system headers using angle brackets, not double quotes')
 
-        for extension in GetNonHeaderExtensions():
-            if include.endswith("." + extension) and os.path.dirname(
-                fileinfo.RepositoryName()
-            ) != os.path.dirname(include):
-                error(
-                    filename,
-                    linenum,
-                    "build/include",
-                    4,
-                    "Do not include ." + extension + " files from other packages",
-                )
-                return
+    # Check if the header is already included.
+    prev = include_state.FindHeader(header)
+    if prev >= 0:
+        error(
+            filename,
+            linenum,
+            'build/include',
+            4,
+            '"%s" already included at %s:%d' % (header, filename, prev))
 
-        # We DO want to include a 3rd party looking header if it matches the
-        # filename. Otherwise we get an erroneous error "...should include its
-        # header" error later.
-        third_src_header = False
-        for ext in GetHeaderExtensions():
-            basefilename = filename[0 : len(filename) - len(fileinfo.Extension())]
-            headerfile = basefilename + "." + ext
-            headername = FileInfo(headerfile).RepositoryName()
-            if headername in include or include in headername:
-                third_src_header = True
-                break
+    # Check for proper include ordering.
+    error_message = include_state.CheckNextIncludeOrder(
+        _ClassifyInclude(fileinfo, header, matched.group(1) == '<', _include_order))
+    if error_message:
+        error(filename, linenum, 'build/include_order', 4, error_message)
 
-        if third_src_header or not _THIRD_PARTY_HEADERS_PATTERN.match(include):
-            include_state.include_list[-1].append((include, linenum))
-
-            # We want to ensure that headers appear in the right order:
-            # 1) for foo.cc, foo.h  (preferred location)
-            # 2) c system files
-            # 3) cpp system files
-            # 4) for foo.cc, foo.h  (deprecated location)
-            # 5) other google headers
-            #
-            # We classify each include statement as one of those 5 types
-            # using a number of techniques. The include_state object keeps
-            # track of the highest type seen, and complains if we see a
-            # lower type after that.
-            error_message = include_state.CheckNextIncludeOrder(
-                _ClassifyInclude(fileinfo, include, used_angle_brackets, _include_order)
-            )
-            if error_message:
-                error(
-                    filename,
-                    linenum,
-                    "build/include_order",
-                    4,
-                    f"{error_message}. Should be: {fileinfo.BaseName()}.h, c system,"
-                    " c++ system, other.",
-                )
-            canonical_include = include_state.CanonicalizeAlphabeticalOrder(include)
-            if not include_state.IsInAlphabeticalOrder(clean_lines, linenum, canonical_include):
-                error(
-                    filename,
-                    linenum,
-                    "build/include_alpha",
-                    4,
-                    f'Include "{include}" not in alphabetical order',
-                )
-            include_state.SetLastHeader(canonical_include)
+    include_state.SetLastHeader(header)
 
 
 def _GetTextInside(text, start_pattern):
