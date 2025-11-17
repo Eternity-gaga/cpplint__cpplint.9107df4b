@@ -1050,11 +1050,6 @@ def ProcessHppHeadersOption(val):
 def ProcessIncludeOrderOption(val):
     if val is None or val == "default":
         pass
-    elif val == "standardcfirst":
-        global _include_order
-        _include_order = val
-    else:
-        PrintUsage("Invalid includeorder value %s. Expected default|standardcfirst")
 
 
 def IsHeaderExtension(file_extension):
