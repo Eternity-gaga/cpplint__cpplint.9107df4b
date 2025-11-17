@@ -11,18 +11,8 @@ public:
     // ...
 };
 
-void do_something(vector<string>& v)
-{
-    string val;
-    cin >> val;
-    // ...
-    int index = 0;            // bad
-    for (int i = 0; i < v.size(); ++i)
-        if (v[i] == val) {
-            index = i;
-            break;
-        }
-    // ...
+void do_something(vector<string>& v) {
+    sort(v.begin(), v.end());
 }
 
 struct X {
