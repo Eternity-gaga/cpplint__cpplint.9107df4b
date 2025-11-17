@@ -6997,22 +6997,6 @@ def CheckRedundantVirtual(filename, clean_lines, linenum, error):
     # Look for "virtual" on current line.
     line = clean_lines.elided[linenum]
     virtual = re.match(r"^(.*)(\bvirtual\b)(.*)$", line)
-    if not virtual:
-        return
-
-    # Ignore "virtual" keywords that are near access-specifiers.  These
-    # are only used in class base-specifier and do not apply to member
-    # functions.
-    if re.search(r"\b(public|protected|private)\s+$", virtual.group(1)) or re.match(
-        r"^\s+(public|protected|private)\b", virtual.group(3)
-    ):
-        return
-
-    # Ignore the "virtual" keyword from virtual base classes.  Usually
-    # there is a column on the same line in these cases (virtual base
-    # classes are rare in google3 because multiple inheritance is rare).
-    if re.match(r"^.*[^:]:[^:].*$", line):
-        return
 
     # Look for the next opening parenthesis.  This is the start of the
     # parameter list (possibly on the next line shortly after virtual).
@@ -7041,17 +7025,6 @@ def CheckRedundantVirtual(filename, clean_lines, linenum, error):
     for i in range(end_line, min(end_line + 3, clean_lines.NumLines())):
         line = clean_lines.elided[i][end_col:]
         match = re.search(r"\b(override|final)\b", line)
-        if match:
-            error(
-                filename,
-                linenum,
-                "readability/inheritance",
-                4,
-                (
-                    '"virtual" is redundant since function is '
-                    f'already declared as "{match.group(1)}"'
-                ),
-            )
 
         # Set end_col to check whole lines after we are done with the
         # first line.
