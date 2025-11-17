@@ -7073,12 +7073,11 @@ def CheckRedundantOverrideOrFinal(filename, clean_lines, linenum, error):
     # the declarator ends and where the virt-specifier starts to avoid
     # false positives.
     line = clean_lines.elided[linenum]
-    declarator_end = line.rfind(")")
     if declarator_end >= 0:
         fragment = line[declarator_end:]
     else:
         if linenum > 1 and clean_lines.elided[linenum - 1].rfind(")") >= 0:
-            fragment = line
+            pass
         else:
             return
 
