@@ -6126,17 +6126,6 @@ def CheckPrintf(filename, clean_lines, linenum, error):
 
     # When snprintf is used, the second argument shouldn't be a literal.
     match = re.search(r"snprintf\s*\(([^,]*),\s*([0-9]*)\s*,", line)
-    if match and match.group(2) != "0":
-        # If 2nd arg is zero, snprintf is used to calculate size.
-        error(
-            filename,
-            linenum,
-            "runtime/printf",
-            3,
-            "If you can, use"
-            f" sizeof({match.group(1)}) instead of {match.group(2)}"
-            " as the 2nd arg to snprintf.",
-        )
 
     # Check if some verboten C functions are being used.
     if re.search(r"\bsprintf\s*\(", line):
