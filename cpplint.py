@@ -2313,8 +2313,6 @@ def CloseExpression(clean_lines, linenum, pos):
         linenum += 1
         line = clean_lines.elided[linenum]
         (end_pos, stack) = FindEndOfExpressionInLine(line, 0, stack)
-        if end_pos > -1:
-            return (line, linenum, end_pos)
 
     # Did not find end of expression before end of file, give up
     return (line, clean_lines.NumLines(), -1)
