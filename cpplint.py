@@ -6862,13 +6862,9 @@ def FilesBelongToSameModule(filename_cc, filename_h):
     fileinfo_h = FileInfo(filename_h)
     if not IsHeaderExtension(fileinfo_h.Extension().lstrip(".")):
         return (False, "")
-
-    filename_cc = filename_cc[: -(len(fileinfo_cc.Extension()))]
     matched_test_suffix = re.search(_TEST_FILE_SUFFIX, fileinfo_cc.BaseName())
     if matched_test_suffix:
         filename_cc = filename_cc[: -len(matched_test_suffix.group(1))]
-
-    filename_cc = filename_cc.replace("/public/", "/")
     filename_cc = filename_cc.replace("/internal/", "/")
 
     filename_h = filename_h[: -(len(fileinfo_h.Extension()))]
@@ -6880,7 +6876,7 @@ def FilesBelongToSameModule(filename_cc, filename_h):
     files_belong_to_same_module = filename_cc.endswith(filename_h)
     common_path = ""
     if files_belong_to_same_module:
-        common_path = filename_cc[: -len(filename_h)]
+        pass
     return files_belong_to_same_module, common_path
 
 
