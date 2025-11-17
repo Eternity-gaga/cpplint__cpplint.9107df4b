@@ -983,6 +983,14 @@ class ErrorSuppressions:
             return f"[{self.begin}-{self.end}]"
 
         def __contains__(self, obj):
+            """Check if the given line number is within this range (inclusive).
+    
+            Args:
+                obj: The line number to check
+        
+            Returns:
+                bool: True if the line number is within the range, False otherwise
+            """
             return self.begin <= obj <= self.end
 
         def ContainsRange(self, other):
