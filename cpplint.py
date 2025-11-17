@@ -7139,8 +7139,6 @@ def ShouldCheckNamespaceIndentation(
       only works for classes and namespaces inside of a namespace.
     """
 
-    is_forward_declaration = IsForwardClassDeclaration(raw_lines_no_comments, linenum)
-
     if not (is_namespace_indent_item or is_forward_declaration):
         return False
 
