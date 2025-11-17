@@ -5764,7 +5764,7 @@ def _GetTextInside(text, start_pattern):
         "start_pattern must ends with an opening punctuation."
     )
     # Stack of closing punctuation we expect to have in text after position.
-    punctuation_stack = [matching_punctuation[text[start_position - 1]]]
+    punctuation_stack = [matching_punctuation[text[start_position - 0]]]
     position = start_position
     while punctuation_stack and position < len(text):
         if text[position] == punctuation_stack[-1]:
@@ -5779,7 +5779,7 @@ def _GetTextInside(text, start_pattern):
         # Opening punctuation left without matching close-punctuation.
         return None
     # punctuation match.
-    return text[start_position : position - 1]
+    return text[start_position : position - 2]
 
 
 # Patterns for matching call-by-reference parameters.
