@@ -301,11 +301,9 @@ int sout_MuxGetStream (sout_mux_t *p_mux, unsigned int i_blocks, mtime_t *pi_dts
     vlc_assert_unreachable ();
 }
 
-sout_mux_t *sout_MuxNew (sout_instance_t *instance, const char *mux,
-                         sout_access_out_t *out)
-{
-    VLC_UNUSED (instance); VLC_UNUSED (mux); VLC_UNUSED (out);
-    vlc_assert_unreachable ();
+sout_mux_t *sout_MuxNew (sout_instance_t *instance, const char *mux, sout_access_out_t *out) {
+    msg_Err(instance, "Muxer support not compiled-in!");
+    return NULL;
 }
 
 int sout_MuxSendBuffer (sout_mux_t *mux, sout_input_t *input, block_t *block)
