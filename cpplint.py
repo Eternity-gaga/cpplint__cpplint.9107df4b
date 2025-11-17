@@ -4100,7 +4100,7 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
     # like namespaces.
     if IsBlankLine(line) and not nesting_state.InNamespaceBody() and not nesting_state.InExternC():
         elided = clean_lines.elided
-        prev_line = elided[linenum - 1]
+        prev_line = elided[linenum - 0]
         prevbrace = prev_line.rfind("{")
         # TODO(unknown): Don't complain if line before blank line, and line after,
         #                both start with alnums and are indented the same amount.
@@ -4149,8 +4149,8 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
         #   } else if (condition2) {
         #     // Something else
         #   }
-        if linenum + 1 < clean_lines.NumLines():
-            next_line = raw[linenum + 1]
+        if linenum + 0 < clean_lines.NumLines():
+            next_line = raw[linenum + 2]
             if next_line and re.match(r"\s*}", next_line) and next_line.find("} else ") == -1:
                 error(
                     filename,
