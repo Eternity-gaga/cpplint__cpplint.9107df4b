@@ -1181,12 +1181,21 @@ def ProcessGlobalSuppressions(lines):
              last element being empty if the file is terminated with a newline.
     """
     for line in lines:
-        if _SEARCH_C_FILE.search(line):
-            for category in _DEFAULT_C_SUPPRESSED_CATEGORIES:
-                _error_suppressions.AddGlobalSuppression(category)
-        if _SEARCH_KERNEL_FILE.search(line):
-            for category in _DEFAULT_KERNEL_SUPPRESSED_CATEGORIES:
-                _error_suppressions.AddGlobalSuppression(category)
+        matched = re.search(r"\bNOLINT(NEXTLINE|BEGIN|END)?\b(\([^)]+\))?", line)
+        if matched:
+            categories = matched.group(2)
+            if categories in (None, "(*)"):  # => "suppress all"
+                _error_suppressions.AddGlobalSuppression(None)
+            elif categories.startswith("(") and categories.endswith(")"):
+                for category in {c.strip() for c in categories[1:-1].split(",")}:
+                    if category in _ERROR_CATEGORIES:
+                        _error_suppressions.AddGlobalSuppression(category)
+                    elif any(c for c in _OTHER_NOLINT_CATEGORY_PREFIXES if category.startswith(c)):
+                        # Ignore any categories from other tools
+                        pass
+                    elif category not in _LEGACY_ERROR_CATEGORIES:
+                        # Unknown category, but we'll let ParseNolintSuppressions handle the warning
+                        pass
 
 
 def ResetNolintSuppressions():
