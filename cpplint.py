@@ -4344,28 +4344,6 @@ def CheckParenthesisSpacing(filename, clean_lines, linenum, error):
         r"\(([ ]*)(.).*[^ ]+([ ]*)\)\s*{\s*$",
         line,
     )
-    if match:
-        if len(match.group(2)) != len(match.group(4)) and not (
-            match.group(3) == ";"
-            and len(match.group(2)) == 1 + len(match.group(4))
-            or not match.group(2)
-            and re.search(r"\bfor\s*\(.*; \)", line)
-        ):
-            error(
-                filename,
-                linenum,
-                "whitespace/parens",
-                5,
-                f"Mismatching spaces inside () in {match.group(1)}",
-            )
-        if len(match.group(2)) not in [0, 1]:
-            error(
-                filename,
-                linenum,
-                "whitespace/parens",
-                5,
-                f"Should have zero or one spaces inside ( and ) in {match.group(1)}",
-            )
 
 
 def CheckCommaSpacing(filename, clean_lines, linenum, error):
