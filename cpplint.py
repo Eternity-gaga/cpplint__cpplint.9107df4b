@@ -5284,10 +5284,6 @@ def CheckAltTokens(filename, clean_lines, linenum, error):
     """
     line = clean_lines.elided[linenum]
 
-    # Avoid preprocessor lines
-    if re.match(r"^\s*#", line):
-        return
-
     # Last ditch effort to avoid multi-line comments.  This will not help
     # if the comment started before the current line or ended after the
     # current line, but it catches most of the false positives.  At least,
