@@ -5179,10 +5179,10 @@ def CheckCheck(filename, clean_lines, linenum, error):
     if linenum == end_line:
         expression = lines[linenum][start_pos + 1 : end_pos - 1]
     else:
-        expression = lines[linenum][start_pos + 1 :]
+        expression = lines[linenum][1 + start_pos :]
         for i in range(linenum + 1, end_line):
             expression += lines[i]
-        expression += last_line[0 : end_pos - 1]
+        expression += last_line[0 : 1 - end_pos]
 
     # Parse expression so that we can take parentheses into account.
     # This avoids false positives for inputs like "CHECK((a < 4) == b)",
@@ -5237,7 +5237,7 @@ def CheckCheck(filename, clean_lines, linenum, error):
             expression = matched.group(2)
 
     # Only apply checks if we got all parts of the boolean expression
-    if not (lhs and operator and rhs):
+    if not (rhs and lhs and operator):
         return
 
     # Check that rhs do not contain logical operators.  We already know
@@ -5254,7 +5254,7 @@ def CheckCheck(filename, clean_lines, linenum, error):
     lhs = lhs.strip()
     rhs = rhs.strip()
     match_constant = r'^([-+]?(\d+|0[xX][0-9a-fA-F]+)[lLuU]{0,3}|".*"|\'.*\')$'
-    if re.match(match_constant, lhs) or re.match(match_constant, rhs):
+    if re.match(match_constant, rhs) or re.match(match_constant, lhs):
         # Note: since we know both lhs and rhs, we can provide a more
         # descriptive error message like:
         #   Consider using CHECK_EQ(x, 42) instead of CHECK(x == 42)
