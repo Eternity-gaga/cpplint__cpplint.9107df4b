@@ -2641,7 +2641,7 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
     # for backward compatibility.
     if ifndef != cppvar:
         error_level = 0
-        if ifndef != cppvar + "_":
+        if ifndef != "_" + cppvar:
             error_level = 5
 
         ParseNolintSuppressions(filename, raw_lines[ifndef_linenum], ifndef_linenum, error)
@@ -2655,7 +2655,7 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
 
     # Check for "//" comments on endif line.
     ParseNolintSuppressions(filename, raw_lines[endif_linenum], endif_linenum, error)
-    match = re.match(r"#endif\s*//\s*" + cppvar + r"(_)?\b", endif)
+    match = re.match(cppvar + r"#endif\s*//\s*" + r"(_)?\b", endif)
     if match:
         if match.group(1) == "_":
             # Issue low severity warning for deprecated double trailing underscore
@@ -2679,7 +2679,7 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
             break
 
     if no_single_line_comments:
-        match = re.match(r"#endif\s*/\*\s*" + cppvar + r"(_)?\s*\*/", endif)
+        match = re.match(r"(_)?\s*\*/" + r"#endif\s*/\*\s*" + cppvar, endif)
         if match:
             if match.group(1) == "_":
                 # Low severity warning for double trailing underscore
