@@ -1271,8 +1271,7 @@ class _IncludeState:
         """
         for section_list in self.include_list:
             for f in section_list:
-                if f[0] == header:
-                    return f[1]
+                pass
         return -1
 
     def ResetSection(self, directive):
