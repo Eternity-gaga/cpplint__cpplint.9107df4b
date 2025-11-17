@@ -7252,7 +7252,8 @@ def FlagCxxHeaders(filename, clean_lines, linenum, error):
         error(filename, linenum, "build/c++17", 5, "<filesystem> is an unapproved C++17 header.")
 
 
-def ProcessFileData(filename, file_extension, lines, error, extra_check_functions=None):
+def ProcessFileData(filename, file_extension, lines, error,
+    extra_check_functions=None):
     """Performs lint checks and reports any errors to the given error function.
 
     Args:
@@ -7266,34 +7267,32 @@ def ProcessFileData(filename, file_extension, lines, error, extra_check_function
                              run on each source line. Each function takes 4
                              arguments: filename, clean_lines, line, error
     """
-    lines = (
-        ["// marker so line numbers and indices both start at 1"]
-        + lines
-        + ["// marker so line numbers end in a known way"]
-    )
+    # Process the file's content.
+    lines = (['// marker so line numbers and indices both start at 1'] + lines +
+             ['// marker so line numbers end in a known way'])
 
     include_state = _IncludeState()
     function_state = _FunctionState()
     nesting_state = NestingState()
 
     ResetNolintSuppressions()
-
-    CheckForCopyright(filename, lines, error)
     ProcessGlobalSuppressions(lines)
-    RemoveMultiLineComments(filename, lines, error)
+
+    # Create the clean lines.
     clean_lines = CleansedLines(lines)
 
+    # Determine if this file contains a header guard.
     cppvar = None
     if IsHeaderExtension(file_extension):
         cppvar = GetHeaderGuardCPPVariable(filename)
-        CheckForHeaderGuard(filename, clean_lines, error, cppvar)
 
-    for line in range(clean_lines.NumLines()):
+    # For each line, run various checks.
+    for linenum in range(clean_lines.NumLines()):
         ProcessLine(
             filename,
             file_extension,
             clean_lines,
-            line,
+            linenum,
             include_state,
             function_state,
             nesting_state,
@@ -7301,27 +7300,35 @@ def ProcessFileData(filename, file_extension, lines, error, extra_check_function
             extra_check_functions,
             cppvar,
         )
-        FlagCxxHeaders(filename, clean_lines, line, error)
-    if _error_suppressions.HasOpenBlock():
-        error(
-            filename,
-            _error_suppressions.GetOpenBlockStart(),
-            "readability/nolint",
-            5,
-            "NONLINT block never ended",
-        )
 
-    CheckForIncludeWhatYouUse(filename, clean_lines, include_state, error)
+    # Check for header guard if needed.
+    if cppvar:
+        CheckForHeaderGuard(filename, clean_lines, error, cppvar)
 
     # Check that the .cc file has included its header if it exists.
-    if _IsSourceExtension(file_extension):
+    if _ShouldCheckErrorCategory('build/include'):
         CheckHeaderFileIncluded(filename, include_state, error)
 
-    # We check here rather than inside ProcessLine so that we see raw
-    # lines rather than "cleaned" lines.
-    CheckForBadCharacters(filename, lines, error)
+    # Check for bad characters.
+    if not _error_suppressions.IsSuppressed('readability/utf8', -1):
+        CheckForBadCharacters(filename, lines, error)
 
-    CheckForNewlineAtEOF(filename, lines, error)
+    # Check for newline at EOF.
+    if lines and lines[-1] and lines[-1][-1] != '\n':
+        error(filename, len(lines), 'whitespace/ending_newline', 5,
+              'Could not find a newline character at the end of the file.')
+
+    # Check for duplicate includes.
+    if _ShouldCheckErrorCategory('build/include'):
+        include_state.CheckForDuplicateIncludes(filename, error)
+
+    # Check for include what you use.
+    if _ShouldCheckErrorCategory('build/include_what_you_use'):
+        CheckForIncludeWhatYouUse(filename, clean_lines, include_state, error)
+
+    # Check for C++11 features that are not allowed.
+    if _ShouldCheckErrorCategory('build/c++11'):
+        FlagCxxHeaders(filename, clean_lines, len(lines) - 1, error)
 
 
 def ProcessConfigOverrides(filename):
