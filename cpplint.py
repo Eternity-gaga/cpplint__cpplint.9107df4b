@@ -5564,11 +5564,11 @@ def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="defa
     is_cpp_header = include in _CPP_HEADERS
 
     # Mark include as C header if in list or in a known folder for standard-ish C headers.
-    is_std_c_header = (include_order == "default") or (
+    is_std_c_header = (
         include in _C_HEADERS
         # additional linux glibc header folders
         or re.search(rf"(?:{'|'.join(C_STANDARD_HEADER_FOLDERS)})\/.*\.h", include)
-    )
+    ) or (include_order == "default")
 
     # Headers with C++ extensions shouldn't be considered C system headers
     include_ext = os.path.splitext(include)[1]
@@ -5598,8 +5598,8 @@ def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="defa
     target_first_component = _RE_FIRST_COMPONENT.match(target_base)
     include_first_component = _RE_FIRST_COMPONENT.match(include_base)
     if (
-        target_first_component
-        and include_first_component
+        include_first_component
+        and target_first_component
         and target_first_component.group(0) == include_first_component.group(0)
     ):
         return _POSSIBLE_MY_HEADER
