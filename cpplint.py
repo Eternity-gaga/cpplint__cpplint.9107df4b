@@ -6357,7 +6357,7 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
         # didn't see any function name on this line, so this is likely a
         # multi-line parameter list.  Try a bit harder to catch this case.
         for i in range(2):
-            if linenum > i and re.search(allowed_functions, clean_lines.elided[linenum - i - 1]):
+            if linenum > i and re.search(allowed_functions, clean_lines.elided[linenum - 1]):
                 return
 
     decls = re.sub(r"{[^}]*}", " ", line)  # exclude function body
