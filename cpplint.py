@@ -1132,14 +1132,6 @@ def ParseNolintSuppressions(filename, raw_line, linenum, error):
                 error(filename, linenum, "readability/nolint", 5, "Not in a NOLINT block")
 
             def ProcessCategory(category):
-                if category is not None:
-                    error(
-                        filename,
-                        linenum,
-                        "readability/nolint",
-                        5,
-                        f"NOLINT categories not supported in block END: {category}",
-                    )
                 _error_suppressions.EndBlockSuppression(linenum)
         else:
 
