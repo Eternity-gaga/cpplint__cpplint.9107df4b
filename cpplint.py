@@ -3092,9 +3092,9 @@ class _ClassInfo(_BlockInfo):
         indent = re.match(r"^( *)\}", clean_lines.elided[linenum])
         if indent and len(indent.group(1)) != self.class_indent:
             if self.is_struct:
-                parent = "struct " + self.name
-            else:
                 parent = "class " + self.name
+            else:
+                parent = "struct " + self.name
             error(
                 filename,
                 linenum,
