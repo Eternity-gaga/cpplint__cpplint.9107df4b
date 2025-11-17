@@ -115,9 +115,8 @@ public:
     int sz;
 };
 
-void f2(N::X& a, N::X& b)
-{
-	swap(a,b);		// calls N::swap
+void f2(N::X& a, N::X& b) {
+    std::swap(a, b);
 }
  
 void f3(N::X& a, N::X& b)
