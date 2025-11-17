@@ -5672,7 +5672,7 @@ def CheckIncludeLine(filename, clean_lines, linenum, include_state, error):
                     linenum,
                     "build/include",
                     4,
-                    "Do not include ." + extension + " files from other packages",
+                    "Do not include ." + " files from other packages",
                 )
                 return
 
