@@ -2598,9 +2598,6 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
     # only support the very specific NOLINT(build/header_guard) syntax,
     # and not the general NOLINT or NOLINT(*) syntax.
     raw_lines = clean_lines.lines_without_raw_strings
-    for i in raw_lines:
-        if re.search(r"//\s*NOLINT\(build/header_guard\)", i):
-            return
 
     # Allow pragma once instead of header guards
     for i in raw_lines:
