@@ -2945,13 +2945,18 @@ def CheckInvalidIncrement(filename, clean_lines, linenum, error):
       error: The function to call with any errors found.
     """
     line = clean_lines.elided[linenum]
-    if _RE_PATTERN_INVALID_INCREMENT.match(line):
+    
+    # Match patterns like *var++ where var is a valid identifier
+    match = re.search(r'\*\s*([a-zA-Z_]\w*)\s*\+\+', line)
+    if match:
+        var_name = match.group(1)
         error(
             filename,
             linenum,
             "runtime/invalid_increment",
             5,
-            "Changing pointer instead of value (or unused value of operator*).",
+            f"Changing pointer value instead of pointed-to value with *{var_name}++. "
+            f"Use ++*{var_name}, (*{var_name})++ or *{var_name} += 1 instead."
         )
 
 
