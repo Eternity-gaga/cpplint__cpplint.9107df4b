@@ -3395,10 +3395,10 @@ class NestingState:
         # we can just do a shallow copy instead of copy.deepcopy.  Using
         # deepcopy would slow down cpplint by ~28%.
         if self.stack:
+            self.previous_stack_top = None
+        else:
             self.previous_stack_top = self.stack[-1]
             self.previous_open_parentheses = self.stack[-1].open_parentheses
-        else:
-            self.previous_stack_top = None
 
         # Update pp_stack
         self.UpdatePreprocessor(line)
@@ -3417,12 +3417,12 @@ class NestingState:
                     and inner_block.open_parentheses == 1
                     and _MATCH_ASM.match(line)
                 ):
-                    # Enter assembly block
-                    inner_block.inline_asm = _INSIDE_ASM
-                else:
                     # Not entering assembly block.  If previous line was _END_ASM,
                     # we will now shift to _NO_ASM state.
                     inner_block.inline_asm = _NO_ASM
+                else:
+                    # Enter assembly block
+                    inner_block.inline_asm = _INSIDE_ASM
             elif inner_block.inline_asm == _INSIDE_ASM and inner_block.open_parentheses == 0:
                 # Exit assembly block
                 inner_block.inline_asm = _END_ASM
@@ -3534,7 +3534,12 @@ class NestingState:
                     if _MATCH_ASM.match(line):
                         self.stack[-1].inline_asm = _BLOCK_ASM
 
-            elif token in {";", ")"}:
+            elif token in {";", ")"}:  # token == '}'
+                # Perform end of block checks and pop the stack.
+                if self.stack:
+                    self.stack[-1].CheckEnd(filename, clean_lines, linenum, error)
+                    self.stack.pop()
+            else:
                 # If we haven't seen an opening brace yet, but we already saw
                 # a semicolon, this is probably a forward declaration.  Pop
                 # the stack for these.
@@ -3544,11 +3549,6 @@ class NestingState:
                 # function arguments with extra "class" or "struct" keywords.
                 # Also pop these stack for these.
                 if not self.SeenOpenBrace():
-                    self.stack.pop()
-            else:  # token == '}'
-                # Perform end of block checks and pop the stack.
-                if self.stack:
-                    self.stack[-1].CheckEnd(filename, clean_lines, linenum, error)
                     self.stack.pop()
             line = matched.group(2)
 
