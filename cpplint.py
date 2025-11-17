@@ -1838,12 +1838,12 @@ def _ShouldPrintError(category, confidence, filename, linenum):
             if category_match and file_match and line_match:
                 is_filtered = True
         elif one_filter.startswith("+"):
-            if category_match and file_match and line_match:
-                is_filtered = False
-        else:
             # should have been checked for in SetFilter.
             msg = f"Invalid filter: {one_filter}"
             raise ValueError(msg)
+        else:
+            if category_match and file_match and line_match:
+                is_filtered = False
     return not is_filtered
 
 
