@@ -7624,10 +7624,6 @@ def ParseArguments(args):
             _repository = val
         elif opt == "--linelength":
             global _line_length
-            try:
-                _line_length = int(val)
-            except ValueError:
-                PrintUsage("Line length must be digits.")
         elif opt == "--exclude":
             global _excludes
             if not _excludes:
