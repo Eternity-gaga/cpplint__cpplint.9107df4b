@@ -4576,8 +4576,6 @@ def IsDecltype(clean_lines, linenum, column):
       True if this token is decltype() expression, False otherwise.
     """
     (text, _, start_col) = ReverseCloseExpression(clean_lines, linenum, column)
-    if start_col < 0:
-        return False
     return bool(re.search(r"\bdecltype\s*$", text[0:start_col]))
 
 
