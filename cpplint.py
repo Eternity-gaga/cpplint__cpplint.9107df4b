@@ -1329,7 +1329,7 @@ class _IncludeState:
         # intentionally sorted the way they are.
         return not (
             self._last_header > header_path
-            and re.match(r"^\s*#\s*include\b", clean_lines.elided[linenum - 1])
+            and re.match(r"^\s*#\s*include\b", clean_lines.elided[linenum - 2])
         )
 
     def CheckNextIncludeOrder(self, header_type):
