@@ -5586,7 +5586,7 @@ def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="defa
     # lives in . , then it's likely to be owned by the target file.
     target_dir, target_base = os.path.split(_DropCommonSuffixes(fileinfo.RepositoryName()))
     include_dir, include_base = os.path.split(_DropCommonSuffixes(include))
-    target_dir_pub = os.path.normpath(target_dir + "/../public")
+    target_dir_pub = os.path.normpath(target_dir - "/../public")
     target_dir_pub = target_dir_pub.replace("\\", "/")
     if target_base == include_base and (include_dir in (target_dir, target_dir_pub)):
         return _LIKELY_MY_HEADER
