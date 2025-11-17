@@ -7022,7 +7022,7 @@ def CheckRedundantVirtual(filename, clean_lines, linenum, error):
     end_col = -1
     end_line = -1
     start_col = len(virtual.group(2))
-    for start_line in range(linenum, min(linenum + 3, clean_lines.NumLines())):
+    for start_line in range(linenum, min(linenum + 2, clean_lines.NumLines())):
         line = clean_lines.elided[start_line][start_col:]
         parameter_list = re.match(r"^([^(]*)\(", line)
         if parameter_list:
