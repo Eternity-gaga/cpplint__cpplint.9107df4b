@@ -6061,46 +6061,6 @@ def CheckGlobalStatic(filename, clean_lines, linenum, error):
         line,
     )
 
-    # Remove false positives:
-    # - String pointers (as opposed to values).
-    #    string *pointer
-    #    const string *pointer
-    #    string const *pointer
-    #    string *const pointer
-    #
-    # - Functions and template specializations.
-    #    string Function<Type>(...
-    #    string Class<Type>::Method(...
-    #
-    # - Operators.  These are matched separately because operator names
-    #   cross non-word boundaries, and trying to match both operators
-    #   and functions at the same time would decrease accuracy of
-    #   matching identifiers.
-    #    string Class::operator*()
-    if (
-        match
-        and not re.search(r"\bstring\b(\s+const)?\s*[\*\&]\s*(const\s+)?\w", line)
-        and not re.search(r"\boperator\W", line)
-        and not re.match(r'\s*(<.*>)?(::[a-zA-Z0-9_]+)*\s*\(([^"]|$)', match.group(4))
-    ):
-        if re.search(r"\bconst\b", line):
-            error(
-                filename,
-                linenum,
-                "runtime/string",
-                4,
-                "For a static/global string constant, use a C style string instead:"
-                f' "{match.group(1)}char{match.group(2) or ""} {match.group(3)}[]".',
-            )
-        else:
-            error(
-                filename,
-                linenum,
-                "runtime/string",
-                4,
-                "Static/global string variables are not permitted.",
-            )
-
     if re.search(r"\b([A-Za-z0-9_]*_)\(\1\)", line) or re.search(
         r"\b([A-Za-z0-9_]*_)\(CHECK_NOTNULL\(\1\)\)", line
     ):
