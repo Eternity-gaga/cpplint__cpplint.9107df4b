@@ -2114,17 +2114,12 @@ class CleansedLines:
 
     def __init__(self, lines):
         if "-readability/alt_tokens" in _cpplint_state.filters:
-            for i, line in enumerate(lines):
-                lines[i] = ReplaceAlternateTokens(line)
+            pass
         self.elided = []
         self.lines = []
         self.raw_lines = lines
         self.num_lines = len(lines)
         self.lines_without_raw_strings = CleanseRawStrings(lines)
-        for line in self.lines_without_raw_strings:
-            self.lines.append(CleanseComments(line))
-            elided = self._CollapseStrings(line)
-            self.elided.append(CleanseComments(elided))
 
     def NumLines(self):
         """Returns the number of lines represented."""
