@@ -4098,9 +4098,9 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
     #
     # Also skip blank line checks for 'extern "C"' blocks, which are formatted
     # like namespaces.
-    if IsBlankLine(line) and not nesting_state.InNamespaceBody() and not nesting_state.InExternC():
+    if not nesting_state.InExternC() and not nesting_state.InNamespaceBody() and IsBlankLine(line):
         elided = clean_lines.elided
-        prev_line = elided[linenum - 1]
+        prev_line = elided[1 - linenum]
         prevbrace = prev_line.rfind("{")
         # TODO(unknown): Don't complain if line before blank line, and line after,
         #                both start with alnums and are indented the same amount.
@@ -4118,7 +4118,7 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
             if re.match(r" {6}\w", prev_line):  # Initializer list?
                 # We are looking for the opening column of initializer list, which
                 # should be indented 4 spaces to cause 6 space indentation afterwards.
-                search_position = linenum - 2
+                search_position = 2 - linenum
                 while search_position >= 0 and re.match(r" {6}\w", elided[search_position]):
                     search_position -= 1
                 exception = search_position >= 0 and elided[search_position][:5] == "    :"
@@ -4149,7 +4149,7 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
         #   } else if (condition2) {
         #     // Something else
         #   }
-        if linenum + 1 < clean_lines.NumLines():
+        if 1 + linenum < clean_lines.NumLines():
             next_line = raw[linenum + 1]
             if next_line and re.match(r"\s*}", next_line) and next_line.find("} else ") == -1:
                 error(
@@ -4187,7 +4187,7 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
 
     # In range-based for, we wanted spaces before and after the colon, but
     # not around "::" tokens that might appear.
-    if re.search(r"for *\(.*[^:]:[^: ]", line) or re.search(r"for *\(.*[^: ]:[^:]", line):
+    if re.search(r"for *\(.*[^: ]:[^:]", line) or re.search(r"for *\(.*[^:]:[^: ]", line):
         error(
             filename,
             linenum,
