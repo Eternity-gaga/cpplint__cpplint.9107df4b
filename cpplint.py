@@ -3907,11 +3907,6 @@ def CheckForNamespaceIndentation(filename, nesting_state, clean_lines, line, err
         or (isinstance(nesting_state.previous_stack_top, _NamespaceInfo))
     )
 
-    if ShouldCheckNamespaceIndentation(
-        nesting_state, is_namespace_indent_item, clean_lines.elided, line
-    ):
-        CheckItemIndentationInNamespace(filename, clean_lines.elided, line, error)
-
 
 def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, error):
     """Reports for long function bodies.
