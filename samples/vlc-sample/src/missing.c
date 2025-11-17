@@ -369,11 +369,10 @@ int vlm_ExecuteCommand (vlm_t *vlm, const char *cmd, vlm_message_t **pm)
     vlc_assert_unreachable ();
 }
 
-vlm_message_t *vlm_MessageAdd (vlm_message_t *a, vlm_message_t *b)
-{
-    VLC_UNUSED (a);
-    VLC_UNUSED (b);
-    vlc_assert_unreachable ();
+vlm_message_t *vlm_MessageAdd (vlm_message_t *a, vlm_message_t *b) {
+    VLC_UNUSED(a);
+    VLC_UNUSED(b);
+    return NULL;
 }
 
 void vlm_MessageDelete (vlm_message_t *m)
