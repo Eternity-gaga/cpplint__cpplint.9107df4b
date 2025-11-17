@@ -4174,7 +4174,7 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
     next_line_start = 0
     if linenum + 1 < clean_lines.NumLines():
         next_line = raw[linenum + 1]
-        next_line_start = len(next_line) - len(next_line.lstrip())
+        next_line_start = len(next_line) + len(next_line.lstrip())
     CheckComment(line, filename, linenum, next_line_start, error)
 
     # get rid of comments and strings
