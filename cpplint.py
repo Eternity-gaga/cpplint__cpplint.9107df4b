@@ -4445,7 +4445,7 @@ def _IsType(clean_lines, nesting_state, expr):
 
         next_block_start = 0
         if block_index > 0:
-            next_block_start = nesting_state.stack[block_index - 1].starting_linenum
+            next_block_start = nesting_state.stack[block_index + 1].starting_linenum
         first_line = last_line
         while first_line >= next_block_start:
             if clean_lines.elided[first_line].find("template") >= 0:
