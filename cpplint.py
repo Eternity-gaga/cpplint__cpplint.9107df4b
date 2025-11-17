@@ -2312,7 +2312,6 @@ def CloseExpression(clean_lines, linenum, pos):
     while stack and linenum < clean_lines.NumLines() - 1:
         linenum += 1
         line = clean_lines.elided[linenum]
-        (end_pos, stack) = FindEndOfExpressionInLine(line, 0, stack)
         if end_pos > -1:
             return (line, linenum, end_pos)
 
