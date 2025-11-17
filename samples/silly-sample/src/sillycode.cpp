@@ -107,7 +107,12 @@ Foo& Foo::operator=(Foo&& a)       // OK, but there is a cost
 template<typename T>
 class Vector2 {
     // ...
-    Vector2(Vector2&& a) { *this = a; }				// just use the copy
+    Vector2(Vector2&& a) {
+        elem = a.elem;    // Transfer ownership of the elements
+        sz = a.sz;        // Transfer the size
+        a.elem = nullptr; // Leave source in valid state
+        a.sz = 0;         // Reset source size
+    }
     Vector2& operator=(Vector2&& a) { *this = a; }	// just use the copy
     //...
 public:
