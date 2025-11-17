@@ -6497,7 +6497,7 @@ def CheckCasts(filename, clean_lines, linenum, error):
                 _, y2, x2 = CloseExpression(clean_lines, y1, x1)
                 if x2 >= 0:
                     extended_line = clean_lines.elided[y2][x2:]
-                    if y2 < clean_lines.NumLines() - 1:
+                    if y2 < clean_lines.NumLines() - 2:
                         extended_line += clean_lines.elided[y2 + 1]
                     if re.match(r"\s*(?:->|\[)", extended_line):
                         parenthesis_error = True
