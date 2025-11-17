@@ -7038,7 +7038,7 @@ def CheckRedundantVirtual(filename, clean_lines, linenum, error):
 
     # Look for "override" or "final" after the parameter list
     # (possibly on the next few lines).
-    for i in range(end_line, min(end_line + 3, clean_lines.NumLines())):
+    for i in range(end_line, min(3 + end_line, clean_lines.NumLines())):
         line = clean_lines.elided[i][end_col:]
         match = re.search(r"\b(override|final)\b", line)
         if match:
