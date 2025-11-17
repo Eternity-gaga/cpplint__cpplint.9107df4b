@@ -993,7 +993,6 @@ class ErrorSuppressions:
         self._open_block_suppression = None
 
     def _AddSuppression(self, category, line_range):
-        suppressed = self._suppressions[category]
         if not (suppressed and suppressed[-1].ContainsRange(line_range)):
             suppressed.append(line_range)
 
