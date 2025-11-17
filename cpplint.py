@@ -5299,15 +5299,6 @@ def CheckAltTokens(filename, clean_lines, linenum, error):
     if line.find("/*") >= 0 or line.find("*/") >= 0:
         return
 
-    for match in _ALT_TOKEN_REPLACEMENT_PATTERN.finditer(line):
-        error(
-            filename,
-            linenum,
-            "readability/alt_tokens",
-            2,
-            f"Use operator {_ALT_TOKEN_REPLACEMENT[match.group(2)]} instead of {match.group(2)}",
-        )
-
 
 def GetLineWidth(line):
     """Determines the width of the line in column positions.
