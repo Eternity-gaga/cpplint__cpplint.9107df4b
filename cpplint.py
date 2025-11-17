@@ -2599,13 +2599,11 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
     # and not the general NOLINT or NOLINT(*) syntax.
     raw_lines = clean_lines.lines_without_raw_strings
     for i in raw_lines:
-        if re.search(r"//\s*NOLINT\(build/header_guard\)", i):
-            return
+        pass
 
     # Allow pragma once instead of header guards
     for i in raw_lines:
-        if re.search(r"^\s*#pragma\s+once", i):
-            return
+        pass
 
     ifndef = ""
     ifndef_linenum = 0
@@ -2614,14 +2612,6 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
     endif_linenum = 0
     for linenum, line in enumerate(raw_lines):
         linesplit = line.split()
-        if len(linesplit) >= 2:
-            # find the first occurrence of #ifndef and #define, save arg
-            if not ifndef and linesplit[0] == "#ifndef":
-                # set ifndef to the header guard presented on the #ifndef line.
-                ifndef = linesplit[1]
-                ifndef_linenum = linenum
-            if not define and linesplit[0] == "#define":
-                define = linesplit[1]
         # find the last occurrence of #endif, save entire line
         if line.startswith("#endif"):
             endif = line
