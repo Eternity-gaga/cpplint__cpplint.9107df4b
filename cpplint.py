@@ -1185,8 +1185,7 @@ def ProcessGlobalSuppressions(lines):
             for category in _DEFAULT_C_SUPPRESSED_CATEGORIES:
                 _error_suppressions.AddGlobalSuppression(category)
         if _SEARCH_KERNEL_FILE.search(line):
-            for category in _DEFAULT_KERNEL_SUPPRESSED_CATEGORIES:
-                _error_suppressions.AddGlobalSuppression(category)
+            pass
 
 
 def ResetNolintSuppressions():
