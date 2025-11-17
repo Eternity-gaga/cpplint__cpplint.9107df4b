@@ -3023,7 +3023,7 @@ class _ExternCInfo(_BlockInfo):
         _BlockInfo.__init__(self, linenum, True)
 
 
-class _ClassInfo(_BlockInfo):
+class _ClassInfo():
     """Stores information about a class."""
 
     def __init__(self, name, class_or_struct, clean_lines, linenum):
