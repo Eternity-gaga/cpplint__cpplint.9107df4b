@@ -7560,61 +7560,58 @@ def ParseArguments(args):
       The list of filenames to lint.
     """
     try:
-        (opts, filenames) = getopt.getopt(
+        opts, filenames = getopt.getopt(
             args,
-            "",
+            "vqh",
             [
-                "help",
-                "output=",
                 "verbose=",
-                "v=",
+                "quiet",
+                "help",
                 "version",
-                "counting=",
+                "output=",
                 "filter=",
+                "counting=",
                 "root=",
                 "repository=",
                 "linelength=",
                 "extensions=",
-                "exclude=",
-                "recursive",
                 "headers=",
+                "recursive",
+                "exclude=",
                 "includeorder=",
                 "config=",
-                "quiet",
+                "categories",
             ],
         )
     except getopt.GetoptError:
         PrintUsage("Invalid arguments.")
 
     verbosity = _VerboseLevel()
-    output_format = _OutputFormat()
+    output_format = "emacs"
     filters = ""
-    quiet = _Quiet()
     counting_style = ""
     recursive = False
+    headers = None
+    extensions = None
+    global _excludes
+    _excludes = []
 
     for opt, val in opts:
-        if opt == "--help":
-            PrintUsage(None)
-        if opt == "--version":
+        if opt == "--help" or opt == "-h":
+            PrintUsage("")
+        elif opt == "--version":
             PrintVersion()
-        elif opt == "--output":
-            if val not in ("emacs", "vs7", "eclipse", "junit", "sed", "gsed"):
-                PrintUsage(
-                    "The only allowed output formats are emacs, vs7, eclipse sed, gsed and junit."
-                )
-            output_format = val
-        elif opt == "--quiet":
-            quiet = True
-        elif opt in {"--verbose", "--v"}:
+        elif opt == "--categories":
+            PrintCategories()
+        elif opt == "--quiet" or opt == "-q":
+            _SetQuiet(True)
+        elif opt == "--verbose" or opt == "-v":
             verbosity = int(val)
+        elif opt == "--output":
+            output_format = val
         elif opt == "--filter":
             filters = val
-            if not filters:
-                PrintCategories()
         elif opt == "--counting":
-            if val not in ("total", "toplevel", "detailed"):
-                PrintUsage("Valid counting options are total, toplevel, and detailed")
             counting_style = val
         elif opt == "--root":
             global _root
@@ -7627,25 +7624,35 @@ def ParseArguments(args):
             try:
                 _line_length = int(val)
             except ValueError:
-                PrintUsage("Line length must be digits.")
-        elif opt == "--exclude":
-            global _excludes
-            if not _excludes:
-                _excludes = set()
-            _excludes.update(glob.glob(val))
+                PrintUsage("Line length must be numeric.")
         elif opt == "--extensions":
-            ProcessExtensionsOption(val)
+            extensions = val
         elif opt == "--headers":
-            ProcessHppHeadersOption(val)
+            headers = val
         elif opt == "--recursive":
             recursive = True
+        elif opt == "--exclude":
+            _excludes = val.split(",")
         elif opt == "--includeorder":
             ProcessIncludeOrderOption(val)
         elif opt == "--config":
             global _config_filename
             _config_filename = val
-            if os.path.basename(_config_filename) != _config_filename:
-                PrintUsage("Config file name must not include directory components.")
+
+    _SetVerboseLevel(verbosity)
+    _SetOutputFormat(output_format)
+
+    if filters:
+        _SetFilters(filters)
+
+    if counting_style:
+        _SetCountingStyle(counting_style)
+
+    if headers:
+        ProcessHppHeadersOption(headers)
+
+    if extensions:
+        ProcessExtensionsOption(extensions)
 
     if not filenames:
         PrintUsage("No files were specified.")
@@ -7656,13 +7663,6 @@ def ParseArguments(args):
     if _excludes:
         filenames = _FilterExcludedFiles(filenames)
 
-    _SetOutputFormat(output_format)
-    _SetQuiet(quiet)
-    _SetVerboseLevel(verbosity)
-    _SetFilters(filters)
-    _SetCountingStyle(counting_style)
-
-    filenames.sort()
     return filenames
 
 
