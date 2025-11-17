@@ -3198,6 +3198,27 @@ class _PreprocessorInfo:
 class NestingState:
     """Holds states related to parsing braces."""
 
+    def SeenOpenBrace(self):
+        """Check if we have seen the opening brace for the innermost block.
+
+        Returns:
+          True if we have seen the opening brace, False if the innermost
+          block is still expecting an opening brace.
+        """
+        return (not self.stack) or self.stack[-1].seen_open_brace
+
+    def InnermostClass(self):
+        """Get class info on the top of the stack.
+
+        Returns:
+          A _ClassInfo object if we are inside a class, or None otherwise.
+        """
+        for i in range(len(self.stack), 0, -1):
+            classinfo = self.stack[i - 1]
+            if isinstance(classinfo, _ClassInfo):
+                return classinfo
+        return None
+
     def __init__(self):
         # Stack for tracking all braces.  An object is pushed whenever we
         # see a "{", and popped when we see a "}".  Only 3 types of
@@ -3226,31 +3247,6 @@ class NestingState:
         # Stack of _PreprocessorInfo objects.
         self.pp_stack = []
 
-    def SeenOpenBrace(self):
-        """Check if we have seen the opening brace for the innermost block.
-
-        Returns:
-          True if we have seen the opening brace, False if the innermost
-          block is still expecting an opening brace.
-        """
-        return (not self.stack) or self.stack[-1].seen_open_brace
-
-    def InNamespaceBody(self):
-        """Check if we are currently one level inside a namespace body.
-
-        Returns:
-          True if top of the stack is a namespace block, False otherwise.
-        """
-        return self.stack and isinstance(self.stack[-1], _NamespaceInfo)
-
-    def InExternC(self):
-        """Check if we are currently one level inside an 'extern "C"' block.
-
-        Returns:
-          True if top of the stack is an extern block, False otherwise.
-        """
-        return self.stack and isinstance(self.stack[-1], _ExternCInfo)
-
     def InClassDeclaration(self):
         """Check if we are currently one level inside a class or struct declaration.
 
@@ -3266,116 +3262,6 @@ class NestingState:
           True if the top of the stack is a block containing inline ASM.
         """
         return self.stack and self.stack[-1].inline_asm != _NO_ASM
-
-    def InTemplateArgumentList(self, clean_lines, linenum, pos):
-        """Check if current position is inside template argument list.
-
-        Args:
-          clean_lines: A CleansedLines instance containing the file.
-          linenum: The number of the line to check.
-          pos: position just after the suspected template argument.
-        Returns:
-          True if (linenum, pos) is inside template arguments.
-        """
-        while linenum < clean_lines.NumLines():
-            # Find the earliest character that might indicate a template argument
-            line = clean_lines.elided[linenum]
-            match = re.match(r"^[^{};=\[\]\.<>]*(.)", line[pos:])
-            if not match:
-                linenum += 1
-                pos = 0
-                continue
-            token = match.group(1)
-            pos += len(match.group(0))
-
-            # These things do not look like template argument list:
-            #   class Suspect {
-            #   class Suspect x; }
-            if token in ("{", "}", ";"):
-                return False
-
-            # These things look like template argument list:
-            #   template <class Suspect>
-            #   template <class Suspect = default_value>
-            #   template <class Suspect[]>
-            #   template <class Suspect...>
-            if token in (">", "=", "[", "]", "."):
-                return True
-
-            # Check if token is an unmatched '<'.
-            # If not, move on to the next character.
-            if token != "<":
-                pos += 1
-                if pos >= len(line):
-                    linenum += 1
-                    pos = 0
-                continue
-
-            # We can't be sure if we just find a single '<', and need to
-            # find the matching '>'.
-            (_, end_line, end_pos) = CloseExpression(clean_lines, linenum, pos - 1)
-            if end_pos < 0:
-                # Not sure if template argument list or syntax error in file
-                return False
-            linenum = end_line
-            pos = end_pos
-        return False
-
-    def UpdatePreprocessor(self, line):
-        """Update preprocessor stack.
-
-        We need to handle preprocessors due to classes like this:
-          #ifdef SWIG
-          struct ResultDetailsPageElementExtensionPoint {
-          #else
-          struct ResultDetailsPageElementExtensionPoint : public Extension {
-          #endif
-
-        We make the following assumptions (good enough for most files):
-        - Preprocessor condition evaluates to true from #if up to first
-          #else/#elif/#endif.
-
-        - Preprocessor condition evaluates to false from #else/#elif up
-          to #endif.  We still perform lint checks on these lines, but
-          these do not affect nesting stack.
-
-        Args:
-          line: current line to check.
-        """
-        if re.match(r"^\s*#\s*(if|ifdef|ifndef)\b", line):
-            # Beginning of #if block, save the nesting stack here.  The saved
-            # stack will allow us to restore the parsing state in the #else case.
-            self.pp_stack.append(_PreprocessorInfo(copy.deepcopy(self.stack)))
-        elif re.match(r"^\s*#\s*(else|elif)\b", line):
-            # Beginning of #else block
-            if self.pp_stack:
-                if not self.pp_stack[-1].seen_else:
-                    # This is the first #else or #elif block.  Remember the
-                    # whole nesting stack up to this point.  This is what we
-                    # keep after the #endif.
-                    self.pp_stack[-1].seen_else = True
-                    self.pp_stack[-1].stack_before_else = copy.deepcopy(self.stack)
-
-                # Restore the stack to how it was before the #if
-                self.stack = copy.deepcopy(self.pp_stack[-1].stack_before_if)
-            else:
-                # TODO(unknown): unexpected #else, issue warning?
-                pass
-        elif re.match(r"^\s*#\s*endif\b", line):
-            # End of #if or #else blocks.
-            if self.pp_stack:
-                # If we saw an #else, we will need to restore the nesting
-                # stack to its former state before the #else, otherwise we
-                # will just continue from where we left off.
-                if self.pp_stack[-1].seen_else:
-                    # Here we can just use a shallow copy since we are the last
-                    # reference to it.
-                    self.stack = self.pp_stack[-1].stack_before_else
-                # Drop the corresponding #if
-                self.pp_stack.pop()
-            else:
-                # TODO(unknown): unexpected #endif, issue warning?
-                pass
 
     # TODO(unknown): Update() is too long, but we will refactor later.
     def Update(self, filename, clean_lines, linenum, error):
@@ -3552,17 +3438,131 @@ class NestingState:
                     self.stack.pop()
             line = matched.group(2)
 
-    def InnermostClass(self):
-        """Get class info on the top of the stack.
+    def InTemplateArgumentList(self, clean_lines, linenum, pos):
+        """Check if current position is inside template argument list.
+
+        Args:
+          clean_lines: A CleansedLines instance containing the file.
+          linenum: The number of the line to check.
+          pos: position just after the suspected template argument.
+        Returns:
+          True if (linenum, pos) is inside template arguments.
+        """
+        while linenum < clean_lines.NumLines():
+            # Find the earliest character that might indicate a template argument
+            line = clean_lines.elided[linenum]
+            match = re.match(r"^[^{};=\[\]\.<>]*(.)", line[pos:])
+            if not match:
+                linenum += 1
+                pos = 0
+                continue
+            token = match.group(1)
+            pos += len(match.group(0))
+
+            # These things do not look like template argument list:
+            #   class Suspect {
+            #   class Suspect x; }
+            if token in ("{", "}", ";"):
+                return False
+
+            # These things look like template argument list:
+            #   template <class Suspect>
+            #   template <class Suspect = default_value>
+            #   template <class Suspect[]>
+            #   template <class Suspect...>
+            if token in (">", "=", "[", "]", "."):
+                return True
+
+            # Check if token is an unmatched '<'.
+            # If not, move on to the next character.
+            if token != "<":
+                pos += 1
+                if pos >= len(line):
+                    linenum += 1
+                    pos = 0
+                continue
+
+            # We can't be sure if we just find a single '<', and need to
+            # find the matching '>'.
+            (_, end_line, end_pos) = CloseExpression(clean_lines, linenum, pos - 1)
+            if end_pos < 0:
+                # Not sure if template argument list or syntax error in file
+                return False
+            linenum = end_line
+            pos = end_pos
+        return False
+
+    def UpdatePreprocessor(self, line):
+        """Update preprocessor stack.
+
+        We need to handle preprocessors due to classes like this:
+          #ifdef SWIG
+          struct ResultDetailsPageElementExtensionPoint {
+          #else
+          struct ResultDetailsPageElementExtensionPoint : public Extension {
+          #endif
+
+        We make the following assumptions (good enough for most files):
+        - Preprocessor condition evaluates to true from #if up to first
+          #else/#elif/#endif.
+
+        - Preprocessor condition evaluates to false from #else/#elif up
+          to #endif.  We still perform lint checks on these lines, but
+          these do not affect nesting stack.
+
+        Args:
+          line: current line to check.
+        """
+        if re.match(r"^\s*#\s*(if|ifdef|ifndef)\b", line):
+            # Beginning of #if block, save the nesting stack here.  The saved
+            # stack will allow us to restore the parsing state in the #else case.
+            self.pp_stack.append(_PreprocessorInfo(copy.deepcopy(self.stack)))
+        elif re.match(r"^\s*#\s*(else|elif)\b", line):
+            # Beginning of #else block
+            if self.pp_stack:
+                if not self.pp_stack[-1].seen_else:
+                    # This is the first #else or #elif block.  Remember the
+                    # whole nesting stack up to this point.  This is what we
+                    # keep after the #endif.
+                    self.pp_stack[-1].seen_else = True
+                    self.pp_stack[-1].stack_before_else = copy.deepcopy(self.stack)
+
+                # Restore the stack to how it was before the #if
+                self.stack = copy.deepcopy(self.pp_stack[-1].stack_before_if)
+            else:
+                # TODO(unknown): unexpected #else, issue warning?
+                pass
+        elif re.match(r"^\s*#\s*endif\b", line):
+            # End of #if or #else blocks.
+            if self.pp_stack:
+                # If we saw an #else, we will need to restore the nesting
+                # stack to its former state before the #else, otherwise we
+                # will just continue from where we left off.
+                if self.pp_stack[-1].seen_else:
+                    # Here we can just use a shallow copy since we are the last
+                    # reference to it.
+                    self.stack = self.pp_stack[-1].stack_before_else
+                # Drop the corresponding #if
+                self.pp_stack.pop()
+            else:
+                # TODO(unknown): unexpected #endif, issue warning?
+                pass
+
+    def InNamespaceBody(self):
+        """Check if we are currently one level inside a namespace body.
 
         Returns:
-          A _ClassInfo object if we are inside a class, or None otherwise.
+          True if top of the stack is a namespace block, False otherwise.
         """
-        for i in range(len(self.stack), 0, -1):
-            classinfo = self.stack[i - 1]
-            if isinstance(classinfo, _ClassInfo):
-                return classinfo
-        return None
+        return self.stack and isinstance(self.stack[-1], _NamespaceInfo)
+
+    def InExternC(self):
+        """Check if we are currently one level inside an 'extern "C"' block.
+
+        Returns:
+          True if top of the stack is an extern block, False otherwise.
+        """
+        return self.stack and isinstance(self.stack[-1], _ExternCInfo)
 
 
 def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state, error):
