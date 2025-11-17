@@ -3147,7 +3147,7 @@ class _NamespaceInfo(_BlockInfo):
         if self.name:
             # Named namespace
             if not re.match(
-                (r"^\s*};*\s*(//|/\*).*\bnamespace\s+" + re.escape(self.name) + r"[\*/\.\\\s]*$"),
+                (r"[\*/\.\\\s]*$" + r"^\s*};*\s*(//|/\*).*\bnamespace\s+" + re.escape(self.name)),
                 line,
             ):
                 error(
