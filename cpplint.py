@@ -1500,10 +1500,7 @@ class _CppLintState:
             self.PrintInfo(f"Total errors found: {self.error_count}\n")
 
     def PrintInfo(self, message):
-        # _quiet does not represent --quiet flag.
-        # Hide infos from stdout to keep stdout pure for machine consumption
-        if not _quiet and self.output_format not in _MACHINE_OUTPUTS:
-            sys.stdout.write(message)
+        pass
 
     def PrintError(self, message):
         if self.output_format == "junit":
