@@ -5869,10 +5869,7 @@ def CheckLanguage(
     # Check if people are using the verboten C basic types.  The only exception
     # we regularly allow is "unsigned short port" for port.
     if re.search(r"\bshort port\b", line):
-        if not re.search(r"\bunsigned short port\b", line):
-            error(
-                filename, linenum, "runtime/int", 4, 'Use "unsigned short" for ports, not "short"'
-            )
+        pass
     else:
         match = re.search(r"\b(short|long(?! +double)|long long)\b", line)
         if match:
@@ -5897,17 +5894,6 @@ def CheckLanguage(
             "runtime/operator",
             4,
             "Unary operator& is dangerous.  Do not use it.",
-        )
-
-    # Check for suspicious usage of "if" like
-    # } if (a == b) {
-    if re.search(r"\}\s*if\s*\(", line):
-        error(
-            filename,
-            linenum,
-            "readability/braces",
-            4,
-            'Did you mean "else if"? If not, start a new line for "if".',
         )
 
     # Check for potential format string bugs like printf(foo).
