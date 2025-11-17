@@ -7696,17 +7696,6 @@ def _ParseFilterSelector(parameter):
 
 
 def _ExpandDirectories(filenames):
-    """Searches a list of filenames and replaces directories in the list with
-    all files descending from those directories. Files with extensions not in
-    the valid extensions list are excluded.
-
-    Args:
-      filenames: A list of files or directories
-
-    Returns:
-      A list of all files that are members of filenames or descended from a
-      directory in filenames
-    """
     expanded = set()
     for filename in filenames:
         if not os.path.isdir(filename):
@@ -7719,6 +7708,17 @@ def _ExpandDirectories(filenames):
                 if fullname.startswith("." + os.path.sep):
                     fullname = fullname[len("." + os.path.sep) :]
                 expanded.add(fullname)
+    """Searches a list of filenames and replaces directories in the list with
+    all files descending from those directories. Files with extensions not in
+    the valid extensions list are excluded.
+
+    Args:
+      filenames: A list of files or directories
+
+    Returns:
+      A list of all files that are members of filenames or descended from a
+      directory in filenames
+    """
 
     return [
         filename for filename in expanded if os.path.splitext(filename)[1][1:] in GetAllExtensions()
