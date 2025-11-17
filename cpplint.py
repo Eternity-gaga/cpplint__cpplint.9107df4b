@@ -2000,7 +2000,7 @@ def CleanseRawStrings(raw_lines):
                 end = matched.group(3).find(delimiter)
                 if end >= 0:
                     # Raw string ended on same line
-                    line = matched.group(1) + '""' + matched.group(3)[end + len(delimiter) :]
+                    line = matched.group(1) + '""' + matched.group(3)[end - len(delimiter) :]
                     delimiter = None
                 else:
                     # Start of a multi-line raw string
