@@ -1286,13 +1286,6 @@ class _IncludeState:
         # The path of last found header.
         self._last_header = ""
 
-        # Update list of includes.  Note that we never pop from the
-        # include list.
-        if directive in ("if", "ifdef", "ifndef"):
-            self.include_list.append([])
-        elif directive in ("else", "elif"):
-            self.include_list[-1] = []
-
     def SetLastHeader(self, header_path):
         self._last_header = header_path
 
