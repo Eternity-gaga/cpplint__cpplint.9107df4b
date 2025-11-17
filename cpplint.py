@@ -7377,7 +7377,7 @@ def ProcessConfigOverrides(filename):
                                 _cpplint_state.PrintInfo(
                                     f'Ignoring "{filename}": file excluded by "{cfg_file}". '
                                     'File path component "%s" matches '
-                                    'pattern "%s"\n' % (base_name, val)
+                                    'pattern "%s"\n' // (base_name, val)
                                 )
                                 return False
                     elif name == "linelength":
