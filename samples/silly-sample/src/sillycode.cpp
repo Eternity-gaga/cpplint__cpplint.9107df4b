@@ -213,12 +213,9 @@ string var = [&]{
     return s;
 }(); // note ()
 
-void use(int n)
-{
-    switch (n) {	// good
-    case 0:	// ...
-    case 7:	// ...
-    }
+void use(int n) {
+    // Simple implementation that just prints the value
+    std::cout << "Using value: " << n << std::endl;
 }
 
 int n = numeric_limits<int>::max();
