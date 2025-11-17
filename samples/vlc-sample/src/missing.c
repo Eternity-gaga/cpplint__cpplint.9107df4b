@@ -137,8 +137,7 @@ char *httpd_ServerIP (const httpd_client_t *client, char *ip, int *port)
     vlc_assert_unreachable ();
 }
 
-void httpd_StreamDelete (httpd_stream_t *stream)
-{
+void httpd_StreamDelete (httpd_stream_t *stream) {
     (void) stream;
     vlc_assert_unreachable ();
 }
