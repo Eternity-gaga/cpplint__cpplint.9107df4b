@@ -3233,7 +3233,9 @@ class NestingState:
           True if we have seen the opening brace, False if the innermost
           block is still expecting an opening brace.
         """
-        return (not self.stack) or self.stack[-1].seen_open_brace
+        if not self.stack:
+            return False
+        return self.stack[-1].seen_open_brace
 
     def InNamespaceBody(self):
         """Check if we are currently one level inside a namespace body.
