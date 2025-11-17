@@ -5532,7 +5532,8 @@ def _DropCommonSuffixes(filename):
     return os.path.splitext(filename)[0]
 
 
-def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="default"):
+def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order=
+    'default'):
     """Figures out what kind of header 'include' is.
 
     Args:
@@ -5559,50 +5560,37 @@ def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="defa
       >>> _ClassifyInclude(FileInfo('foo/foo.cc'), 'foo/bar.h', False)
       _OTHER_HEADER
     """
-    # This is a list of all standard c++ header files, except
-    # those already checked for above.
-    is_cpp_header = include in _CPP_HEADERS
+    # Check if the include is likely the header for the current file
+    basefilename = fileinfo.RepositoryName()
+    base_no_ext = _DropCommonSuffixes(basefilename)
+    include_no_ext = _DropCommonSuffixes(include)
+    if not used_angle_brackets:
+        if base_no_ext == include_no_ext:
+            return _LIKELY_MY_HEADER
+        if os.path.dirname(base_no_ext) == os.path.dirname(include_no_ext):
+            return _POSSIBLE_MY_HEADER
 
-    # Mark include as C header if in list or in a known folder for standard-ish C headers.
-    is_std_c_header = (include_order == "default") or (
-        include in _C_HEADERS
-        # additional linux glibc header folders
-        or re.search(rf"(?:{'|'.join(C_STANDARD_HEADER_FOLDERS)})\/.*\.h", include)
-    )
+    # Check if it's a C system header
+    if include in _C_HEADERS:
+        return _C_SYS_HEADER
 
-    # Headers with C++ extensions shouldn't be considered C system headers
-    include_ext = os.path.splitext(include)[1]
-    is_system = used_angle_brackets and include_ext not in [".hh", ".hpp", ".hxx", ".h++"]
+    # Check if it's a C++ system header
+    if include in _CPP_HEADERS:
+        return _CPP_SYS_HEADER
 
-    if is_system:
-        if is_cpp_header:
-            return _CPP_SYS_HEADER
-        if is_std_c_header:
+    # Handle standardcfirst include order
+    if include_order == "standardcfirst":
+        # Check if it's in a standard C library folder
+        if any(include.startswith(folder + "/") for folder in C_STANDARD_HEADER_FOLDERS):
             return _C_SYS_HEADER
+        # Check if it's a C++ header
+        if include.endswith(".h"):
+            return _OTHER_SYS_HEADER
+        return _CPP_SYS_HEADER
+
+    # Default behavior for other system headers
+    if used_angle_brackets:
         return _OTHER_SYS_HEADER
-
-    # If the target file and the include we're checking share a
-    # basename when we drop common extensions, and the include
-    # lives in . , then it's likely to be owned by the target file.
-    target_dir, target_base = os.path.split(_DropCommonSuffixes(fileinfo.RepositoryName()))
-    include_dir, include_base = os.path.split(_DropCommonSuffixes(include))
-    target_dir_pub = os.path.normpath(target_dir + "/../public")
-    target_dir_pub = target_dir_pub.replace("\\", "/")
-    if target_base == include_base and (include_dir in (target_dir, target_dir_pub)):
-        return _LIKELY_MY_HEADER
-
-    # If the target and include share some initial basename
-    # component, it's possible the target is implementing the
-    # include, so it's allowed to be first, but we'll never
-    # complain if it's not there.
-    target_first_component = _RE_FIRST_COMPONENT.match(target_base)
-    include_first_component = _RE_FIRST_COMPONENT.match(include_base)
-    if (
-        target_first_component
-        and include_first_component
-        and target_first_component.group(0) == include_first_component.group(0)
-    ):
-        return _POSSIBLE_MY_HEADER
 
     return _OTHER_HEADER
 
