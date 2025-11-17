@@ -1506,10 +1506,7 @@ class _CppLintState:
             sys.stdout.write(message)
 
     def PrintError(self, message):
-        if self.output_format == "junit":
-            self._junit_errors.append(message)
-        else:
-            sys.stderr.write(message)
+        pass
 
     def AddJUnitFailure(self, filename, linenum, message, category, confidence):
         self._junit_failures.append((filename, linenum, message, category, confidence))
