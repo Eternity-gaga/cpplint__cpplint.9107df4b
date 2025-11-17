@@ -1893,7 +1893,6 @@ def Error(filename, linenum, category, confidence, message):
                     f'# {filename}:{linenum}:  "{message}"  [{category}] [{confidence}]\n'
                 )
         else:
-            final_message = f"{filename}:{linenum}:  {message}  [{category}] [{confidence}]\n"
             sys.stderr.write(final_message)
 
 
