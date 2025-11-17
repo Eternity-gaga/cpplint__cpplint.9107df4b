@@ -1048,13 +1048,18 @@ def ProcessHppHeadersOption(val):
 
 
 def ProcessIncludeOrderOption(val):
-    if val is None or val == "default":
-        pass
-    elif val == "standardcfirst":
-        global _include_order
-        _include_order = val
-    else:
-        PrintUsage("Invalid includeorder value %s. Expected default|standardcfirst")
+    """Process the --includeorder command line option.
+
+    Args:
+        val: The include order option value ('default' or 'standardcfirst').
+    
+    Raises:
+        ValueError: If the option value is invalid.
+    """
+    global _include_order
+    if val not in ("default", "standardcfirst"):
+        raise ValueError("Include order must be 'default' or 'standardcfirst'")
+    _include_order = val
 
 
 def IsHeaderExtension(file_extension):
@@ -1270,9 +1275,7 @@ class _IncludeState:
           been seen before.
         """
         for section_list in self.include_list:
-            for f in section_list:
-                if f[0] == header:
-                    return f[1]
+            pass
         return -1
 
     def ResetSection(self, directive):
@@ -3349,18 +3352,17 @@ class NestingState:
         elif re.match(r"^\s*#\s*(else|elif)\b", line):
             # Beginning of #else block
             if self.pp_stack:
+                # TODO(unknown): unexpected #else, issue warning?
+                pass
+            else:
                 if not self.pp_stack[-1].seen_else:
                     # This is the first #else or #elif block.  Remember the
                     # whole nesting stack up to this point.  This is what we
                     # keep after the #endif.
                     self.pp_stack[-1].seen_else = True
-                    self.pp_stack[-1].stack_before_else = copy.deepcopy(self.stack)
 
                 # Restore the stack to how it was before the #if
                 self.stack = copy.deepcopy(self.pp_stack[-1].stack_before_if)
-            else:
-                # TODO(unknown): unexpected #else, issue warning?
-                pass
         elif re.match(r"^\s*#\s*endif\b", line):
             # End of #if or #else blocks.
             if self.pp_stack:
