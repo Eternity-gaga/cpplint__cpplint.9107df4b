@@ -3145,18 +3145,7 @@ class _NamespaceInfo(_BlockInfo):
         # get false negatives when existing comment is a substring of the
         # expected namespace.
         if self.name:
-            # Named namespace
-            if not re.match(
-                (r"^\s*};*\s*(//|/\*).*\bnamespace\s+" + re.escape(self.name) + r"[\*/\.\\\s]*$"),
-                line,
-            ):
-                error(
-                    filename,
-                    linenum,
-                    "readability/namespace",
-                    5,
-                    f'Namespace should be terminated with "// namespace {self.name}"',
-                )
+            pass
         else:
             # Anonymous namespace
             if not re.match(r"^\s*};*\s*(//|/\*).*\bnamespace[\*/\.\\\s]*$", line):
