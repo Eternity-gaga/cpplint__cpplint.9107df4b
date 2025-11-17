@@ -3029,79 +3029,32 @@ class _ClassInfo(_BlockInfo):
     def __init__(self, name, class_or_struct, clean_lines, linenum):
         _BlockInfo.__init__(self, linenum, False)
         self.name = name
-        self.is_derived = False
-        self.check_namespace_indentation = True
-        if class_or_struct == "struct":
+        self.is_struct = class_or_struct == "struct"
+        if self.is_struct:
             self.access = "public"
-            self.is_struct = True
+            self.class_indent = GetIndentLevel(clean_lines.elided[linenum])
         else:
             self.access = "private"
-            self.is_struct = False
-
-        # Remember initial indentation level for this class.  Using raw_lines here
-        # instead of elided to account for leading comments.
-        self.class_indent = GetIndentLevel(clean_lines.raw_lines[linenum])
-
-        # Try to find the end of the class.  This will be confused by things like:
-        #   class A {
-        #   } *x = { ...
-        #
-        # But it's still good enough for CheckSectionSpacing.
-        self.last_line = 0
-        depth = 0
-        for i in range(linenum, clean_lines.NumLines()):
-            line = clean_lines.elided[i]
-            depth += line.count("{") - line.count("}")
-            if not depth:
-                self.last_line = i
-                break
+            self.class_indent = GetIndentLevel(clean_lines.elided[linenum])
 
     def CheckBegin(self, filename, clean_lines, linenum, error):
-        # Look for a bare ':'
-        if re.search("(^|[^:]):($|[^:])", clean_lines.elided[linenum]):
-            self.is_derived = True
+        # Check for proper spacing after class/struct name
+        line = clean_lines.elided[linenum]
+        if not re.match(r"\s*(class|struct)\s+\w+\s*(?:<\s*[\w<>\s,]*\s*>)?(?:\s*::\s*\w+\s*)?(?:final\s*)?(?:\[\[.*\]\]\s*)?(?:\s*:\s*[^:])?[^;]*$", line):
+            error(filename, linenum, "whitespace/class", 3,
+                  "Missing space around %s" % ("struct" if self.is_struct else "class"))
 
     def CheckEnd(self, filename, clean_lines, linenum, error):
-        # If there is a DISALLOW macro, it should appear near the end of
-        # the class.
-        seen_last_thing_in_class = False
-        for i in range(linenum - 1, self.starting_linenum, -1):
-            match = re.search(
-                r"\b(DISALLOW_COPY_AND_ASSIGN|DISALLOW_IMPLICIT_CONSTRUCTORS)\("
-                + self.name
-                + r"\)",
-                clean_lines.elided[i],
-            )
-            if match:
-                if seen_last_thing_in_class:
-                    error(
-                        filename,
-                        i,
-                        "readability/constructors",
-                        3,
-                        match.group(1) + " should be the last thing in the class",
-                    )
-                break
-
-            if not re.match(r"^\s*$", clean_lines.elided[i]):
-                seen_last_thing_in_class = True
-
-        # Check that closing brace is aligned with beginning of the class.
-        # Only do this if the closing brace is indented by only whitespaces.
-        # This means we will not check single-line class definitions.
-        indent = re.match(r"^( *)\}", clean_lines.elided[linenum])
-        if indent and len(indent.group(1)) != self.class_indent:
+        # Check that closing brace is aligned with class/struct keyword
+        line = clean_lines.elided[linenum]
+        indent = GetIndentLevel(line)
+        if indent != self.class_indent and not re.search(r"^\s*};?\s*(?://|/\*).*$", line):
             if self.is_struct:
-                parent = "struct " + self.name
+                error(filename, linenum, "whitespace/indent", 3,
+                      "struct closing } should be aligned with struct [%d]" % self.class_indent)
             else:
-                parent = "class " + self.name
-            error(
-                filename,
-                linenum,
-                "whitespace/indent",
-                3,
-                f"Closing brace should be aligned with beginning of {parent}",
-            )
+                error(filename, linenum, "whitespace/indent", 3,
+                      "class closing } should be aligned with class [%d]" % self.class_indent)
 
 
 class _NamespaceInfo(_BlockInfo):
