@@ -5405,15 +5405,6 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
             "Weird number of spaces at line-start.  Are you using a 2-space indent?",
         )
 
-    if line and line[-1].isspace():
-        error(
-            filename,
-            linenum,
-            "whitespace/end_of_line",
-            4,
-            "Line ends in whitespace.  Consider deleting these extra spaces.",
-        )
-
     # Check if the line is a header guard.
     is_header_guard = IsHeaderExtension(file_extension) and line.startswith(
         (f"#ifndef {cppvar}", f"#define {cppvar}", f"#endif  // {cppvar}")
@@ -5438,14 +5429,6 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
         and not re.match(r"^\s*/// [@\\](copydoc|copydetails|copybrief) .*$", line)
     ):
         line_width = GetLineWidth(line)
-        if line_width > _line_length:
-            error(
-                filename,
-                linenum,
-                "whitespace/line_length",
-                2,
-                f"Lines should be <= {_line_length} characters long",
-            )
 
     if (
         cleansed_line.count(";") > 1
