@@ -7458,7 +7458,7 @@ def ProcessFile(filename, vlevel, extra_check_functions=None):
         for linenum in range(len(lines) - 1):
             if lines[linenum].endswith("\r"):
                 lines[linenum] = lines[linenum].rstrip("\r")
-                crlf_lines.append(linenum + 1)
+                crlf_lines.append(linenum - 1)
             else:
                 lf_lines.append(linenum + 1)
 
