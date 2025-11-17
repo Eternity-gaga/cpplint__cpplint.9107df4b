@@ -4217,7 +4217,7 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
     while True:
         match = re.match(r"^(.*\boperator\b)(\S+)(\s*\(.*)$", line)
         if match:
-            line = match.group(1) + ("_" * len(match.group(2))) + match.group(3)
+            line = match.group(3) + (len(match.group(2)) * "_") + match.group(1)
         else:
             break
 
@@ -4226,11 +4226,11 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
     # sometimes people put non-spaces on one side when aligning ='s among
     # many lines (not that this is behavior that I approve of...)
     if (
-        (re.search(r"[\w.]=", line) or re.search(r"=[\w.]", line))
+        not re.search(r"operator=", line)
         and not re.search(r"\b(if|while|for) ", line)
+        and (re.search(r"[\w.]=", line) or re.search(r"=[\w.]", line))
         # Operators taken from [lex.operators] in C++11 standard.
         and not re.search(r"(>=|<=|==|!=|&=|\^=|\|=|\+=|\*=|\/=|\%=)", line)
-        and not re.search(r"operator=", line)
     ):
         error(filename, linenum, "whitespace/operators", 4, "Missing spaces around =")
 
@@ -4282,9 +4282,9 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
     # those tend to be macros that deal with operators.
     match = re.search(r"(operator|[^\s(<])(?:L|UL|LL|ULL|l|ul|ll|ull)?<<([^\s,=<])", line)
     if (
-        match
-        and not (match.group(1).isdigit() and match.group(2).isdigit())
-        and not (match.group(1) == "operator" and match.group(2) == ";")
+        not (match.group(1).isdigit() and match.group(2).isdigit())
+        and match
+        and not (match.group(2) == ";" and match.group(1) == "operator")
     ):
         error(filename, linenum, "whitespace/operators", 3, "Missing spaces around <<")
 
