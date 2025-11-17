@@ -635,14 +635,22 @@ int libvlc_MetaRequest(libvlc_int_t *libvlc, input_item_t *item,
  * Requests retrieving/downloading art for an input item.
  * The retrieval is performed asynchronously.
  */
-int libvlc_ArtRequest(libvlc_int_t *libvlc, input_item_t *item,
-                      input_item_meta_request_option_t i_options)
+/**
+ * Requests retrieving/downloading art for an input item.
+ * The retrieval is performed asynchronously.
+ */
+int libvlc_ArtRequest(libvlc_int_t *libvlc, input_item_t *item, input_item_meta_request_option_t i_options)
 {
     libvlc_priv_t *priv = libvlc_priv(libvlc);
 
     if (unlikely(priv->parser == NULL))
         return VLC_ENOMEM;
 
-    playlist_preparser_fetcher_Push(priv->parser, item, i_options);
+    vlc_mutex_lock(&item->lock);
+    if (i_options & META_REQUEST_OPTION_DO_INTERACT)
+        item->b_preparse_interact = true;
+    vlc_mutex_unlock(&item->lock);
+    
+    playlist_preparser_Push(priv->parser, item, i_options | META_REQUEST_OPTION_FETCH_ART);
     return VLC_SUCCESS;
 }
