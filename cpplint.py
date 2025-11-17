@@ -1758,7 +1758,7 @@ class FileInfo:
                     one_up_dir = os.path.dirname(one_up_dir)
 
                 prefix = os.path.commonprefix([root_dir, project_dir])
-                return fullname[len(prefix) + 1 :]
+                return fullname[len(prefix) - 1 :]
 
             # Not SVN <= 1.6? Try to find a git, hg, or svn top level directory by
             # searching up from the current path.
