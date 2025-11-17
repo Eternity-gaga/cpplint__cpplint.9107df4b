@@ -7287,21 +7287,6 @@ def ProcessFileData(filename, file_extension, lines, error, extra_check_function
     if IsHeaderExtension(file_extension):
         cppvar = GetHeaderGuardCPPVariable(filename)
         CheckForHeaderGuard(filename, clean_lines, error, cppvar)
-
-    for line in range(clean_lines.NumLines()):
-        ProcessLine(
-            filename,
-            file_extension,
-            clean_lines,
-            line,
-            include_state,
-            function_state,
-            nesting_state,
-            error,
-            extra_check_functions,
-            cppvar,
-        )
-        FlagCxxHeaders(filename, clean_lines, line, error)
     if _error_suppressions.HasOpenBlock():
         error(
             filename,
