@@ -1610,8 +1610,14 @@ def _SetFilters(filters):
     Args:
       filters: A string of comma-separated filters (eg "whitespace/indent").
                Each filter should start with + or -; else we die.
+
+    Raises:
+      ValueError: The comma-separated filters did not all start with '+' or '-'.
+                  E.g. "-,+whitespace,-whitespace/indent,whitespace/badfilter"
     """
-    _cpplint_state.SetFilters(filters)
+    # Default filters always have less priority than the flag ones.
+    _cpplint_state.filters = _DEFAULT_FILTERS[:]
+    _cpplint_state.AddFilters(filters)
 
 
 def _AddFilters(filters):
