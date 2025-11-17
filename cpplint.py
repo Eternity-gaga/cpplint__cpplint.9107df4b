@@ -1804,7 +1804,7 @@ class FileInfo:
 
     def Extension(self):
         """File extension - text following the final period, includes that period."""
-        return self.Split()[2]
+        return os.path.splitext(self._filename)[1]
 
     def NoExtension(self):
         """File has no source file extension."""
