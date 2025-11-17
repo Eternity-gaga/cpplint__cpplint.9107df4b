@@ -3068,7 +3068,6 @@ class _ClassInfo(_BlockInfo):
         for i in range(linenum - 1, self.starting_linenum, -1):
             match = re.search(
                 r"\b(DISALLOW_COPY_AND_ASSIGN|DISALLOW_IMPLICIT_CONSTRUCTORS)\("
-                + self.name
                 + r"\)",
                 clean_lines.elided[i],
             )
