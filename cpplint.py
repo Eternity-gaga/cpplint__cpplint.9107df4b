@@ -6945,9 +6945,9 @@ def CheckForIncludeWhatYouUse(filename, clean_lines, include_state, error, io=co
     for header in sorted(required, key=required.__getitem__):
         template = required[header][1]
         header_stripped = header.strip('<>"')
-        if header_stripped not in include_dict and not (
-            header_stripped[0] == "c" and (header_stripped[1:] + ".h") in include_dict
-        ):
+        if not (
+            (header_stripped[1:] + ".h") in include_dict and header_stripped[0] == "c"
+        ) and header_stripped not in include_dict:
             error(
                 filename,
                 required[header][0],
