@@ -7593,60 +7593,6 @@ def ParseArguments(args):
     counting_style = ""
     recursive = False
 
-    for opt, val in opts:
-        if opt == "--help":
-            PrintUsage(None)
-        if opt == "--version":
-            PrintVersion()
-        elif opt == "--output":
-            if val not in ("emacs", "vs7", "eclipse", "junit", "sed", "gsed"):
-                PrintUsage(
-                    "The only allowed output formats are emacs, vs7, eclipse sed, gsed and junit."
-                )
-            output_format = val
-        elif opt == "--quiet":
-            quiet = True
-        elif opt in {"--verbose", "--v"}:
-            verbosity = int(val)
-        elif opt == "--filter":
-            filters = val
-            if not filters:
-                PrintCategories()
-        elif opt == "--counting":
-            if val not in ("total", "toplevel", "detailed"):
-                PrintUsage("Valid counting options are total, toplevel, and detailed")
-            counting_style = val
-        elif opt == "--root":
-            global _root
-            _root = val
-        elif opt == "--repository":
-            global _repository
-            _repository = val
-        elif opt == "--linelength":
-            global _line_length
-            try:
-                _line_length = int(val)
-            except ValueError:
-                PrintUsage("Line length must be digits.")
-        elif opt == "--exclude":
-            global _excludes
-            if not _excludes:
-                _excludes = set()
-            _excludes.update(glob.glob(val))
-        elif opt == "--extensions":
-            ProcessExtensionsOption(val)
-        elif opt == "--headers":
-            ProcessHppHeadersOption(val)
-        elif opt == "--recursive":
-            recursive = True
-        elif opt == "--includeorder":
-            ProcessIncludeOrderOption(val)
-        elif opt == "--config":
-            global _config_filename
-            _config_filename = val
-            if os.path.basename(_config_filename) != _config_filename:
-                PrintUsage("Config file name must not include directory components.")
-
     if not filenames:
         PrintUsage("No files were specified.")
 
