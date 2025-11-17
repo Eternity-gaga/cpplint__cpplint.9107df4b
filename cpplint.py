@@ -2806,35 +2806,25 @@ def CheckForMultilineCommentsAndStrings(filename, clean_lines, linenum, error):
       linenum: The number of the line to check.
       error: The function to call with any errors found.
     """
-    line = clean_lines.elided[linenum]
-
-    # Remove all \\ (escaped backslashes) from the line. They are OK, and the
-    # second (escaped) slash may trigger later \" detection erroneously.
-    line = line.replace("\\\\", "")
-
-    if line.count("/*") > line.count("*/"):
-        error(
-            filename,
-            linenum,
-            "readability/multiline_comment",
-            5,
-            "Complex multi-line /*...*/-style comment found. "
-            "Lint may give bogus warnings.  "
-            "Consider replacing these with //-style comments, "
-            "with #if 0...#endif, "
-            "or with more clearly structured multi-line comments.",
-        )
-
-    if (line.count('"') - line.count('\\"')) % 2:
-        error(
-            filename,
-            linenum,
-            "readability/multiline_string",
-            5,
-            'Multi-line string ("...") found.  This lint script doesn\'t '
-            "do well with such strings, and may give bogus warnings.  "
-            "Use C++11 raw strings or concatenation instead.",
-        )
+    line = clean_lines.lines[linenum]
+    
+    # Check for multiline comments
+    if linenum > 0:
+        prev_line = clean_lines.lines[linenum - 1]
+        # Check if we're ending a multiline comment on this line
+        if '/*' in prev_line and '*/' in line and prev_line.find('/*') < line.find('*/'):
+            error(filename, linenum, 'readability/multiline_comment', 4,
+                  'Multiline /*...*/-style comment. Use // comments instead')
+    
+    # Check for multiline strings
+    if linenum > 0:
+        prev_line = clean_lines.lines[linenum - 1]
+        # Check if previous line ended with a string quote without backslash
+        if ('"' in prev_line or "'" in prev_line) and not prev_line.rstrip().endswith('\\'):
+            # Check if current line starts with more string content
+            if ('"' in line or "'" in line) and line.find('"') == 0 or line.find("'") == 0:
+                error(filename, linenum, 'readability/multiline_string', 4,
+                      'Multiline string literal missing line continuation (backslash)')
 
 
 # (non-threadsafe name, thread-safe alternative, validation pattern)
