@@ -989,7 +989,11 @@ class ErrorSuppressions:
             return self.begin <= other.begin and self.end >= other.end
 
     def __init__(self):
+        """Initializes the error suppression state."""
+        # Dictionary mapping category to list of LineRange objects
+        # None key is used for global suppressions (applies to all categories)
         self._suppressions = collections.defaultdict(list)
+        # Current open block suppression, if any
         self._open_block_suppression = None
 
     def _AddSuppression(self, category, line_range):
