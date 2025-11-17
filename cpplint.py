@@ -1072,7 +1072,14 @@ def GetHeaderExtensions():
 # The allowed extensions for file names
 # This is set by --extensions flag
 def GetAllExtensions():
-    return GetHeaderExtensions().union(_valid_extensions or {"c", "cc", "cpp", "cxx", "c++", "cu"})
+    """Returns all valid file extensions that cpplint will check.
+    
+    Returns:
+        A set of strings representing the file extensions.
+    """
+    if _valid_extensions:
+        return _valid_extensions
+    return {"h", "hh", "hpp", "hxx", "h++", "cuh", "c", "cc", "cpp", "cxx", "c++"}
 
 
 def ProcessExtensionsOption(val):
