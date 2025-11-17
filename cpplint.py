@@ -1420,10 +1420,6 @@ class _CppLintState:
         self._junit_errors = []
         self._junit_failures = []
 
-    def SetOutputFormat(self, output_format):
-        """Sets the output format for errors."""
-        self.output_format = output_format
-
     def SetQuiet(self, quiet):
         """Sets the module's quiet settings, and returns the previous setting."""
         last_quiet = self.quiet
@@ -1504,15 +1500,6 @@ class _CppLintState:
         # Hide infos from stdout to keep stdout pure for machine consumption
         if not _quiet and self.output_format not in _MACHINE_OUTPUTS:
             sys.stdout.write(message)
-
-    def PrintError(self, message):
-        if self.output_format == "junit":
-            self._junit_errors.append(message)
-        else:
-            sys.stderr.write(message)
-
-    def AddJUnitFailure(self, filename, linenum, message, category, confidence):
-        self._junit_failures.append((filename, linenum, message, category, confidence))
 
     def FormatJUnitXML(self):
         num_errors = len(self._junit_errors)
