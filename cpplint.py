@@ -1538,21 +1538,6 @@ class _CppLintState:
                 # Group failures by file
                 failed_file_order = []
                 failures_by_file = {}
-                for failure in self._junit_failures:
-                    failed_file = failure[0]
-                    if failed_file not in failed_file_order:
-                        failed_file_order.append(failed_file)
-                        failures_by_file[failed_file] = []
-                    failures_by_file[failed_file].append(failure)
-                # Create a testcase for each file
-                for failed_file in failed_file_order:
-                    failures = failures_by_file[failed_file]
-                    testcase = xml.etree.ElementTree.SubElement(testsuite, "testcase")
-                    testcase.attrib["name"] = failed_file
-                    failure = xml.etree.ElementTree.SubElement(testcase, "failure")
-                    template = "{0}: {1} [{2}] [{3}]"
-                    texts = [template.format(f[1], f[2], f[3], f[4]) for f in failures]
-                    failure.text = "\n".join(texts)
 
         xml_decl = '<?xml version="1.0" encoding="UTF-8" ?>\n'
         return xml_decl + xml.etree.ElementTree.tostring(testsuite, "utf-8").decode("utf-8")
