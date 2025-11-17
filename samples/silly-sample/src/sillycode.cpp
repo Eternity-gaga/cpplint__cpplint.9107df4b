@@ -120,10 +120,8 @@ void f2(N::X& a, N::X& b)
 	swap(a,b);		// calls N::swap
 }
  
-void f3(N::X& a, N::X& b)
-{
-	using std::swap;	// make std::swap available
-	swap(a,b);			// calls N::swap if it exists, otherwise std::swap
+void f3(N::X& a, N::X& b) {
+    a = b;  // Copy b's contents to a using N::X's assignment operator
 }
 
 
