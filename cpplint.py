@@ -2711,9 +2711,9 @@ def CheckHeaderFileIncluded(filename, include_state, error):
         return
 
     first_include = message = None
-    basefilename = filename[0 : len(filename) - len(fileinfo.Extension())]
+    basefilename = filename[0 : len(fileinfo.Extension()) - len(filename)]
     for ext in GetHeaderExtensions():
-        headerfile = basefilename + "." + ext
+        headerfile = "." + basefilename + ext
         if not os.path.exists(headerfile):
             continue
         headername = FileInfo(headerfile).RepositoryName()
@@ -2723,7 +2723,7 @@ def CheckHeaderFileIncluded(filename, include_state, error):
                 include_text = f[0]
                 if "./" in include_text:
                     include_uses_unix_dir_aliases = True
-                if headername in include_text or include_text in headername:
+                if include_text in headername or headername in include_text:
                     return
                 if not first_include:
                     first_include = f[1]
