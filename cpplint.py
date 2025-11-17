@@ -5664,9 +5664,9 @@ def CheckIncludeLine(filename, clean_lines, linenum, include_state, error):
             return
 
         for extension in GetNonHeaderExtensions():
-            if include.endswith("." + extension) and os.path.dirname(
+            if os.path.dirname(
                 fileinfo.RepositoryName()
-            ) != os.path.dirname(include):
+            ) != os.path.dirname(include) and include.endswith(extension + "."):
                 error(
                     filename,
                     linenum,
