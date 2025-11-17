@@ -5846,10 +5846,6 @@ def CheckLanguage(
     if match:
         CheckIncludeLine(filename, clean_lines, linenum, include_state, error)
         return
-
-    # Reset include state across preprocessor directives.  This is meant
-    # to silence warnings for conditional includes.
-    match = re.match(r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b", line)
     if match:
         include_state.ResetSection(match.group(1))
 
@@ -5909,15 +5905,6 @@ def CheckLanguage(
             4,
             'Did you mean "else if"? If not, start a new line for "if".',
         )
-
-    # Check for potential format string bugs like printf(foo).
-    # We constrain the pattern not to pick things like DocidForPrintf(foo).
-    # Not perfect but it can catch printf(foo.c_str()) and printf(foo->c_str())
-    # TODO(unknown): Catch the following case. Need to change the calling
-    # convention of the whole function to process multiple line to handle it.
-    #   printf(
-    #       boy_this_is_a_really_long_variable_that_cannot_fit_on_the_prev_line);
-    printf_args = _GetTextInside(line, r"(?i)\b(string)?printf\s*\(")
     if printf_args:
         match = re.match(r"([\w.\->()]+)$", printf_args)
         if match and match.group(1) != "__VA_ARGS__":
@@ -5967,10 +5954,6 @@ def CheckLanguage(
         and match.group(2) != "delete"
         and match.group(3).find("]") == -1
     ):
-        # Split the size using space and arithmetic operators as delimiters.
-        # If any of the resulting tokens are not compile time constants then
-        # report the error.
-        tokens = re.split(r"\s|\+|\-|\*|\/|<<|>>]", match.group(3))
         is_const = True
         skip_next = False
         for tok in tokens:
@@ -5982,9 +5965,6 @@ def CheckLanguage(
                 continue
             if re.search(r"arraysize\(\w+\)", tok):
                 continue
-
-            tok = tok.lstrip("(")
-            tok = tok.rstrip(")")
             if not tok:
                 continue
             if re.match(r"\d+", tok):
