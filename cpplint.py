@@ -7684,8 +7684,6 @@ def _ParseFilterSelector(parameter):
     colon_pos = parameter.find(":")
     if colon_pos == -1:
         return parameter, "", -1
-    category = parameter[:colon_pos]
-    second_colon_pos = parameter.find(":", colon_pos + 1)
     if second_colon_pos == -1:
         return category, parameter[colon_pos + 1 :], -1
     return (
