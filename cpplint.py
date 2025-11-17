@@ -1454,9 +1454,15 @@ class _CppLintState:
           ValueError: The comma-separated filters did not all start with '+' or '-'.
                       E.g. "-,+whitespace,-whitespace/indent,whitespace/badfilter"
         """
-        # Default filters always have less priority than the flag ones.
-        self.filters = _DEFAULT_FILTERS[:]
-        self.AddFilters(filters)
+        self.filters = []
+        for filt in filters.split(","):
+            clean_filt = filt.strip()
+            if clean_filt:
+                if not clean_filt.startswith(("+", "-")):
+                    raise ValueError(
+                        f"Every filter in --filters must start with + or - ({clean_filt} does not)"
+                    )
+                self.filters.append(clean_filt)
 
     def AddFilters(self, filters):
         """Adds more filters to the existing list of error-message filters."""
