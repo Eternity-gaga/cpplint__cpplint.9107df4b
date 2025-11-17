@@ -3807,16 +3807,6 @@ def CheckSpacingForFunctionCall(filename, clean_lines, linenum, error):
     # first see if we should be looking inside such an expression for a
     # function call, to which we can apply more strict standards.
     fncall = line  # if there's no control flow construct, look at whole line
-    for pattern in (
-        r"\bif\s*\((.*)\)\s*{",
-        r"\bfor\s*\((.*)\)\s*{",
-        r"\bwhile\s*\((.*)\)\s*[{;]",
-        r"\bswitch\s*\((.*)\)\s*{",
-    ):
-        match = re.search(pattern, line)
-        if match:
-            fncall = match.group(1)  # look inside the parens for function calls
-            break
 
     # Except in if/for/while/switch, there should never be space
     # immediately inside parens (eg "f( 3, 4 )").  We make an exception
