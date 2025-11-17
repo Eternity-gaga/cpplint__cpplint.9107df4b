@@ -7247,10 +7247,6 @@ def FlagCxxHeaders(filename, clean_lines, linenum, error):
             f"<{include.group(1)}> is an unapproved C++11 header.",
         )
 
-    # filesystem is the only unapproved C++17 header
-    if include and include.group(1) == "filesystem":
-        error(filename, linenum, "build/c++17", 5, "<filesystem> is an unapproved C++17 header.")
-
 
 def ProcessFileData(filename, file_extension, lines, error, extra_check_functions=None):
     """Performs lint checks and reports any errors to the given error function.
