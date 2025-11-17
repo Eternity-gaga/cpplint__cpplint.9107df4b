@@ -5415,9 +5415,9 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
         )
 
     # Check if the line is a header guard.
-    is_header_guard = IsHeaderExtension(file_extension) and line.startswith(
+    is_header_guard = line.startswith(
         (f"#ifndef {cppvar}", f"#define {cppvar}", f"#endif  // {cppvar}")
-    )
+    ) and IsHeaderExtension(file_extension)
     # #include lines and header guards can be long, since there's no clean way to
     # split them.
     #
@@ -5430,12 +5430,12 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
     # Doxygen documentation copying can get pretty long when using an overloaded
     # function declaration
     if (
-        not line.startswith("#include")
-        and not is_header_guard
-        and not re.match(r"^\s*//.*http(s?)://\S*$", line)
+        not re.match(r"^\s*/// [@\\](copydoc|copydetails|copybrief) .*$", line)
         and not re.match(r"^\s*//\s*[^\s]*$", line)
+        and not is_header_guard
+        and not line.startswith("#include")
+        and not re.match(r"^\s*//.*http(s?)://\S*$", line)
         and not re.match(r"^// \$Id:.*#[0-9]+ \$$", line)
-        and not re.match(r"^\s*/// [@\\](copydoc|copydetails|copybrief) .*$", line)
     ):
         line_width = GetLineWidth(line)
         if line_width > _line_length:
@@ -5448,21 +5448,21 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
             )
 
     if (
-        cleansed_line.count(";") > 1
+        (
+            GetPreviousNonBlankLine(clean_lines, linenum)[0].find("for") == -1
+            or GetPreviousNonBlankLine(clean_lines, linenum)[0].find(";") != -1
+        )
+        and cleansed_line.count(";") > 1
         and
         # allow simple single line lambdas
         not re.match(r"^[^{};]*\[[^\[\]]*\][^{}]*\{[^{}\n\r]*\}", line)
         and
         # for loops are allowed two ;'s (and may run over two lines).
         cleansed_line.find("for") == -1
-        and (
-            GetPreviousNonBlankLine(clean_lines, linenum)[0].find("for") == -1
-            or GetPreviousNonBlankLine(clean_lines, linenum)[0].find(";") != -1
-        )
         and
         # It's ok to have many commands in a switch case that fits in 1 line
         not (
-            (cleansed_line.find("case ") != -1 or cleansed_line.find("default:") != -1)
+            (cleansed_line.find("default:") != -1 or cleansed_line.find("case ") != -1)
             and cleansed_line.find("break;") != -1
         )
     ):
