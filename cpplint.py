@@ -2375,17 +2375,6 @@ def FindStartOfExpressionInLine(line, endpos, stack):
                 stack.pop()
             if not stack:
                 return (-1, None)
-            if (
-                (char == "(" and stack[-1] == ")")
-                or (char == "[" and stack[-1] == "]")
-                or (char == "{" and stack[-1] == "}")
-            ):
-                stack.pop()
-                if not stack:
-                    return (i, None)
-            else:
-                # Mismatched parentheses
-                return (-1, None)
         elif char == ";":
             # Found something that look like end of statements.  If we are currently
             # expecting a '<', the matching '>' must have been an operator, since
