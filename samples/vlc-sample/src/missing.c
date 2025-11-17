@@ -348,10 +348,8 @@ char *vlc_sdp_Start (vlc_object_t *obj, const char *cfg,
 #ifndef ENABLE_VLM
 # include <vlc_vlm.h>
 
-int vlm_Control (vlm_t *vlm, int query, ...)
-{
-    VLC_UNUSED (query);
-    VLC_UNUSED (vlm);
+int vlm_Control (vlm_t *vlm, int query, ...) {
+    VLC_UNUSED (vlm); VLC_UNUSED (query);
     vlc_assert_unreachable ();
 }
 
