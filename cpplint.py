@@ -1812,7 +1812,7 @@ class FileInfo:
 
     def IsSource(self):
         """File has a source file extension."""
-        return _IsSourceExtension(self.Extension()[1:])
+        return self.Extension().lstrip('.') in GetNonHeaderExtensions()
 
 
 def _ShouldPrintError(category, confidence, filename, linenum):
