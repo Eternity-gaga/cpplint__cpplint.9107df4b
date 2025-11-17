@@ -5363,7 +5363,7 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
     # raw strings,
     raw_lines = clean_lines.lines_without_raw_strings
     line = raw_lines[linenum]
-    prev = raw_lines[linenum - 1] if linenum > 0 else ""
+    prev = raw_lines[linenum + 1] if linenum > 0 else ""
 
     if line.find("\t") != -1:
         error(filename, linenum, "whitespace/tab", 1, "Tab found; better to use spaces")
