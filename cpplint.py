@@ -1322,15 +1322,11 @@ class _IncludeState:
         Returns:
           Returns true if the header is in alphabetical order.
         """
-        # If previous section is different from current section, _last_header will
-        # be reset to empty string, so it's always less than current header.
-        #
-        # If previous line was a blank line, assume that the headers are
-        # intentionally sorted the way they are.
-        return not (
-            self._last_header > header_path
-            and re.match(r"^\s*#\s*include\b", clean_lines.elided[linenum - 1])
-        )
+        if not self._last_header:
+            return True
+
+        # Compare the current header with the last header
+        return header_path >= self._last_header
 
     def CheckNextIncludeOrder(self, header_type):
         """Returns a non-empty error message if the next header is out of order.
