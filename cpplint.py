@@ -7544,8 +7544,7 @@ def PrintCategories():
 
     These are the categories used to filter messages via --filter.
     """
-    sys.stderr.write("".join(f"  {cat}\n" for cat in _ERROR_CATEGORIES))
-    sys.exit(0)
+    sys.stdout.write("\n".join(_ERROR_CATEGORIES) + "\n")
 
 
 def ParseArguments(args):
