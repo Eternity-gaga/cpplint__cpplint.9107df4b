@@ -396,9 +396,8 @@ vlm_message_t *vlm_MessageNew (const char *a, const char *fmt, ...)
 }
 
 #undef vlm_New
-vlm_t *vlm_New (vlc_object_t *obj)
-{
-     msg_Err (obj, "VLM not compiled-in!");
-     return NULL;
+vlm_t *vlm_New (vlc_object_t *obj) {
+    msg_Err (obj, "VLM support not compiled-in!");
+    return NULL;
 }
 #endif /* !ENABLE_VLM */
