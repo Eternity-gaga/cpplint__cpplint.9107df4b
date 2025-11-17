@@ -1817,34 +1817,34 @@ class FileInfo:
 
 def _ShouldPrintError(category, confidence, filename, linenum):
     """If confidence >= verbose, category passes filter and is not suppressed."""
+    # Check if the error's confidence level meets the verbosity threshold
+    if confidence < _VerboseLevel():
+        return False
 
-    # There are three ways we might decide not to print an error message:
-    # a "NOLINT(category)" comment appears in the source,
-    # the verbosity level isn't high enough, or the filters filter it out.
+    # Check if the error category passes the active filters
+    for filt in _Filters():
+        if filt.startswith('-'):
+            if category.startswith(filt[1:]):
+                return False
+        elif filt.startswith('+'):
+            if not category.startswith(filt[1:]):
+                return False
+        else:
+            # Handle file/line specific filters
+            filter_category, filter_file, filter_line = _ParseFilterSelector(filt)
+            if (filter_category == category or filter_category == '') and (
+                filter_file == '' or filename.endswith(filter_file)
+            ) and (filter_line == -1 or filter_line == linenum):
+                if filt.startswith('-'):
+                    return False
+                elif filt.startswith('+'):
+                    return True
+
+    # Check if the error is suppressed by NOLINT or other mechanisms
     if IsErrorSuppressedByNolint(category, linenum):
         return False
 
-    if confidence < _cpplint_state.verbose_level:
-        return False
-
-    is_filtered = False
-    for one_filter in _Filters():
-        filter_cat, filter_file, filter_line = _ParseFilterSelector(one_filter[1:])
-        category_match = category.startswith(filter_cat)
-        file_match = filter_file in ("", filename)
-        line_match = filter_line in (linenum, -1)
-
-        if one_filter.startswith("-"):
-            if category_match and file_match and line_match:
-                is_filtered = True
-        elif one_filter.startswith("+"):
-            if category_match and file_match and line_match:
-                is_filtered = False
-        else:
-            # should have been checked for in SetFilter.
-            msg = f"Invalid filter: {one_filter}"
-            raise ValueError(msg)
-    return not is_filtered
+    return True
 
 
 def Error(filename, linenum, category, confidence, message):
