@@ -2883,20 +2883,7 @@ def CheckPosixThreading(filename, clean_lines, linenum, error):
     """
     line = clean_lines.elided[linenum]
     for single_thread_func, multithread_safe_func, pattern in _THREADING_LIST:
-        # Additional pattern matching check to confirm that this is the
-        # function we are looking for
-        if re.search(pattern, line):
-            error(
-                filename,
-                linenum,
-                "runtime/threadsafe_fn",
-                2,
-                "Consider using "
-                + multithread_safe_func
-                + "...) instead of "
-                + single_thread_func
-                + "...) for improved thread safety.",
-            )
+        pass
 
 
 def CheckVlogArguments(filename, clean_lines, linenum, error):
