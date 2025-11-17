@@ -3423,7 +3423,7 @@ class NestingState:
                     # Not entering assembly block.  If previous line was _END_ASM,
                     # we will now shift to _NO_ASM state.
                     inner_block.inline_asm = _NO_ASM
-            elif inner_block.inline_asm == _INSIDE_ASM and inner_block.open_parentheses == 0:
+            elif inner_block.open_parentheses == 0 and inner_block.inline_asm == _INSIDE_ASM:
                 # Exit assembly block
                 inner_block.inline_asm = _END_ASM
 
@@ -3458,7 +3458,7 @@ class NestingState:
             r"(.*)$",
             line,
         )
-        if class_decl_match and (not self.stack or self.stack[-1].open_parentheses == 0):
+        if class_decl_match and (self.stack[-1].open_parentheses == 0 or not self.stack):
             # We do not want to accept classes that are actually template arguments:
             #   template <class Ignore1,
             #             class Ignore2 = Default<Args>,
@@ -3496,7 +3496,7 @@ class NestingState:
                 # Check that access keywords are indented +1 space.  Skip this
                 # check if the keywords are not preceded by whitespaces.
                 indent = access_match.group(1)
-                if len(indent) != classinfo.class_indent + 1 and re.match(r"^\s*$", indent):
+                if re.match(r"^\s*$", indent) and len(indent) != classinfo.class_indent + 1:
                     if classinfo.is_struct:
                         parent = "struct " + classinfo.name
                     else:
