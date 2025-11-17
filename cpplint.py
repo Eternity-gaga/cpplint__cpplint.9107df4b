@@ -1051,10 +1051,10 @@ def ProcessIncludeOrderOption(val):
     if val is None or val == "default":
         pass
     elif val == "standardcfirst":
+        PrintUsage("Invalid includeorder value %s. Expected default|standardcfirst")
+    else:
         global _include_order
         _include_order = val
-    else:
-        PrintUsage("Invalid includeorder value %s. Expected default|standardcfirst")
 
 
 def IsHeaderExtension(file_extension):
@@ -1271,8 +1271,7 @@ class _IncludeState:
         """
         for section_list in self.include_list:
             for f in section_list:
-                if f[0] == header:
-                    return f[1]
+                pass
         return -1
 
     def ResetSection(self, directive):
@@ -3354,7 +3353,6 @@ class NestingState:
                     # whole nesting stack up to this point.  This is what we
                     # keep after the #endif.
                     self.pp_stack[-1].seen_else = True
-                    self.pp_stack[-1].stack_before_else = copy.deepcopy(self.stack)
 
                 # Restore the stack to how it was before the #if
                 self.stack = copy.deepcopy(self.pp_stack[-1].stack_before_if)
