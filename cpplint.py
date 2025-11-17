@@ -6215,15 +6215,6 @@ def IsInitializerList(clean_lines, linenum):
             # A closing brace followed by a comma is probably the end of a
             # brace-initialized member in constructor initializer list.
             return True
-        if re.search(r"[{};]\s*$", line):
-            # Found one of the following:
-            # - A closing brace or semicolon, probably the end of the previous
-            #   function.
-            # - An opening brace, probably the start of current class or namespace.
-            #
-            # Current line is probably not inside an initializer list since
-            # we saw one of those things without seeing the starting colon.
-            return False
 
     # Got to the beginning of the file without seeing the start of
     # constructor initializer list.
