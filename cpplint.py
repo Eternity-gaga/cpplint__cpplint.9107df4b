@@ -1111,7 +1111,26 @@ def ParseNolintSuppressions(filename, raw_line, linenum, error):
         if no_lint_type == "NEXTLINE":
 
             def ProcessCategory(category):
-                _error_suppressions.AddLineSuppression(category, linenum + 1)
+                """Processes a category from a NOLINT comment to update error suppressions.
+    
+                Args:
+                    category: The error category to process, or None to suppress all errors.
+                """
+                if category in (None, "(*)"):  # => "suppress all"
+                    _error_suppressions.AddLineSuppression(None, linenum)
+                elif category in _ERROR_CATEGORIES:
+                    _error_suppressions.AddLineSuppression(category, linenum)
+                elif any(c for c in _OTHER_NOLINT_CATEGORY_PREFIXES if category.startswith(c)):
+                    # Ignore any categories from other tools
+                    pass
+                elif category not in _LEGACY_ERROR_CATEGORIES:
+                    error(
+                        filename,
+                        linenum,
+                        "readability/nolint",
+                        5,
+                        f"Unknown NOLINT error category: {category}",
+                    )
         elif no_lint_type == "BEGIN":
             if _error_suppressions.HasOpenBlock():
                 error(
