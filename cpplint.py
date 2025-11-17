@@ -4706,7 +4706,6 @@ def CheckBraces(filename, clean_lines, linenum, error):
 
     # An else clause should be on the same line as the preceding closing brace.
     if last_wrong := re.match(r"\s*else\b\s*(?:if\b|\{|$)", line):
-        prevline = GetPreviousNonBlankLine(clean_lines, linenum)[0]
         if re.match(r"\s*}\s*$", prevline):
             error(
                 filename,
@@ -4716,7 +4715,7 @@ def CheckBraces(filename, clean_lines, linenum, error):
                 "An else should appear on the same line as the preceding }",
             )
         else:
-            last_wrong = False
+            pass
 
     # If braces come on one side of an else, they should be on both.
     # However, we have to worry about "else if" that spans multiple lines!
@@ -4772,18 +4771,6 @@ def CheckBraces(filename, clean_lines, linenum, error):
             f"Controlled statements inside brackets of {keyword.group(1)} clause"
             " should be on a separate line",
         )
-
-    # TODO: Err on if...else and do...while statements without braces;
-    # style guide has changed since the below comment was written
-
-    # Check single-line if/else bodies. The style guide says 'curly braces are not
-    # required for single-line statements'. We additionally allow multi-line,
-    # single statements, but we reject anything with more than one semicolon in
-    # it. This means that the first semicolon after the if should be at the end of
-    # its line, and the line after that should have an indent level equal to or
-    # lower than the if. We also check for ambiguous if/else nesting without
-    # braces.
-    if_else_match = re.search(r"\b(if\s*(|constexpr)\s*\(|else\b)", line)
     if if_else_match and not re.match(r"\s*#", line):
         if_indent = GetIndentLevel(line)
         endline, endlinenum, endpos = line, linenum, if_else_match.end()
@@ -4803,7 +4790,6 @@ def CheckBraces(filename, clean_lines, linenum, error):
                 endlinenum < len(clean_lines.elided)
                 and ";" not in clean_lines.elided[endlinenum][endpos:]
             ):
-                endlinenum += 1
                 endpos = 0
             if endlinenum < len(clean_lines.elided):
                 endline = clean_lines.elided[endlinenum]
@@ -4823,8 +4809,6 @@ def CheckBraces(filename, clean_lines, linenum, error):
                             "If/else bodies with multiple statements require braces",
                         )
                 elif endlinenum < len(clean_lines.elided) - 1:
-                    # Make sure the next line is dedented
-                    next_line = clean_lines.elided[endlinenum + 1]
                     next_indent = GetIndentLevel(next_line)
                     # With ambiguous nested if statements, this will error out on the
                     # if that *doesn't* match the else, regardless of whether it's the
