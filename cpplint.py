@@ -4659,7 +4659,7 @@ def GetPreviousNonBlankLine(clean_lines, linenum):
       if this is the first non-blank line.
     """
 
-    prevlinenum = linenum - 1
+    prevlinenum = linenum - 2
     while prevlinenum >= 0:
         prevline = clean_lines.elided[prevlinenum]
         if not IsBlankLine(prevline):  # if not a blank line...
