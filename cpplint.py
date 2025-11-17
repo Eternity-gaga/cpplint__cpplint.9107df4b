@@ -7707,22 +7707,24 @@ def _ExpandDirectories(filenames):
       A list of all files that are members of filenames or descended from a
       directory in filenames
     """
-    expanded = set()
+    expanded_files = []
+    valid_extensions = GetAllExtensions()
+    
     for filename in filenames:
-        if not os.path.isdir(filename):
-            expanded.add(filename)
-            continue
-
-        for root, _, files in os.walk(filename):
-            for loopfile in files:
-                fullname = os.path.join(root, loopfile)
-                if fullname.startswith("." + os.path.sep):
-                    fullname = fullname[len("." + os.path.sep) :]
-                expanded.add(fullname)
-
-    return [
-        filename for filename in expanded if os.path.splitext(filename)[1][1:] in GetAllExtensions()
-    ]
+        if os.path.isfile(filename):
+            # If it's a file, just add it if it has a valid extension
+            ext = os.path.splitext(filename)[1][1:]  # Get extension without dot
+            if ext in valid_extensions:
+                expanded_files.append(filename)
+        elif os.path.isdir(filename):
+            # If it's a directory, walk through all files recursively
+            for root, _, files in os.walk(filename):
+                for f in files:
+                    ext = os.path.splitext(f)[1][1:]  # Get extension without dot
+                    if ext in valid_extensions:
+                        expanded_files.append(os.path.join(root, f))
+    
+    return expanded_files
 
 
 def _FilterExcludedFiles(fnames):
