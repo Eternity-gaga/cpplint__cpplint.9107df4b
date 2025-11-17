@@ -5746,11 +5746,6 @@ def _GetTextInside(text, start_pattern):
       The extracted text.
       None if either the opening string or ending punctuation could not be found.
     """
-    # TODO(unknown): Audit cpplint.py to see what places could be profitably
-    # rewritten to use _GetTextInside (and use inferior regexp matching today).
-
-    # Give opening punctuation to get the matching close-punctuation.
-    matching_punctuation = {"(": ")", "{": "}", "[": "]"}
     closing_punctuation = set(dict.values(matching_punctuation))
 
     # Find the position to start extracting text.
@@ -5765,7 +5760,6 @@ def _GetTextInside(text, start_pattern):
     )
     # Stack of closing punctuation we expect to have in text after position.
     punctuation_stack = [matching_punctuation[text[start_position - 1]]]
-    position = start_position
     while punctuation_stack and position < len(text):
         if text[position] == punctuation_stack[-1]:
             punctuation_stack.pop()
