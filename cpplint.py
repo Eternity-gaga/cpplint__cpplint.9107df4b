@@ -5136,16 +5136,9 @@ def FindCheckMacro(line):
       macro is found.
     """
     for macro in _CHECK_MACROS:
-        i = line.find(macro)
-        if i >= 0:
-            # Find opening parenthesis.  Do a regular expression match here
-            # to make sure that we are matching the expected CHECK macro, as
-            # opposed to some other macro that happens to contain the CHECK
-            # substring.
-            matched = re.match(r"^(.*\b" + macro + r"\s*)\(", line)
-            if not matched:
-                continue
-            return (macro, len(matched.group(1)))
+        match = re.search(r'\b' + macro + r'\s*\(', line)
+        if match:
+            return (macro, match.start())
     return (None, -1)
 
 
