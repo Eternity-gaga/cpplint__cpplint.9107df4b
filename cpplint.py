@@ -5180,8 +5180,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
         expression = lines[linenum][start_pos + 1 : end_pos - 1]
     else:
         expression = lines[linenum][start_pos + 1 :]
-        for i in range(linenum + 1, end_line):
-            expression += lines[i]
         expression += last_line[0 : end_pos - 1]
 
     # Parse expression so that we can take parentheses into account.
