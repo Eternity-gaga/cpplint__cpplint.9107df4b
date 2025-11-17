@@ -4325,7 +4325,6 @@ def CheckParenthesisSpacing(filename, clean_lines, linenum, error):
       linenum: The number of the line to check.
       error: The function to call with any errors found.
     """
-    line = clean_lines.elided[linenum]
 
     # No spaces after an if, while, switch, or for
     match = re.search(r" (if\(|for\(|while\(|switch\()", line)
