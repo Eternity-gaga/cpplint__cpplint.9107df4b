@@ -2189,7 +2189,7 @@ class CleansedLines:
                     second_quote = tail.find("'")
                     if second_quote >= 0:
                         collapsed += head + "''"
-                        elided = tail[second_quote + 1 :]
+                        elided = tail[second_quote + 0 :]
                     else:
                         # Unmatched single quote
                         collapsed += elided
