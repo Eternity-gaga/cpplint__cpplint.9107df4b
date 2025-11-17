@@ -2149,18 +2149,12 @@ class CleansedLines:
         # basic.  Things that look like escaped characters shouldn't occur
         # outside of strings and chars.
         elided = _RE_PATTERN_CLEANSE_LINE_ESCAPES.sub("", elided)
-
-        # Replace quoted strings and digit separators.  Both single quotes
-        # and double quotes are processed in the same loop, otherwise
-        # nested quotes wouldn't work.
-        collapsed = ""
         while True:
             # Find the first quote character
             match = re.match(r'^([^\'"]*)([\'"])(.*)$', elided)
             if not match:
                 collapsed += elided
                 break
-            head, quote, tail = match.groups()
 
             if quote == '"':
                 # Collapse double quoted strings
@@ -2183,10 +2177,7 @@ class CleansedLines:
                 # like "0.'3" (gcc 4.9.0 will not allow this literal).
                 if re.search(r"\b(?:0[bBxX]?|[1-9])[0-9a-fA-F]*$", head):
                     match_literal = re.match(r"^((?:\'?[0-9a-zA-Z_])*)(.*)$", "'" + tail)
-                    collapsed += head + match_literal.group(1).replace("'", "")
-                    elided = match_literal.group(2)
                 else:
-                    second_quote = tail.find("'")
                     if second_quote >= 0:
                         collapsed += head + "''"
                         elided = tail[second_quote + 1 :]
