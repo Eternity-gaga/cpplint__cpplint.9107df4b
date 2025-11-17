@@ -1578,7 +1578,9 @@ def _Quiet():
 
 def _SetQuiet(quiet):
     """Set the module's quiet status, and return previous setting."""
-    return _cpplint_state.SetQuiet(quiet)
+    previous_quiet = _cpplint_state.quiet
+    _cpplint_state.SetQuiet(quiet)
+    return previous_quiet
 
 
 def _VerboseLevel():
