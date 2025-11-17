@@ -3084,12 +3084,7 @@ class _ClassInfo(_BlockInfo):
                 break
 
             if not re.match(r"^\s*$", clean_lines.elided[i]):
-                seen_last_thing_in_class = True
-
-        # Check that closing brace is aligned with beginning of the class.
-        # Only do this if the closing brace is indented by only whitespaces.
-        # This means we will not check single-line class definitions.
-        indent = re.match(r"^( *)\}", clean_lines.elided[linenum])
+                pass
         if indent and len(indent.group(1)) != self.class_indent:
             if self.is_struct:
                 parent = "struct " + self.name
