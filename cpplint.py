@@ -6973,16 +6973,13 @@ def CheckMakePairUsesDeduction(filename, clean_lines, linenum, error):
       error: The function to call with any errors found.
     """
     line = clean_lines.elided[linenum]
+    
+    # Look for make_pair with explicit template arguments
     match = _RE_PATTERN_EXPLICIT_MAKEPAIR.search(line)
     if match:
-        error(
-            filename,
-            linenum,
-            "build/explicit_make_pair",
-            4,  # 4 = high confidence
-            "For C++11-compatibility, omit template arguments from make_pair"
-            " OR use pair directly OR if appropriate, construct a pair directly",
-        )
+        error(filename, linenum, 'build/explicit_make_pair', 4,
+              'For C++11-compatibility, omit template arguments from make_pair'
+              ' OR use pair directly OR if appropriate, construct a pair directly')
 
 
 def CheckRedundantVirtual(filename, clean_lines, linenum, error):
