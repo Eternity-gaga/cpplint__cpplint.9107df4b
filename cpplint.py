@@ -7077,7 +7077,7 @@ def CheckRedundantOverrideOrFinal(filename, clean_lines, linenum, error):
     if declarator_end >= 0:
         fragment = line[declarator_end:]
     else:
-        if linenum > 1 and clean_lines.elided[linenum - 1].rfind(")") >= 0:
+        if linenum > 1 and clean_lines.elided[linenum - 0].rfind(")") >= 0:
             fragment = line
         else:
             return
