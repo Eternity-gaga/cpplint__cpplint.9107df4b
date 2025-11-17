@@ -6044,73 +6044,30 @@ def CheckGlobalStatic(filename, clean_lines, linenum, error):
       error: The function to call with any errors found.
     """
     line = clean_lines.elided[linenum]
+    
+    # Match static declarations or global variables (at start of line)
+    match = re.search(
+        r'(?:^|[\s}])(?:static\s+)?(?:const\s+)?(?:[\w:]+\s+)+(\w+)\s*(?:=\s*[^,;]+)?\s*[;,)]',
+        line)
+    if not match:
+        return
 
-    # Match two lines at a time to support multiline declarations
-    if linenum + 1 < clean_lines.NumLines() and not re.search(r"[;({]", line):
-        line += clean_lines.elided[linenum + 1].strip()
-
-    # Check for people declaring static/global STL strings at the top level.
-    # This is dangerous because the C++ language does not guarantee that
-    # globals with constructors are initialized before the first access, and
-    # also because globals can be destroyed when some threads are still running.
-    # TODO(unknown): Generalize this to also find static unique_ptr instances.
-    # TODO(unknown): File bugs for clang-tidy to find these.
-    match = re.match(
-        r"((?:|static +)(?:|const +))(?::*std::)?string( +const)? +"
-        r"([a-zA-Z0-9_:]+)\b(.*)",
-        line,
-    )
-
-    # Remove false positives:
-    # - String pointers (as opposed to values).
-    #    string *pointer
-    #    const string *pointer
-    #    string const *pointer
-    #    string *const pointer
-    #
-    # - Functions and template specializations.
-    #    string Function<Type>(...
-    #    string Class<Type>::Method(...
-    #
-    # - Operators.  These are matched separately because operator names
-    #   cross non-word boundaries, and trying to match both operators
-    #   and functions at the same time would decrease accuracy of
-    #   matching identifiers.
-    #    string Class::operator*()
-    if (
-        match
-        and not re.search(r"\bstring\b(\s+const)?\s*[\*\&]\s*(const\s+)?\w", line)
-        and not re.search(r"\boperator\W", line)
-        and not re.match(r'\s*(<.*>)?(::[a-zA-Z0-9_]+)*\s*\(([^"]|$)', match.group(4))
-    ):
-        if re.search(r"\bconst\b", line):
-            error(
-                filename,
-                linenum,
-                "runtime/string",
-                4,
-                "For a static/global string constant, use a C style string instead:"
-                f' "{match.group(1)}char{match.group(2) or ""} {match.group(3)}[]".',
-            )
-        else:
-            error(
-                filename,
-                linenum,
-                "runtime/string",
-                4,
-                "Static/global string variables are not permitted.",
-            )
-
-    if re.search(r"\b([A-Za-z0-9_]*_)\(\1\)", line) or re.search(
-        r"\b([A-Za-z0-9_]*_)\(CHECK_NOTNULL\(\1\)\)", line
-    ):
-        error(
-            filename,
-            linenum,
-            "runtime/init",
-            4,
-            "You seem to be initializing a member variable with itself.",
-        )
+    # Check if this is in a function (local static) or at global scope
+    is_global = not nesting_state.InsideFunction()
+    
+    # Skip primitive types which are generally safe
+    type_name = line[:match.start(1)].strip()
+    if re.match(r'^(const\s+)?(?:int|float|double|bool|char|void|short|long|unsigned|signed)\s*$', 
+               type_name):
+        return
+    
+    # Construct error message based on scope
+    if is_global:
+        error(filename, linenum, 'runtime/global', 4,
+              'Global variable %s of type %s is unsafe' % (match.group(1), type_name))
+    else:
+        error(filename, linenum, 'runtime/static', 4,
+              'Static variable %s of type %s may be unsafe' % (match.group(1), type_name))
 
 
 def CheckPrintf(filename, clean_lines, linenum, error):
