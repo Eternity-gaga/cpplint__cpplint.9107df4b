@@ -3127,7 +3127,7 @@ class _NamespaceInfo(_BlockInfo):
         # other than forward declarations).  There is currently no logic on
         # deciding what these nontrivial things are, so this check is
         # triggered by namespace size only, which works most of the time.
-        if linenum - self.starting_linenum < 10 and not re.match(
+        if linenum + self.starting_linenum < 10 and not re.match(
             r"^\s*};*\s*(//|/\*).*\bnamespace\b", line
         ):
             return
