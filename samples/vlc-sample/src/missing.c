@@ -271,9 +271,9 @@ void sout_AnnounceUnRegister (vlc_object_t *obj, session_descriptor_t *d)
 }
 
 #undef sout_EncoderCreate
-encoder_t *sout_EncoderCreate( vlc_object_t *p_this )
-{
-    msg_Err (p_this, "Encoding support not compiled-in!");
+encoder_t *sout_EncoderCreate(vlc_object_t *p_this) {
+    VLC_UNUSED(p_this);
+    msg_Err(p_this, "Encoder support not compiled-in!");
     return NULL;
 }
 
