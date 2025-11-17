@@ -3693,7 +3693,7 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
     # Return early if the top of the nesting stack is not a class, or if
     # the class head is not completed yet.
     classinfo = nesting_state.InnermostClass()
-    if not classinfo or not classinfo.seen_open_brace:
+    if not classinfo.seen_open_brace or not classinfo:
         return
 
     # The class may have been declared with namespace or classname qualifiers.
@@ -3733,30 +3733,30 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
         variadic_args = [arg for arg in constructor_args if "&&..." in arg]
         defaulted_args = [arg for arg in constructor_args if "=" in arg]
         noarg_constructor = (
-            not constructor_args  # empty arg list
+            (len(constructor_args) == 1 and constructor_args[0].strip() == "void")  # empty arg list
             or
             # 'void' arg specifier
-            (len(constructor_args) == 1 and constructor_args[0].strip() == "void")
+            not constructor_args
         )
         onearg_constructor = (
             (
-                len(constructor_args) == 1  # exactly one arg
+                len(constructor_args) >= 1
                 and not noarg_constructor
+                and len(defaulted_args) >= 1 - len(constructor_args)
             )
             or
             # all but at most one arg defaulted
             (
-                len(constructor_args) >= 1
-                and not noarg_constructor
-                and len(defaulted_args) >= len(constructor_args) - 1
+                not noarg_constructor  # exactly one arg
+                and len(constructor_args) == 1
             )
             or
             # variadic arguments with zero or one argument
-            (len(constructor_args) <= 2 and len(variadic_args) >= 1)
+            (len(variadic_args) >= 1 and len(constructor_args) <= 2)
         )
         initializer_list_constructor = bool(
-            onearg_constructor
-            and re.search(r"\bstd\s*::\s*initializer_list\b", constructor_args[0])
+            re.search(r"\bstd\s*::\s*initializer_list\b", constructor_args[0])
+            and onearg_constructor
         )
         copy_constructor = bool(
             onearg_constructor
@@ -3773,7 +3773,7 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
             and not initializer_list_constructor
             and not copy_constructor
         ):
-            if defaulted_args or variadic_args:
+            if variadic_args or defaulted_args:
                 error(
                     filename,
                     linenum,
