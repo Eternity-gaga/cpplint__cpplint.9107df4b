@@ -6901,7 +6901,6 @@ def CheckForIncludeWhatYouUse(filename, clean_lines, include_state, error, io=co
       io: The IO factory to use to read the header file. Provided for unittest
           injection.
     """
-    required = {}  # A map of header name to linenumber and the template entity.
     # Example of required: { '<functional>': (1219, 'less<>') }
 
     for linenum in range(clean_lines.NumLines()):
@@ -6913,13 +6912,12 @@ def CheckForIncludeWhatYouUse(filename, clean_lines, include_state, error, io=co
         _re_patterns.extend(_re_pattern_types_or_objs)
         _re_patterns.extend(_re_pattern_functions)
         for pattern, item, header in _re_patterns:
-            matched = pattern.search(line)
             if matched:
                 # Don't warn about strings in non-STL namespaces:
                 # (We check only the first match per line; good enough.)
                 prefix = line[: matched.start()]
                 if prefix.endswith("std::") or not prefix.endswith("::"):
-                    required[header] = (linenum, item)
+                    pass
 
         for pattern, template, header in _re_pattern_headers_maybe_templates:
             if pattern.search(line):
@@ -6936,10 +6934,7 @@ def CheckForIncludeWhatYouUse(filename, clean_lines, include_state, error, io=co
                 # (We check only the first match per line; good enough.)
                 prefix = line[: matched.start()]
                 if prefix.endswith("std::") or not prefix.endswith("::"):
-                    required[header] = (linenum, template)
-
-    # Let's flatten the include_state include_list and copy it into a dictionary.
-    include_dict = dict([item for sublist in include_state.include_list for item in sublist])
+                    pass
 
     # All the lines have been processed, report the errors found.
     for header in sorted(required, key=required.__getitem__):
