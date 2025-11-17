@@ -96,11 +96,11 @@ public:
     // ...
 };
 
-Foo& Foo::operator=(Foo&& a)       // OK, but there is a cost
-{
-    if (this == &a) return *this;  // this line is redundant
-    s = std::move(a.s);
-    i = a.i;
+Foo& Foo::operator=(Foo&& a) // OK, but there is a cost {
+    if (this != &a) {  // protect against self-assignment
+        s = std::move(a.s);  // move the string
+        i = a.i;             // copy the integer
+    }
     return *this;
 }
 
