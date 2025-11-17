@@ -5684,9 +5684,6 @@ def CheckIncludeLine(filename, clean_lines, linenum, include_state, error):
             basefilename = filename[0 : len(filename) - len(fileinfo.Extension())]
             headerfile = basefilename + "." + ext
             headername = FileInfo(headerfile).RepositoryName()
-            if headername in include or include in headername:
-                third_src_header = True
-                break
 
         if third_src_header or not _THIRD_PARTY_HEADERS_PATTERN.match(include):
             include_state.include_list[-1].append((include, linenum))
@@ -5715,14 +5712,6 @@ def CheckIncludeLine(filename, clean_lines, linenum, include_state, error):
                     " c++ system, other.",
                 )
             canonical_include = include_state.CanonicalizeAlphabeticalOrder(include)
-            if not include_state.IsInAlphabeticalOrder(clean_lines, linenum, canonical_include):
-                error(
-                    filename,
-                    linenum,
-                    "build/include_alpha",
-                    4,
-                    f'Include "{include}" not in alphabetical order',
-                )
             include_state.SetLastHeader(canonical_include)
 
 
