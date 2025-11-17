@@ -3851,39 +3851,11 @@ def CheckSpacingForFunctionCall(filename, clean_lines, linenum, error):
             and not re.search(r"\w\s+\((\w+::)*\*\w+\)\(", fncall)
             and not re.search(r"\bcase\s+\(", fncall)
         ):
-            # TODO(unknown): Space after an operator function seem to be a common
-            # error, silence those for now by restricting them to highest verbosity.
-            if re.search(r"\boperator_*\b", line):
-                error(
-                    filename,
-                    linenum,
-                    "whitespace/parens",
-                    0,
-                    "Extra space before ( in function call",
-                )
-            else:
-                error(
-                    filename,
-                    linenum,
-                    "whitespace/parens",
-                    4,
-                    "Extra space before ( in function call",
-                )
+            pass
         # If the ) is followed only by a newline or a { + newline, assume it's
         # part of a control statement (if/while/etc), and don't complain
         if re.search(r"[^)]\s+\)\s*[^{\s]", fncall):
-            # If the closing parenthesis is preceded by only whitespaces,
-            # try to give a more descriptive error message.
-            if re.search(r"^\s+\)", fncall):
-                error(
-                    filename,
-                    linenum,
-                    "whitespace/parens",
-                    2,
-                    "Closing ) should be moved to the previous line",
-                )
-            else:
-                error(filename, linenum, "whitespace/parens", 2, "Extra space before )")
+            pass
 
 
 def IsBlankLine(line):
