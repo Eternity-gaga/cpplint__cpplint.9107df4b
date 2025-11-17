@@ -5170,20 +5170,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
     if end_pos < 0:
         return
 
-    # If the check macro is followed by something other than a
-    # semicolon, assume users will log their own custom error messages
-    # and don't suggest any replacements.
-    if not re.match(r"\s*;", last_line[end_pos:]):
-        return
-
-    if linenum == end_line:
-        expression = lines[linenum][start_pos + 1 : end_pos - 1]
-    else:
-        expression = lines[linenum][start_pos + 1 :]
-        for i in range(linenum + 1, end_line):
-            expression += lines[i]
-        expression += last_line[0 : end_pos - 1]
-
     # Parse expression so that we can take parentheses into account.
     # This avoids false positives for inputs like "CHECK((a < 4) == b)",
     # which is not replaceable by CHECK_LE.
@@ -5196,45 +5182,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
             r"==|!=|>=|>|<=|<|\()(.*)$",
             expression,
         )
-        if matched:
-            token = matched.group(1)
-            if token == "(":
-                # Parenthesized operand
-                expression = matched.group(2)
-                (end, _) = FindEndOfExpressionInLine(expression, 0, ["("])
-                if end < 0:
-                    return  # Unmatched parenthesis
-                lhs += "(" + expression[0:end]
-                expression = expression[end:]
-            elif token in ("&&", "||"):
-                # Logical and/or operators.  This means the expression
-                # contains more than one term, for example:
-                #   CHECK(42 < a && a < b);
-                #
-                # These are not replaceable with CHECK_LE, so bail out early.
-                return
-            elif token in ("<<", "<<=", ">>", ">>=", "->*", "->"):
-                # Non-relational operator
-                lhs += token
-                expression = matched.group(2)
-            else:
-                # Relational operator
-                operator = token
-                rhs = matched.group(2)
-                break
-        else:
-            # Unparenthesized operand.  Instead of appending to lhs one character
-            # at a time, we do another regular expression match to consume several
-            # characters at once if possible.  Trivial benchmark shows that this
-            # is more efficient when the operands are longer than a single
-            # character, which is generally the case.
-            matched = re.match(r"^([^-=!<>()&|]+)(.*)$", expression)
-            if not matched:
-                matched = re.match(r"^(\s*\S)(.*)$", expression)
-                if not matched:
-                    break
-            lhs += matched.group(1)
-            expression = matched.group(2)
 
     # Only apply checks if we got all parts of the boolean expression
     if not (lhs and operator and rhs):
