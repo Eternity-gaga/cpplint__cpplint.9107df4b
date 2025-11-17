@@ -2481,21 +2481,23 @@ def PathSplitToList(path):
     Returns:
       A list of path components (e.g. ['a', 'b', 'c]).
     """
-    lst = []
+    # Normalize the path to handle redundant separators and relative components
+    normalized_path = os.path.normpath(path)
+    
+    # Split into components
+    components = []
     while True:
-        (head, tail) = os.path.split(path)
-        if head == path:  # absolute paths end
-            lst.append(head)
+        head, tail = os.path.split(normalized_path)
+        if tail:
+            components.insert(0, tail)
+            normalized_path = head
+        else:
+            if head:
+                components.insert(0, head)
             break
-        if tail == path:  # relative paths end
-            lst.append(tail)
-            break
-
-        path = head
-        lst.append(tail)
-
-    lst.reverse()
-    return lst
+    
+    # Filter out empty strings and current directory markers
+    return [comp for comp in components if comp and comp != '.']
 
 
 def GetHeaderGuardCPPVariable(filename):
