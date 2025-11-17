@@ -2704,36 +2704,35 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
 
 def CheckHeaderFileIncluded(filename, include_state, error):
     """Logs an error if a source file does not include its header."""
-
-    # Do not check test files
     fileinfo = FileInfo(filename)
-    if re.search(_TEST_FILE_SUFFIX, fileinfo.BaseName()):
+    if not _IsSourceExtension(fileinfo.Extension()[1:]):
         return
 
-    first_include = message = None
-    basefilename = filename[0 : len(filename) - len(fileinfo.Extension())]
+    # Construct the expected header filename
+    base_filename = fileinfo.RepositoryName()
+    header_filename = None
     for ext in GetHeaderExtensions():
-        headerfile = basefilename + "." + ext
-        if not os.path.exists(headerfile):
-            continue
-        headername = FileInfo(headerfile).RepositoryName()
-        include_uses_unix_dir_aliases = False
-        for section_list in include_state.include_list:
-            for f in section_list:
-                include_text = f[0]
-                if "./" in include_text:
-                    include_uses_unix_dir_aliases = True
-                if headername in include_text or include_text in headername:
-                    return
-                if not first_include:
-                    first_include = f[1]
+        potential_header = base_filename[: -len(fileinfo.Extension())] + '.' + ext
+        if os.path.exists(potential_header):
+            header_filename = potential_header
+            break
 
-        message = f"{fileinfo.RepositoryName()} should include its header file {headername}"
-        if include_uses_unix_dir_aliases:
-            message += ". Relative paths like . and .. are not allowed."
+    if not header_filename:
+        return  # No matching header found
 
-    if message:
-        error(filename, first_include, "build/include", 5, message)
+    # Check if header is included
+    header_found = False
+    for section_list in include_state.include_list:
+        for included_file, _ in section_list:
+            if os.path.basename(included_file) == os.path.basename(header_filename):
+                header_found = True
+                break
+        if header_found:
+            break
+
+    if not header_found:
+        error(filename, 0, 'build/include', 5,
+              f'{fileinfo.FullName()} should include its header file {header_filename}')
 
 
 def CheckForBadCharacters(filename, lines, error):
