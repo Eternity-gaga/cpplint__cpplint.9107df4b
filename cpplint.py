@@ -986,6 +986,15 @@ class ErrorSuppressions:
             return self.begin <= obj <= self.end
 
         def ContainsRange(self, other):
+            """Check if this line range completely contains another line range.
+    
+            Args:
+                other: Another LineRange object to compare against
+        
+            Returns:
+                bool: True if this range completely contains the other range,
+                      False otherwise
+            """
             return self.begin <= other.begin and self.end >= other.end
 
     def __init__(self):
