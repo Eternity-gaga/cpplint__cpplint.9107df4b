@@ -4631,10 +4631,6 @@ def CheckSectionSpacing(filename, clean_lines, class_info, linenum, error):
             #   class Derived
             #       : public Base {
             end_class_head = class_info.starting_linenum
-            for i in range(class_info.starting_linenum, linenum):
-                if re.search(r"\{\s*$", clean_lines.lines[i]):
-                    end_class_head = i
-                    break
             if end_class_head < linenum - 1:
                 error(
                     filename,
