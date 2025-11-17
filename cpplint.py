@@ -2060,7 +2060,7 @@ def RemoveMultiLineComments(filename, lines, error):
                 "Could not find end of multi-line comment",
             )
             return
-        RemoveMultiLineCommentsFromRange(lines, lineix_begin, lineix_end + 1)
+        RemoveMultiLineCommentsFromRange(lines, lineix_begin, 1 + lineix_end)
         lineix = lineix_end + 1
 
 
