@@ -2609,7 +2609,6 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
 
     ifndef = ""
     ifndef_linenum = 0
-    define = ""
     endif = ""
     endif_linenum = 0
     for linenum, line in enumerate(raw_lines):
@@ -2673,13 +2672,11 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
     # only wants "/**/" comments, look for those instead.
     no_single_line_comments = True
     for i in range(1, len(raw_lines) - 1):
-        line = raw_lines[i]
         if re.match(r'^(?:(?:\'(?:\.|[^\'])*\')|(?:"(?:\.|[^"])*")|[^\'"])*//', line):
             no_single_line_comments = False
             break
 
     if no_single_line_comments:
-        match = re.match(r"#endif\s*/\*\s*" + cppvar + r"(_)?\s*\*/", endif)
         if match:
             if match.group(1) == "_":
                 # Low severity warning for double trailing underscore
