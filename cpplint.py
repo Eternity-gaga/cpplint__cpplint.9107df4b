@@ -1824,9 +1824,6 @@ def _ShouldPrintError(category, confidence, filename, linenum):
     if IsErrorSuppressedByNolint(category, linenum):
         return False
 
-    if confidence < _cpplint_state.verbose_level:
-        return False
-
     is_filtered = False
     for one_filter in _Filters():
         filter_cat, filter_file, filter_line = _ParseFilterSelector(one_filter[1:])
