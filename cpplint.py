@@ -6418,13 +6418,6 @@ def CheckCasts(filename, clean_lines, linenum, error):
         # parenthesis.
         if re.match(r"\([^()]+\)\s*\[", match.group(3)):
             return
-
-        # Other things to ignore:
-        # - Function pointers
-        # - Casts to pointer types
-        # - Placement new
-        # - Alias declarations
-        matched_funcptr = match.group(3)
         if (
             matched_new_or_template is None
             and not (
@@ -6486,10 +6479,6 @@ def CheckCasts(filename, clean_lines, linenum, error):
         line,
     )
     if match:
-        # Try a better error message when the & is bound to something
-        # dereferenced by the casted pointer, as opposed to the casted
-        # pointer itself.
-        parenthesis_error = False
         match = re.match(r"^(.*&(?:static|dynamic|down|reinterpret)_cast\b)<", line)
         if match:
             _, y1, x1 = CloseExpression(clean_lines, linenum, len(match.group(1)))
@@ -6500,7 +6489,7 @@ def CheckCasts(filename, clean_lines, linenum, error):
                     if y2 < clean_lines.NumLines() - 1:
                         extended_line += clean_lines.elided[y2 + 1]
                     if re.match(r"\s*(?:->|\[)", extended_line):
-                        parenthesis_error = True
+                        pass
 
         if parenthesis_error:
             error(
