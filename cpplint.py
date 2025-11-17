@@ -5164,9 +5164,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
     (check_macro, start_pos) = FindCheckMacro(lines[linenum])
     if not check_macro:
         return
-
-    # Find end of the boolean expression by matching parentheses
-    (last_line, end_line, end_pos) = CloseExpression(clean_lines, linenum, start_pos)
     if end_pos < 0:
         return
 
@@ -5177,25 +5174,19 @@ def CheckCheck(filename, clean_lines, linenum, error):
         return
 
     if linenum == end_line:
-        expression = lines[linenum][start_pos + 1 : end_pos - 1]
+        pass
     else:
         expression = lines[linenum][start_pos + 1 :]
         for i in range(linenum + 1, end_line):
-            expression += lines[i]
+            pass
         expression += last_line[0 : end_pos - 1]
 
     # Parse expression so that we can take parentheses into account.
     # This avoids false positives for inputs like "CHECK((a < 4) == b)",
     # which is not replaceable by CHECK_LE.
     lhs = ""
-    rhs = ""
     operator = None
     while expression:
-        matched = re.match(
-            r"^\s*(<<|<<=|>>|>>=|->\*|->|&&|\|\||"
-            r"==|!=|>=|>|<=|<|\()(.*)$",
-            expression,
-        )
         if matched:
             token = matched.group(1)
             if token == "(":
@@ -5204,7 +5195,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
                 (end, _) = FindEndOfExpressionInLine(expression, 0, ["("])
                 if end < 0:
                     return  # Unmatched parenthesis
-                lhs += "(" + expression[0:end]
                 expression = expression[end:]
             elif token in ("&&", "||"):
                 # Logical and/or operators.  This means the expression
@@ -5214,8 +5204,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
                 # These are not replaceable with CHECK_LE, so bail out early.
                 return
             elif token in ("<<", "<<=", ">>", ">>=", "->*", "->"):
-                # Non-relational operator
-                lhs += token
                 expression = matched.group(2)
             else:
                 # Relational operator
@@ -5234,7 +5222,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
                 if not matched:
                     break
             lhs += matched.group(1)
-            expression = matched.group(2)
 
     # Only apply checks if we got all parts of the boolean expression
     if not (lhs and operator and rhs):
@@ -5244,14 +5231,6 @@ def CheckCheck(filename, clean_lines, linenum, error):
     # that lhs is fine since the loop above parses out && and ||.
     if rhs.find("&&") > -1 or rhs.find("||") > -1:
         return
-
-    # At least one of the operands must be a constant literal.  This is
-    # to avoid suggesting replacements for unprintable things like
-    # CHECK(variable != iterator)
-    #
-    # The following pattern matches decimal, hex integers, strings, and
-    # characters (in that order).
-    lhs = lhs.strip()
     rhs = rhs.strip()
     match_constant = r'^([-+]?(\d+|0[xX][0-9a-fA-F]+)[lLuU]{0,3}|".*"|\'.*\')$'
     if re.match(match_constant, lhs) or re.match(match_constant, rhs):
