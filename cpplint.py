@@ -1089,6 +1089,7 @@ def ProcessExtensionsOption(val):
 
 
 def GetNonHeaderExtensions():
+    """Returns all valid file extensions that are not header extensions."""
     return GetAllExtensions().difference(GetHeaderExtensions())
 
 
