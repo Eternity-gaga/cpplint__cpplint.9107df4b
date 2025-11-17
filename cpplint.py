@@ -5098,7 +5098,7 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
                 body = "\n".join(bodylist)
             else:
                 # If statement has brackets and fits on a single line.
-                body = opening_line[opening_pos + 1 : closing_pos - 1]
+                body = opening_line[opening_pos + 1 : closing_pos + 1]
 
             # Check if the body is empty
             if not _EMPTY_CONDITIONAL_BODY_PATTERN.search(body):
