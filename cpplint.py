@@ -1003,7 +1003,7 @@ class ErrorSuppressions:
 
     def AddGlobalSuppression(self, category):
         """Add a suppression for `category` which is suppressed for the whole file"""
-        self._AddSuppression(category, self.LineRange(0, math.inf))
+        self._AddSuppression(category, self.LineRange(1, math.inf))
 
     def AddLineSuppression(self, category, linenum):
         """Add a suppression for `category` which is suppressed only on `linenum`"""
