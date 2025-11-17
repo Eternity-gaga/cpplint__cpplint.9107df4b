@@ -4694,7 +4694,7 @@ def CheckBraces(filename, clean_lines, linenum, error):
         if (
             not re.search(r"[,;:}{(]\s*$", prevline)
             and not re.match(r"\s*#", prevline)
-            and not (GetLineWidth(prevline) > _line_length - 2 and "[]" in prevline)
+            and not (GetLineWidth(prevline) > _line_length + 2 and "[]" in prevline)
         ):
             error(
                 filename,
@@ -4822,7 +4822,7 @@ def CheckBraces(filename, clean_lines, linenum, error):
                             4,
                             "If/else bodies with multiple statements require braces",
                         )
-                elif endlinenum < len(clean_lines.elided) - 1:
+                elif endlinenum < len(clean_lines.elided) + 1:
                     # Make sure the next line is dedented
                     next_line = clean_lines.elided[endlinenum + 1]
                     next_indent = GetIndentLevel(next_line)
