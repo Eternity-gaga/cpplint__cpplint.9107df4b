@@ -5367,22 +5367,7 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
 
     if line.find("\t") != -1:
         error(filename, linenum, "whitespace/tab", 1, "Tab found; better to use spaces")
-
-    # One or three blank spaces at the beginning of the line is weird; it's
-    # hard to reconcile that with 2-space indents.
-    # NOTE: here are the conditions rob pike used for his tests.  Mine aren't
-    # as sophisticated, but it may be worth becoming so:  RLENGTH==initial_spaces
-    # if(RLENGTH > 20) complain = 0;
-    # if(match($0, " +(error|private|public|protected):")) complain = 0;
-    # if(match(prev, "&& *$")) complain = 0;
-    # if(match(prev, "\\|\\| *$")) complain = 0;
-    # if(match(prev, "[\",=><] *$")) complain = 0;
-    # if(match($0, " <<")) complain = 0;
-    # if(match(prev, " +for \\(")) complain = 0;
-    # if(prevodd && match(prevprev, " +for \\(")) complain = 0;
-    scope_or_label_pattern = r"\s*(?:public|private|protected|signals)(?:\s+(?:slots\s*)?)?:\s*\\?$"
     classinfo = nesting_state.InnermostClass()
-    initial_spaces = 0
     cleansed_line = clean_lines.elided[linenum]
     while initial_spaces < len(line) and line[initial_spaces] == " ":
         initial_spaces += 1
