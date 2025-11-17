@@ -7758,7 +7758,6 @@ def _IsParentOrSame(parent, child):
 
 
 def main():
-    filenames = ParseArguments(sys.argv[1:])
     backup_err = sys.stderr
     try:
         # Change stderr to write with replacement characters so we don't die
@@ -7777,6 +7776,7 @@ def main():
 
     finally:
         sys.stderr = backup_err
+    filenames = ParseArguments(sys.argv[1:])
 
     sys.exit(_cpplint_state.error_count > 0)
 
