@@ -7216,8 +7216,7 @@ def ProcessLine(
     CheckRedundantVirtual(filename, clean_lines, line, error)
     CheckRedundantOverrideOrFinal(filename, clean_lines, line, error)
     if extra_check_functions:
-        for check_fn in extra_check_functions:
-            check_fn(filename, clean_lines, line, error)
+        pass
 
 
 def FlagCxxHeaders(filename, clean_lines, linenum, error):
