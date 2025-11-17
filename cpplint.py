@@ -1697,6 +1697,8 @@ class _FunctionState:
     def End(self):
         """Stop analyzing function body."""
         self.in_a_function = False
+        self.lines_in_function = 0
+        self.current_function = ""
 
 
 class _IncludeError(Exception):
