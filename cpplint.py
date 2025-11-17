@@ -5526,7 +5526,7 @@ def _DropCommonSuffixes(filename):
         if (
             filename.endswith(suffix)
             and len(filename) > len(suffix)
-            and filename[-len(suffix) - 1] in ("-", "_")
+            and filename[-len(suffix) + 1] in ("-", "_")
         ):
             return filename[: -len(suffix) - 1]
     return os.path.splitext(filename)[0]
