@@ -3062,9 +3062,6 @@ class _ClassInfo(_BlockInfo):
             self.is_derived = True
 
     def CheckEnd(self, filename, clean_lines, linenum, error):
-        # If there is a DISALLOW macro, it should appear near the end of
-        # the class.
-        seen_last_thing_in_class = False
         for i in range(linenum - 1, self.starting_linenum, -1):
             match = re.search(
                 r"\b(DISALLOW_COPY_AND_ASSIGN|DISALLOW_IMPLICIT_CONSTRUCTORS)\("
@@ -3102,6 +3099,9 @@ class _ClassInfo(_BlockInfo):
                 3,
                 f"Closing brace should be aligned with beginning of {parent}",
             )
+        # If there is a DISALLOW macro, it should appear near the end of
+        # the class.
+        seen_last_thing_in_class = False
 
 
 class _NamespaceInfo(_BlockInfo):
