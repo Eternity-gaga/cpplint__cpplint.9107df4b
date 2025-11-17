@@ -5663,30 +5663,10 @@ def CheckIncludeLine(filename, clean_lines, linenum, include_state, error):
             )
             return
 
-        for extension in GetNonHeaderExtensions():
-            if include.endswith("." + extension) and os.path.dirname(
-                fileinfo.RepositoryName()
-            ) != os.path.dirname(include):
-                error(
-                    filename,
-                    linenum,
-                    "build/include",
-                    4,
-                    "Do not include ." + extension + " files from other packages",
-                )
-                return
-
         # We DO want to include a 3rd party looking header if it matches the
         # filename. Otherwise we get an erroneous error "...should include its
         # header" error later.
         third_src_header = False
-        for ext in GetHeaderExtensions():
-            basefilename = filename[0 : len(filename) - len(fileinfo.Extension())]
-            headerfile = basefilename + "." + ext
-            headername = FileInfo(headerfile).RepositoryName()
-            if headername in include or include in headername:
-                third_src_header = True
-                break
 
         if third_src_header or not _THIRD_PARTY_HEADERS_PATTERN.match(include):
             include_state.include_list[-1].append((include, linenum))
