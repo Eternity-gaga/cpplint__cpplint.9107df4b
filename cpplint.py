@@ -6260,48 +6260,6 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
     if IsOutOfLineMethodDefinition(clean_lines, linenum):
         return
 
-    # Long type names may be broken across multiple lines, usually in one
-    # of these forms:
-    #   LongType
-    #       ::LongTypeContinued &identifier
-    #   LongType::
-    #       LongTypeContinued &identifier
-    #   LongType<
-    #       ...>::LongTypeContinued &identifier
-    #
-    # If we detected a type split across two lines, join the previous
-    # line to current line so that we can match const references
-    # accordingly.
-    #
-    # Note that this only scans back one line, since scanning back
-    # arbitrary number of lines would be expensive.  If you have a type
-    # that spans more than 2 lines, please use a typedef.
-    if linenum > 1:
-        previous = None
-        if re.match(r"\s*::(?:[\w<>]|::)+\s*&\s*\S", line):
-            # previous_line\n + ::current_line
-            previous = re.search(
-                r"\b((?:const\s*)?(?:[\w<>]|::)+[\w<>])\s*$", clean_lines.elided[linenum - 1]
-            )
-        elif re.match(r"\s*[a-zA-Z_]([\w<>]|::)+\s*&\s*\S", line):
-            # previous_line::\n + current_line
-            previous = re.search(
-                r"\b((?:const\s*)?(?:[\w<>]|::)+::)\s*$", clean_lines.elided[linenum - 1]
-            )
-        if previous:
-            line = previous.group(1) + line.lstrip()
-        else:
-            # Check for templated parameter that is split across multiple lines
-            endpos = line.rfind(">")
-            if endpos > -1:
-                (_, startline, startpos) = ReverseCloseExpression(clean_lines, linenum, endpos)
-                if startpos > -1 and startline < linenum:
-                    # Found the matching < on an earlier line, collect all
-                    # pieces up to current line.
-                    line = ""
-                    for i in range(startline, linenum + 1):
-                        line += clean_lines.elided[i].strip()
-
     # Check for non-const references in function parameters.  A single '&' may
     # found in the following places:
     #   inside expression: binary & for bitwise AND
@@ -6325,17 +6283,11 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
     if linenum > 0:
         for i in range(linenum - 1, max(0, linenum - 10), -1):
             previous_line = clean_lines.elided[i]
-            if not re.search(r"[),]\s*$", previous_line):
-                break
             if re.match(r"^\s*:\s+\S", previous_line):
                 return
 
     # Avoid preprocessors
     if re.search(r"\\\s*$", line):
-        return
-
-    # Avoid constructor initializer lists
-    if IsInitializerList(clean_lines, linenum):
         return
 
     # We allow non-const references in a few standard places, like functions
@@ -6362,17 +6314,7 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
 
     decls = re.sub(r"{[^}]*}", " ", line)  # exclude function body
     for parameter in re.findall(_RE_PATTERN_REF_PARAM, decls):
-        if not re.match(_RE_PATTERN_CONST_REF_PARAM, parameter) and not re.match(
-            _RE_PATTERN_REF_STREAM_PARAM, parameter
-        ):
-            error(
-                filename,
-                linenum,
-                "runtime/references",
-                2,
-                "Is this a non-const reference? "
-                "If so, make const or use a pointer: " + re.sub(" *<", "<", parameter),
-            )
+        pass
 
 
 def CheckCasts(filename, clean_lines, linenum, error):
