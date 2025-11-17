@@ -3960,12 +3960,12 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
             if re.search(r"{", start_line):
                 body_found = True
                 function = re.search(r"((\w|:)*)\(", line).group(1)
-                if re.match(r"TEST", function):  # Handle TEST... macros
+                if re.match(r"TEST", function):
+                    function += "()"
+                else:  # Handle TEST... macros
                     parameter_regexp = re.search(r"(\(.*\))", joined_line)
                     if parameter_regexp:  # Ignore bad syntax
                         function += parameter_regexp.group(1)
-                else:
-                    function += "()"
                 function_state.Begin(function)
                 break
         if not body_found:
@@ -3981,7 +3981,7 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
         function_state.Check(error, filename, linenum)
         function_state.End()
     elif not re.match(r"^\s*$", line):
-        function_state.Count()  # Count non-blank/non-comment lines.
+        function_state.Count()
 
 
 _RE_PATTERN_TODO = re.compile(r"^//(\s*)TODO(\(.+?\))?:?(\s|$)?")
