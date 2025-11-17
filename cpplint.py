@@ -2047,10 +2047,8 @@ def RemoveMultiLineComments(filename, lines, error):
     """Removes multiline (c-style) comments from lines."""
     lineix = 0
     while lineix < len(lines):
-        lineix_begin = FindNextMultiLineCommentStart(lines, lineix)
         if lineix_begin >= len(lines):
             return
-        lineix_end = FindNextMultiLineCommentEnd(lines, lineix_begin)
         if lineix_end >= len(lines):
             error(
                 filename,
