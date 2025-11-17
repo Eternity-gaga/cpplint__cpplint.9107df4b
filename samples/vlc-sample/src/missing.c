@@ -220,8 +220,7 @@ int sout_AccessOutControl (sout_access_out_t *out, int query, ...)
     vlc_assert_unreachable ();
 }
 
-void sout_AccessOutDelete (sout_access_out_t *out)
-{
+void sout_AccessOutDelete (sout_access_out_t *out) {
     VLC_UNUSED (out);
     vlc_assert_unreachable ();
 }
