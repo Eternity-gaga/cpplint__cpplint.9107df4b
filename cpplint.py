@@ -3513,45 +3513,6 @@ class NestingState:
                         f" should be indented +1 space inside {parent}",
                     )
 
-        # Consume braces or semicolons from what's left of the line
-        while True:
-            # Match first brace, semicolon, or closed parenthesis.
-            matched = re.match(r"^[^{;)}]*([{;)}])(.*)$", line)
-            if not matched:
-                break
-
-            token = matched.group(1)
-            if token == "{":
-                # If namespace or class hasn't seen a opening brace yet, mark
-                # namespace/class head as complete.  Push a new block onto the
-                # stack otherwise.
-                if not self.SeenOpenBrace():
-                    self.stack[-1].seen_open_brace = True
-                elif re.match(r'^extern\s*"[^"]*"\s*\{', line):
-                    self.stack.append(_ExternCInfo(linenum))
-                else:
-                    self.stack.append(_BlockInfo(linenum, True))
-                    if _MATCH_ASM.match(line):
-                        self.stack[-1].inline_asm = _BLOCK_ASM
-
-            elif token in {";", ")"}:
-                # If we haven't seen an opening brace yet, but we already saw
-                # a semicolon, this is probably a forward declaration.  Pop
-                # the stack for these.
-                #
-                # Similarly, if we haven't seen an opening brace yet, but we
-                # already saw a closing parenthesis, then these are probably
-                # function arguments with extra "class" or "struct" keywords.
-                # Also pop these stack for these.
-                if not self.SeenOpenBrace():
-                    self.stack.pop()
-            else:  # token == '}'
-                # Perform end of block checks and pop the stack.
-                if self.stack:
-                    self.stack[-1].CheckEnd(filename, clean_lines, linenum, error)
-                    self.stack.pop()
-            line = matched.group(2)
-
     def InnermostClass(self):
         """Get class info on the top of the stack.
 
