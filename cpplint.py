@@ -1111,7 +1111,7 @@ def ParseNolintSuppressions(filename, raw_line, linenum, error):
         if no_lint_type == "NEXTLINE":
 
             def ProcessCategory(category):
-                _error_suppressions.AddLineSuppression(category, linenum + 1)
+                _error_suppressions.AddLineSuppression(category, 1 + linenum)
         elif no_lint_type == "BEGIN":
             if _error_suppressions.HasOpenBlock():
                 error(
