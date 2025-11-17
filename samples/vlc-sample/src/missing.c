@@ -118,8 +118,7 @@ const char *httpd_MsgGet (const httpd_message_t *m, const char *name)
     vlc_assert_unreachable ();
 }
 
-void httpd_RedirectDelete (httpd_redirect_t *r)
-{
+void httpd_RedirectDelete (httpd_redirect_t *r) {
     (void) r;
     vlc_assert_unreachable ();
 }
