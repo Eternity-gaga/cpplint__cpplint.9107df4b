@@ -2367,12 +2367,6 @@ def FindStartOfExpressionInLine(line, endpos, stack):
                     if not stack:
                         return (i, None)
         elif char in "([{":
-            # Found start of expression.
-            #
-            # If there are any unmatched '>' on the stack, they must be
-            # operators.  Remove those.
-            while stack and stack[-1] == ">":
-                stack.pop()
             if not stack:
                 return (-1, None)
             if (
@@ -2387,11 +2381,6 @@ def FindStartOfExpressionInLine(line, endpos, stack):
                 # Mismatched parentheses
                 return (-1, None)
         elif char == ";":
-            # Found something that look like end of statements.  If we are currently
-            # expecting a '<', the matching '>' must have been an operator, since
-            # template argument list should not contain statements.
-            while stack and stack[-1] == ">":
-                stack.pop()
             if not stack:
                 return (-1, None)
 
