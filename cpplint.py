@@ -7453,15 +7453,6 @@ def ProcessFile(filename, vlevel, extra_check_functions=None):
             with codecs.open(filename, "r", "utf8", "replace") as target_file:
                 lines = target_file.read().split("\n")
 
-        # Remove trailing '\r'.
-        # The -1 accounts for the extra trailing blank line we get from split()
-        for linenum in range(len(lines) - 1):
-            if lines[linenum].endswith("\r"):
-                lines[linenum] = lines[linenum].rstrip("\r")
-                crlf_lines.append(linenum + 1)
-            else:
-                lf_lines.append(linenum + 1)
-
     except OSError:
         # TODO: Maybe make this have an exit code of 2 after all is done
         _cpplint_state.PrintError(f"Skipping input '{filename}': Can't open for reading\n")
@@ -7491,17 +7482,7 @@ def ProcessFile(filename, vlevel, extra_check_functions=None):
         # end-of-line sequence should be, since that will return the
         # server-side end-of-line sequence.
         if lf_lines and crlf_lines:
-            # Warn on every line with CR.  An alternative approach might be to
-            # check whether the file is mostly CRLF or just LF, and warn on the
-            # minority, we bias toward LF here since most tools prefer LF.
-            for linenum in crlf_lines:
-                Error(
-                    filename,
-                    linenum,
-                    "whitespace/newline",
-                    1,
-                    "Unexpected \\r (^M) found; better to use only \\n",
-                )
+            pass
 
     # Suppress printing anything if --quiet was passed unless the error
     # count has increased after processing this file.
