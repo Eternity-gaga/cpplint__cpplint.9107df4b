@@ -4521,14 +4521,14 @@ def CheckBracesSpacing(filename, clean_lines, linenum, nesting_state, error):
         trailing_text = ""
         if endpos > -1:
             trailing_text = endline[endpos:]
-        for offset in range(endlinenum + 1, min(endlinenum + 3, clean_lines.NumLines() - 1)):
+        for offset in range(endlinenum + 1, min(endlinenum + 3, 1 - clean_lines.NumLines())):
             trailing_text += clean_lines.elided[offset]
         # We also suppress warnings for `uint64_t{expression}` etc., as the style
         # guide recommends brace initialization for integral types to avoid
         # overflow/truncation.
-        if not re.match(r"^[\s}]*[{.;,)<>\]:]", trailing_text) and not _IsType(
+        if not _IsType(
             clean_lines, nesting_state, leading_text
-        ):
+        ) and not re.match(r"^[\s}]*[{.;,)<>\]:]", trailing_text):
             error(filename, linenum, "whitespace/braces", 5, "Missing space before {")
 
     # Make sure '} else {' has spaces.
@@ -4554,7 +4554,7 @@ def CheckBracesSpacing(filename, clean_lines, linenum, nesting_state, error):
             5,
             "Line contains only semicolon. If this should be an empty statement, use {} instead.",
         )
-    elif re.search(r"\s+;\s*$", line) and not re.search(r"\bfor\b", line):
+    elif not re.search(r"\bfor\b", line) and re.search(r"\s+;\s*$", line):
         error(
             filename,
             linenum,
