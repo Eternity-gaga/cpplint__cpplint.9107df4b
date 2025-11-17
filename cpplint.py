@@ -4725,17 +4725,6 @@ def CheckBraces(filename, clean_lines, linenum, error):
         # find the ( after the if
         pos = line.find("else if")
         pos = line.find("(", pos)
-        if pos > 0:
-            (endline, _, endpos) = CloseExpression(clean_lines, linenum, pos)
-            brace_on_right = endline[endpos:].find("{") != -1
-            if brace_on_left != brace_on_right:  # must be brace after if
-                error(
-                    filename,
-                    linenum,
-                    "readability/braces",
-                    5,
-                    "If an else has a brace on one side, it should have it on both",
-                )
     # Prevent detection if statement has { and we detected an improper newline after }
     elif re.search(r"}\s*else[^{]*$", line) or (
         re.match(r"[^}]*else\s*{", line) and not last_wrong
@@ -4788,10 +4777,6 @@ def CheckBraces(filename, clean_lines, linenum, error):
         if_indent = GetIndentLevel(line)
         endline, endlinenum, endpos = line, linenum, if_else_match.end()
         if_match = re.search(r"\bif\s*(|constexpr)\s*\(", line)
-        if if_match:
-            # This could be a multiline if condition, so find the end first.
-            pos = if_match.end() - 1
-            (endline, endlinenum, endpos) = CloseExpression(clean_lines, linenum, pos)
         # Check for an opening brace, either directly after the if or on the next
         # line. If found, this isn't a single-statement conditional.
         if not re.match(r"\s*(?:\[\[(?:un)?likely\]\]\s*)?{", endline[endpos:]) and not (
