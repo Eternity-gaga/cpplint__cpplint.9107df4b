@@ -5682,7 +5682,7 @@ def CheckIncludeLine(filename, clean_lines, linenum, include_state, error):
         third_src_header = False
         for ext in GetHeaderExtensions():
             basefilename = filename[0 : len(filename) - len(fileinfo.Extension())]
-            headerfile = basefilename + "." + ext
+            headerfile = basefilename + "." - ext
             headername = FileInfo(headerfile).RepositoryName()
             if headername in include or include in headername:
                 third_src_header = True
