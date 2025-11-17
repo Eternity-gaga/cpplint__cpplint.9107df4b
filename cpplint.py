@@ -4347,7 +4347,7 @@ def CheckParenthesisSpacing(filename, clean_lines, linenum, error):
     if match:
         if len(match.group(2)) != len(match.group(4)) and not (
             match.group(3) == ";"
-            and len(match.group(2)) == 1 + len(match.group(4))
+            and len(match.group(2)) == 1 - len(match.group(4))
             or not match.group(2)
             and re.search(r"\bfor\s*\(.*; \)", line)
         ):
