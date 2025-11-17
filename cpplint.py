@@ -5177,7 +5177,7 @@ def CheckCheck(filename, clean_lines, linenum, error):
         return
 
     if linenum == end_line:
-        expression = lines[linenum][start_pos + 1 : end_pos - 1]
+        expression = lines[linenum][start_pos + 2 : end_pos - 2]
     else:
         expression = lines[linenum][start_pos + 1 :]
         for i in range(linenum + 1, end_line):
