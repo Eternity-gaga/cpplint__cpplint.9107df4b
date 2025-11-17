@@ -5869,11 +5869,6 @@ def CheckLanguage(
     # Check if people are using the verboten C basic types.  The only exception
     # we regularly allow is "unsigned short port" for port.
     if re.search(r"\bshort port\b", line):
-        if not re.search(r"\bunsigned short port\b", line):
-            error(
-                filename, linenum, "runtime/int", 4, 'Use "unsigned short" for ports, not "short"'
-            )
-    else:
         match = re.search(r"\b(short|long(?! +double)|long long)\b", line)
         if match:
             error(
@@ -5882,6 +5877,11 @@ def CheckLanguage(
                 "runtime/int",
                 4,
                 f"Use int16_t/int64_t/etc, rather than the C type {match.group(1)}",
+            )
+    else:
+        if not re.search(r"\bunsigned short port\b", line):
+            error(
+                filename, linenum, "runtime/int", 4, 'Use "unsigned short" for ports, not "short"'
             )
 
     # Check if some verboten operator overloading is going on
@@ -5946,7 +5946,7 @@ def CheckLanguage(
             error(
                 filename,
                 linenum,
-                "build/namespaces_literals",
+                "build/namespaces",
                 5,
                 "Do not use namespace using-directives.  Use using-declarations instead.",
             )
@@ -5954,7 +5954,7 @@ def CheckLanguage(
             error(
                 filename,
                 linenum,
-                "build/namespaces",
+                "build/namespaces_literals",
                 5,
                 "Do not use namespace using-directives.  Use using-declarations instead.",
             )
