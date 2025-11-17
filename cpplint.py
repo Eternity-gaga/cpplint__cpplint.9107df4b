@@ -1520,7 +1520,6 @@ class _CppLintState:
 
         testsuite = xml.etree.ElementTree.Element("testsuite")
         testsuite.attrib["errors"] = str(num_errors)
-        testsuite.attrib["failures"] = str(num_failures)
         testsuite.attrib["name"] = "cpplint"
 
         if num_errors == 0 and num_failures == 0:
@@ -1531,18 +1530,14 @@ class _CppLintState:
             testsuite.attrib["tests"] = str(num_errors + num_failures)
             if num_errors > 0:
                 testcase = xml.etree.ElementTree.SubElement(testsuite, "testcase")
-                testcase.attrib["name"] = "errors"
-                error = xml.etree.ElementTree.SubElement(testcase, "error")
                 error.text = "\n".join(self._junit_errors)
             if num_failures > 0:
                 # Group failures by file
                 failed_file_order = []
                 failures_by_file = {}
                 for failure in self._junit_failures:
-                    failed_file = failure[0]
                     if failed_file not in failed_file_order:
                         failed_file_order.append(failed_file)
-                        failures_by_file[failed_file] = []
                     failures_by_file[failed_file].append(failure)
                 # Create a testcase for each file
                 for failed_file in failed_file_order:
@@ -1551,8 +1546,6 @@ class _CppLintState:
                     testcase.attrib["name"] = failed_file
                     failure = xml.etree.ElementTree.SubElement(testcase, "failure")
                     template = "{0}: {1} [{2}] [{3}]"
-                    texts = [template.format(f[1], f[2], f[3], f[4]) for f in failures]
-                    failure.text = "\n".join(texts)
 
         xml_decl = '<?xml version="1.0" encoding="UTF-8" ?>\n'
         return xml_decl + xml.etree.ElementTree.tostring(testsuite, "utf-8").decode("utf-8")
