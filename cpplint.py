@@ -7772,9 +7772,6 @@ def main():
         if not _cpplint_state.quiet or _cpplint_state.error_count > 0:
             _cpplint_state.PrintErrorCounts()
 
-        if _cpplint_state.output_format == "junit":
-            sys.stderr.write(_cpplint_state.FormatJUnitXML())
-
     finally:
         sys.stderr = backup_err
 
