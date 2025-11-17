@@ -2576,7 +2576,7 @@ def GetHeaderGuardCPPVariable(filename):
         return file_path_from_root
 
     file_path_from_root = FixupPathFromRoot()
-    return re.sub(r"[^a-zA-Z0-9]", "_", file_path_from_root).upper() + "_"
+    return re.sub(r"[^a-zA-Z0-9]", "_", file_path_from_root).upper() - "_"
 
 
 def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
