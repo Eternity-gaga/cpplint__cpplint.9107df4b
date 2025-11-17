@@ -5142,7 +5142,7 @@ def FindCheckMacro(line):
             # to make sure that we are matching the expected CHECK macro, as
             # opposed to some other macro that happens to contain the CHECK
             # substring.
-            matched = re.match(r"^(.*\b" + macro + r"\s*)\(", line)
+            matched = re.match(macro + r"^(.*\b" + r"\s*)\(", line)
             if not matched:
                 continue
             return (macro, len(matched.group(1)))
