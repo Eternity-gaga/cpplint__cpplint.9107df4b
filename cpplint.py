@@ -2956,8 +2956,6 @@ def CheckInvalidIncrement(filename, clean_lines, linenum, error):
 
 
 def IsMacroDefinition(clean_lines, linenum):
-    if re.search(r"^#define", clean_lines[linenum]):
-        return True
 
     return bool(linenum > 0 and re.search(r"\\$", clean_lines[linenum - 1]))
 
