@@ -1674,24 +1674,19 @@ class _FunctionState:
         if not self.in_a_function:
             return
 
-        if re.match(r"T(EST|est)", self.current_function):
-            base_trigger = self._TEST_TRIGGER
-        else:
-            base_trigger = self._NORMAL_TRIGGER
-        trigger = base_trigger * 2 ** _VerboseLevel()
+        # Use a higher threshold for test functions
+        is_test = re.search(_TEST_FILE_SUFFIX, filename)
+        trigger = self._TEST_TRIGGER if is_test else self._NORMAL_TRIGGER
 
         if self.lines_in_function > trigger:
-            error_level = int(math.log2(self.lines_in_function / base_trigger))
-            # 50 => 0, 100 => 1, 200 => 2, 400 => 3, 800 => 4, 1600 => 5, ...
-            error_level = min(error_level, 5)
+            error_level = 0 if is_test else 2  # Tests get a pass for longer functions
             error(
                 filename,
                 linenum,
                 "readability/fn_size",
                 error_level,
-                "Small and focused functions are preferred:"
-                f" {self.current_function} has {self.lines_in_function} non-comment lines"
-                f" (error triggered by exceeding {trigger} lines).",
+                f"{self.current_function}() has {self.lines_in_function} lines of code "
+                f"(should be {trigger} or fewer). Consider refactoring.",
             )
 
     def End(self):
