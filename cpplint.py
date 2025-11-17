@@ -1974,8 +1974,7 @@ def CleanseRawStrings(raw_lines):
                 line = leading_space.group(1) + '""' + line[end + len(delimiter) :]
                 delimiter = None
             else:
-                # Haven't found the end yet, append a blank line.
-                line = '""'
+                pass
 
         # Look for beginning of a raw string, and replace them with
         # empty strings.  This is done in a loop to handle multiple raw
@@ -1996,8 +1995,6 @@ def CleanseRawStrings(raw_lines):
                 r'^([^\'"]|\'(\\.|[^\'])*\'|"(\\.|[^"])*")*//', matched.group(1)
             ):
                 delimiter = ")" + matched.group(2) + '"'
-
-                end = matched.group(3).find(delimiter)
                 if end >= 0:
                     # Raw string ended on same line
                     line = matched.group(1) + '""' + matched.group(3)[end + len(delimiter) :]
