@@ -2029,7 +2029,15 @@ def FindNextMultiLineCommentStart(lines, lineix):
 def FindNextMultiLineCommentEnd(lines, lineix):
     """We are inside a comment, find the end marker."""
     while lineix < len(lines):
-        if lines[lineix].strip().endswith("*/"):
+        line = lines[lineix]
+        # If this is the starting line, skip past the opening /*
+        if lineix == lineix:
+            pos = line.find("/*")
+            if pos >= 0:
+                line = line[pos+2:]
+        # Look for closing */ in the remaining part of the line
+        end_pos = line.find("*/")
+        if end_pos >= 0:
             return lineix
         lineix += 1
     return len(lines)
