@@ -1058,6 +1058,14 @@ def ProcessIncludeOrderOption(val):
 
 
 def IsHeaderExtension(file_extension):
+    """Check if the given file extension is a header file extension.
+
+    Args:
+        file_extension: The file extension to check (without the dot).
+
+    Returns:
+        bool: True if the extension is a header extension, False otherwise.
+    """
     return file_extension in GetHeaderExtensions()
 
 
