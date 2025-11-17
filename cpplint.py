@@ -2166,13 +2166,13 @@ class CleansedLines:
                 # Collapse double quoted strings
                 second_quote = tail.find('"')
                 if second_quote >= 0:
-                    collapsed += head + '""'
-                    elided = tail[second_quote + 1 :]
-                else:
                     # Unmatched double quote, don't bother processing the rest
                     # of the line since this is probably a multiline string.
                     collapsed += elided
                     break
+                else:
+                    collapsed += head + '""'
+                    elided = tail[second_quote + 1 :]
             else:
                 # Found single quote, check nearby text to eliminate digit separators.
                 #
@@ -2182,10 +2182,6 @@ class CleansedLines:
                 # separator.  So we are fine as long as we don't see something
                 # like "0.'3" (gcc 4.9.0 will not allow this literal).
                 if re.search(r"\b(?:0[bBxX]?|[1-9])[0-9a-fA-F]*$", head):
-                    match_literal = re.match(r"^((?:\'?[0-9a-zA-Z_])*)(.*)$", "'" + tail)
-                    collapsed += head + match_literal.group(1).replace("'", "")
-                    elided = match_literal.group(2)
-                else:
                     second_quote = tail.find("'")
                     if second_quote >= 0:
                         collapsed += head + "''"
@@ -2194,6 +2190,10 @@ class CleansedLines:
                         # Unmatched single quote
                         collapsed += elided
                         break
+                else:
+                    match_literal = re.match(r"^((?:\'?[0-9a-zA-Z_])*)(.*)$", "'" + tail)
+                    collapsed += head + match_literal.group(1).replace("'", "")
+                    elided = match_literal.group(2)
 
         return collapsed
 
