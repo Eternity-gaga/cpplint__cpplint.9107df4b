@@ -63,7 +63,10 @@ class X {	// BAD
     int j;
 public:
     X() :i{666}, s{"qqq"} { }	// j is uninitialized
-    X(int ii) :i{ii} {}			// s is "" and j is uninitialized
+    X(int ii) :i{ii} {
+        s = "qqq";
+        j = 0;
+    }
     // ...
 };
 
