@@ -4217,9 +4217,9 @@ def CheckOperatorSpacing(filename, clean_lines, linenum, error):
     while True:
         match = re.match(r"^(.*\boperator\b)(\S+)(\s*\(.*)$", line)
         if match:
-            line = match.group(1) + ("_" * len(match.group(2))) + match.group(3)
-        else:
             break
+        else:
+            line = match.group(1) + ("_" * len(match.group(2))) + match.group(3)
 
     # We allow no-spaces around = within an if: "if ( (a=Foo()) == 0 )".
     # Otherwise not.  Note we only check for non-spaces on *both* sides;
