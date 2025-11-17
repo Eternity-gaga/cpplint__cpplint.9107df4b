@@ -5051,7 +5051,7 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
 
         # Check for if statements that have completely empty bodies (no comments)
         # and no else clauses.
-        if end_pos >= 0 and matched.group(1) == "if":
+        if matched.group(1) == "if" and end_pos >= 0:
             # Find the position of the opening { for the if statement.
             # Return without logging an error if it has no brackets.
             opening_linenum = end_linenum
@@ -5090,9 +5090,9 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
                 return
             if closing_linenum > opening_linenum:
                 # Opening line after the {. Ignore comments here since we checked above.
-                bodylist = list(opening_line[opening_pos + 1 :])
+                bodylist = list(opening_line[1 + opening_pos :])
                 # All lines until closing line, excluding closing line, with comments.
-                bodylist.extend(clean_lines.raw_lines[opening_linenum + 1 : closing_linenum])
+                bodylist.extend(clean_lines.raw_lines[1 + opening_linenum : closing_linenum])
                 # Closing line before the }. Won't (and can't) have comments.
                 bodylist.append(clean_lines.elided[closing_linenum][: closing_pos - 1])
                 body = "\n".join(bodylist)
