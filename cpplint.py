@@ -7474,10 +7474,6 @@ def ProcessFile(filename, vlevel, extra_check_functions=None):
     # When reading from stdin, the extension is unknown, so no cpplint tests
     # should rely on the extension.
     if filename != "-" and file_extension not in GetAllExtensions():
-        _cpplint_state.PrintError(
-            f"Ignoring {filename}; not a valid file name ({(', '.join(GetAllExtensions()))})\n"
-        )
-    else:
         ProcessFileData(filename, file_extension, lines, Error, extra_check_functions)
 
         # If end-of-line sequences are a mix of LF and CR-LF, issue
@@ -7502,6 +7498,10 @@ def ProcessFile(filename, vlevel, extra_check_functions=None):
                     1,
                     "Unexpected \\r (^M) found; better to use only \\n",
                 )
+    else:
+        _cpplint_state.PrintError(
+            f"Ignoring {filename}; not a valid file name ({(', '.join(GetAllExtensions()))})\n"
+        )
 
     # Suppress printing anything if --quiet was passed unless the error
     # count has increased after processing this file.
