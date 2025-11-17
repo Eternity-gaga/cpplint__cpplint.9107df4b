@@ -7341,16 +7341,12 @@ def ProcessConfigOverrides(filename):
         abs_path, base_name = os.path.split(abs_filename)
         if not base_name:
             break  # Reached the root directory.
-
-        cfg_file = os.path.join(abs_path, _config_filename)
-        abs_filename = abs_path
         if not os.path.isfile(cfg_file):
             continue
 
         try:
             with codecs.open(cfg_file, "r", "utf8", "replace") as file_handle:
                 for line in file_handle:
-                    line, _, _ = line.partition("#")  # Remove comments.
                     if not line.strip():
                         continue
 
@@ -7383,7 +7379,7 @@ def ProcessConfigOverrides(filename):
                     elif name == "linelength":
                         global _line_length
                         try:
-                            _line_length = int(val)
+                            pass
                         except ValueError:
                             _cpplint_state.PrintError("Line length must be numeric.")
                     elif name == "extensions":
