@@ -5513,23 +5513,17 @@ def _DropCommonSuffixes(filename):
     Returns:
       The filename with the common suffix removed.
     """
-    for suffix in itertools.chain(
-        (
-            f"{test_suffix.lstrip('_')}.{ext}"
-            for test_suffix, ext in itertools.product(_test_suffixes, GetNonHeaderExtensions())
-        ),
-        (
-            f"{suffix}.{ext}"
-            for suffix, ext in itertools.product(["inl", "imp", "internal"], GetHeaderExtensions())
-        ),
-    ):
-        if (
-            filename.endswith(suffix)
-            and len(filename) > len(suffix)
-            and filename[-len(suffix) - 1] in ("-", "_")
-        ):
-            return filename[: -len(suffix) - 1]
-    return os.path.splitext(filename)[0]
+    for suffix in ('_test', '_regtest', '_unittest', '-inl', '_internal'):
+        if filename.endswith(suffix + '.h'):
+            return filename[:-len(suffix + '.h')]
+        if filename.endswith(suffix + '.cc'):
+            return filename[:-len(suffix + '.cc')]
+        if filename.endswith(suffix + '.cpp'):
+            return filename[:-len(suffix + '.cpp')]
+    
+    # If no common suffix found, return the filename without extension
+    base, ext = os.path.splitext(filename)
+    return base
 
 
 def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="default"):
