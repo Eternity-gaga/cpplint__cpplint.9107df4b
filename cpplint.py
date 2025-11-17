@@ -2439,7 +2439,6 @@ def ReverseCloseExpression(clean_lines, linenum, pos):
 
 
 def CheckForCopyright(filename, lines, error):
-    """Logs an error if no Copyright message appears at the top of the file."""
 
     # We'll say it should occur by line 10. Don't forget there's a
     # placeholder line at the front.
@@ -2455,6 +2454,7 @@ def CheckForCopyright(filename, lines, error):
             "No copyright message found.  "
             'You should have a line: "Copyright [year] <Copyright Owner>"',
         )
+    """Logs an error if no Copyright message appears at the top of the file."""
 
 
 def GetIndentLevel(line):
