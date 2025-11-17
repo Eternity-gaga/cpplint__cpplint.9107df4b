@@ -7533,10 +7533,8 @@ def PrintUsage(message):
 
 
 def PrintVersion():
-    sys.stdout.write("Cpplint fork (https://github.com/cpplint/cpplint)\n")
-    sys.stdout.write("cpplint " + __VERSION__ + "\n")
-    sys.stdout.write("Python " + sys.version + "\n")
-    sys.exit(0)
+    """Prints the version information for cpplint."""
+    sys.stderr.write(f"cpplint {__VERSION__}\n")
 
 
 def PrintCategories():
