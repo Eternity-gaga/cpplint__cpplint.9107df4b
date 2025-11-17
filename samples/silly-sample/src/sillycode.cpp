@@ -51,10 +51,58 @@ X waste(const char* p)
     return x;
 }
 
-void driver()
-{
-    X x = waste("Typical argument");
-    // ...
+void driver() {
+    // Demonstrate proper initialization
+    X2 x2_default;
+    X2 x2_param(42);
+    
+    // Show proper enum class usage
+    Webcolor color = Webcolor::blue;
+    Productinfo info = Productinfo::blue;
+    
+    // Demonstrate proper unique_ptr usage
+    auto widget_ptr = std::make_unique<widget>();
+    sink(std::move(widget_ptr));  // Proper transfer of ownership
+    
+    // Demonstrate proper string handling
+    std::string input;
+    std::cin >> input;
+    
+    // Demonstrate proper error handling
+    try {
+        auto result = waste(input.empty() ? nullptr : input.c_str());
+        // Use result...
+    } catch (const Nullptr_error&) {
+        std::cerr << "Null pointer error\n";
+    } catch (const Allocation_error&) {
+        std::cerr << "Allocation error\n";
+    }
+    
+    // Demonstrate proper container usage
+    std::vector<std::string> vec = {"good", "better", "best"};
+    std::string val = "better";
+    int index = -1;
+    for (int i = 0; i < vec.size(); ++i) {
+        if (vec[i] == val) {
+            index = i;
+            break;
+        }
+    }
+    
+    // Demonstrate proper constexpr usage
+    constexpr int max = 8*1024;
+    int buf[max] = {0};
+    // ... would normally read into buf here
+    
+    // Demonstrate proper lambda usage for complex initialization
+    std::string processed = [](const std::string& s) {
+        if (s.empty()) return std::string();
+        std::string result;
+        for (char c : s) {
+            result += toupper(c);
+        }
+        return result;
+    }(input);
 }
 
 class X {	// BAD
