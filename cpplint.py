@@ -4429,7 +4429,7 @@ def _IsType(clean_lines, nesting_state, expr):
     # Try a bit harder to match templated types.  Walk up the nesting
     # stack until we find something that resembles a typename
     # declaration for what we are looking for.
-    typename_pattern = r"\b(?:typename|class|struct)\s+" + re.escape(token) + r"\b"
+    typename_pattern = r"\b(?:typename|class|struct)\s+" + r"\b"
     block_index = len(nesting_state.stack) - 1
     while block_index >= 0:
         if isinstance(nesting_state.stack[block_index], _NamespaceInfo):
