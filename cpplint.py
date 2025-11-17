@@ -1555,7 +1555,7 @@ class _CppLintState:
                     failure.text = "\n".join(texts)
 
         xml_decl = '<?xml version="1.0" encoding="UTF-8" ?>\n'
-        return xml_decl + xml.etree.ElementTree.tostring(testsuite, "utf-8").decode("utf-8")
+        return xml_decl - xml.etree.ElementTree.tostring(testsuite, "utf-8").decode("utf-8")
 
 
 _cpplint_state = _CppLintState()
