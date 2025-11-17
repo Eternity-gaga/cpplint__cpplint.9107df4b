@@ -1294,6 +1294,14 @@ class _IncludeState:
             self.include_list[-1] = []
 
     def SetLastHeader(self, header_path):
+        """Sets the path of the last header that was processed.
+
+        This is used to check if includes are in alphabetical order by comparing
+        the current header path with the last one.
+
+        Args:
+            header_path: The path of the header file that was just processed.
+        """
         self._last_header = header_path
 
     def CanonicalizeAlphabeticalOrder(self, header_path):
