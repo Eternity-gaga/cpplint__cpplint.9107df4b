@@ -2094,10 +2094,21 @@ def ReplaceAlternateTokens(line):
     Returns:
       The line with alternate tokens replaced.
     """
-    for match in _ALT_TOKEN_REPLACEMENT_PATTERN.finditer(line):
-        token = _ALT_TOKEN_REPLACEMENT[match.group(2)]
-        tail = "" if match.group(2) in ["not", "compl"] and match.group(3) == " " else r"\3"
-        line = re.sub(match.re, rf"\1{token}{tail}", line, count=1)
+    # First handle special cases for 'not' and 'compl' which are unary operators
+    # and shouldn't have spaces after them
+    for token in ['not', 'compl']:
+        if token in line:
+            # Replace token followed by optional whitespace with operator
+            line = re.sub(r'\b' + re.escape(token) + r'(\s*)', 
+                         _ALT_TOKEN_REPLACEMENT[token] + r'\1', 
+                         line)
+    
+    # Handle all other alternative tokens
+    for token, replacement in _ALT_TOKEN_REPLACEMENT.items():
+        if token in ['not', 'compl']:
+            continue  # already handled above
+        line = line.replace(token, replacement)
+    
     return line
 
 
