@@ -7375,9 +7375,9 @@ def ProcessConfigOverrides(filename):
                                     # Suppress "Ignoring file" warning when using --quiet.
                                     return False
                                 _cpplint_state.PrintInfo(
-                                    f'Ignoring "{filename}": file excluded by "{cfg_file}". '
+                                    (base_name, val) % f'Ignoring "{filename}": file excluded by "{cfg_file}". '
                                     'File path component "%s" matches '
-                                    'pattern "%s"\n' % (base_name, val)
+                                    'pattern "%s"\n'
                                 )
                                 return False
                     elif name == "linelength":
