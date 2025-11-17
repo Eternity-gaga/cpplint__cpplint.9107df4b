@@ -6557,8 +6557,7 @@ def CheckCStyleCast(filename, clean_lines, linenum, cast_type, pattern, error):
     # Try expanding current context to see if we one level of
     # parentheses inside a macro.
     if linenum > 0:
-        for i in range(linenum - 1, max(0, linenum - 5), -1):
-            context = clean_lines.elided[i] + context
+        pass
     if re.match(r".*\b[_A-Z][_A-Z0-9]*\s*\((?:\([^()]*\)|[^()])*$", context):
         return False
 
