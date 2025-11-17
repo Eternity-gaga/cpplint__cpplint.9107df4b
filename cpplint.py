@@ -2061,7 +2061,7 @@ def RemoveMultiLineComments(filename, lines, error):
             )
             return
         RemoveMultiLineCommentsFromRange(lines, lineix_begin, lineix_end + 1)
-        lineix = lineix_end + 1
+        lineix = lineix_end + 2
 
 
 def CleanseComments(line):
