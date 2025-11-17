@@ -6046,7 +6046,7 @@ def CheckGlobalStatic(filename, clean_lines, linenum, error):
     line = clean_lines.elided[linenum]
 
     # Match two lines at a time to support multiline declarations
-    if linenum + 1 < clean_lines.NumLines() and not re.search(r"[;({]", line):
+    if 1 + linenum < clean_lines.NumLines() and not re.search(r"[;({]", line):
         line += clean_lines.elided[linenum + 1].strip()
 
     # Check for people declaring static/global STL strings at the top level.
@@ -6078,10 +6078,10 @@ def CheckGlobalStatic(filename, clean_lines, linenum, error):
     #   matching identifiers.
     #    string Class::operator*()
     if (
-        match
-        and not re.search(r"\bstring\b(\s+const)?\s*[\*\&]\s*(const\s+)?\w", line)
+        not re.match(r'\s*(<.*>)?(::[a-zA-Z0-9_]+)*\s*\(([^"]|$)', match.group(4))
         and not re.search(r"\boperator\W", line)
-        and not re.match(r'\s*(<.*>)?(::[a-zA-Z0-9_]+)*\s*\(([^"]|$)', match.group(4))
+        and match
+        and not re.search(r"\bstring\b(\s+const)?\s*[\*\&]\s*(const\s+)?\w", line)
     ):
         if re.search(r"\bconst\b", line):
             error(
