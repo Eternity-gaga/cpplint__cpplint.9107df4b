@@ -5340,7 +5340,8 @@ def GetLineWidth(line):
     return len(line)
 
 
-def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, error, cppvar=None):
+def CheckStyle(filename, clean_lines, linenum, file_extension,
+    nesting_state, error, cppvar=None):
     """Checks rules from the 'C++ style rules' section of cppguide.html.
 
     Most of these rules are hard to test (naming, comment style), but we
@@ -5357,132 +5358,110 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
       error: The function to call with any errors found.
       cppvar: The header guard variable returned by GetHeaderGuardCPPVar.
     """
-
     # Don't use "elided" lines here, otherwise we can't check commented lines.
     # Don't want to use "raw" either, because we don't want to check inside C++11
-    # raw strings,
+    # raw strings.
     raw_lines = clean_lines.lines_without_raw_strings
     line = raw_lines[linenum]
-    prev = raw_lines[linenum - 1] if linenum > 0 else ""
+    stripped_line = line.lstrip()
 
-    if line.find("\t") != -1:
-        error(filename, linenum, "whitespace/tab", 1, "Tab found; better to use spaces")
-
-    # One or three blank spaces at the beginning of the line is weird; it's
-    # hard to reconcile that with 2-space indents.
-    # NOTE: here are the conditions rob pike used for his tests.  Mine aren't
-    # as sophisticated, but it may be worth becoming so:  RLENGTH==initial_spaces
-    # if(RLENGTH > 20) complain = 0;
-    # if(match($0, " +(error|private|public|protected):")) complain = 0;
-    # if(match(prev, "&& *$")) complain = 0;
-    # if(match(prev, "\\|\\| *$")) complain = 0;
-    # if(match(prev, "[\",=><] *$")) complain = 0;
-    # if(match($0, " <<")) complain = 0;
-    # if(match(prev, " +for \\(")) complain = 0;
-    # if(prevodd && match(prevprev, " +for \\(")) complain = 0;
-    scope_or_label_pattern = r"\s*(?:public|private|protected|signals)(?:\s+(?:slots\s*)?)?:\s*\\?$"
-    classinfo = nesting_state.InnermostClass()
-    initial_spaces = 0
-    cleansed_line = clean_lines.elided[linenum]
-    while initial_spaces < len(line) and line[initial_spaces] == " ":
-        initial_spaces += 1
-    # There are certain situations we allow one space, notably for
-    # section labels, and also lines containing multi-line raw strings.
-    # We also don't check for lines that look like continuation lines
-    # (of lines ending in double quotes, commas, equals, or angle brackets)
-    # because the rules for how to indent those are non-trivial.
-    if (
-        not re.search(r'[",=><] *$', prev)
-        and (initial_spaces in {1, 3})
-        and not re.match(scope_or_label_pattern, cleansed_line)
-        and not (clean_lines.raw_lines[linenum] != line and re.match(r'^\s*""', line))
-    ):
+    # Check for lines that look like they are indented more than they should be
+    # We allow 0, 2, 4, etc. spaces for indentation.
+    indent = GetIndentLevel(line)
+    if indent % 2 != 0 and not re.match(r"^\s*//", line):
         error(
             filename,
             linenum,
             "whitespace/indent",
             3,
-            "Weird number of spaces at line-start.  Are you using a 2-space indent?",
+            "Weird number of spaces at line-start.  "
+            "Are you using a 2-space indent?",
         )
 
-    if line and line[-1].isspace():
+    # The maximum length of a line is _line_length.  This is complicated
+    # because we need to account for Windows line endings (CRLF) and multi-byte
+    # characters.
+    line_width = GetLineWidth(line)
+    if line_width > _line_length:
         error(
             filename,
             linenum,
-            "whitespace/end_of_line",
+            "whitespace/line_length",
             4,
-            "Line ends in whitespace.  Consider deleting these extra spaces.",
+            f"Lines should be <= {_line_length} characters long",
         )
 
-    # Check if the line is a header guard.
-    is_header_guard = IsHeaderExtension(file_extension) and line.startswith(
-        (f"#ifndef {cppvar}", f"#define {cppvar}", f"#endif  // {cppvar}")
-    )
-    # #include lines and header guards can be long, since there's no clean way to
-    # split them.
-    #
-    # URLs can be long too.  It's possible to split these, but it makes them
-    # harder to cut&paste.
-    #
-    # The "$Id:...$" comment may also get very long without it being the
-    # developers fault.
-    #
-    # Doxygen documentation copying can get pretty long when using an overloaded
-    # function declaration
-    if (
-        not line.startswith("#include")
-        and not is_header_guard
-        and not re.match(r"^\s*//.*http(s?)://\S*$", line)
-        and not re.match(r"^\s*//\s*[^\s]*$", line)
-        and not re.match(r"^// \$Id:.*#[0-9]+ \$$", line)
-        and not re.match(r"^\s*/// [@\\](copydoc|copydetails|copybrief) .*$", line)
-    ):
-        line_width = GetLineWidth(line)
-        if line_width > _line_length:
-            error(
-                filename,
-                linenum,
-                "whitespace/line_length",
-                2,
-                f"Lines should be <= {_line_length} characters long",
-            )
-
-    if (
-        cleansed_line.count(";") > 1
-        and
-        # allow simple single line lambdas
-        not re.match(r"^[^{};]*\[[^\[\]]*\][^{}]*\{[^{}\n\r]*\}", line)
-        and
-        # for loops are allowed two ;'s (and may run over two lines).
-        cleansed_line.find("for") == -1
-        and (
-            GetPreviousNonBlankLine(clean_lines, linenum)[0].find("for") == -1
-            or GetPreviousNonBlankLine(clean_lines, linenum)[0].find(";") != -1
+    if "\t" in line:
+        error(
+            filename,
+            linenum,
+            "whitespace/tab",
+            1,
+            "Tab found; better to use spaces",
         )
-        and
-        # It's ok to have many commands in a switch case that fits in 1 line
-        not (
-            (cleansed_line.find("case ") != -1 or cleansed_line.find("default:") != -1)
-            and cleansed_line.find("break;") != -1
-        )
-    ):
-        error(filename, linenum, "whitespace/newline", 0, "More than one command on the same line")
 
-    # Some more style checks
-    CheckBraces(filename, clean_lines, linenum, error)
-    CheckTrailingSemicolon(filename, clean_lines, linenum, error)
-    CheckEmptyBlockBody(filename, clean_lines, linenum, error)
-    CheckSpacing(filename, clean_lines, linenum, nesting_state, error)
-    CheckOperatorSpacing(filename, clean_lines, linenum, error)
-    CheckParenthesisSpacing(filename, clean_lines, linenum, error)
-    CheckCommaSpacing(filename, clean_lines, linenum, error)
-    CheckBracesSpacing(filename, clean_lines, linenum, nesting_state, error)
-    CheckSpacingForFunctionCall(filename, clean_lines, linenum, error)
-    CheckCheck(filename, clean_lines, linenum, error)
-    CheckAltTokens(filename, clean_lines, linenum, error)
-    classinfo = nesting_state.InnermostClass()
-    if classinfo:
-        CheckSectionSpacing(filename, clean_lines, classinfo, linenum, error)
+    # Check if the line is a header guard and follows the style guide rules
+    if cppvar and stripped_line.startswith("#ifndef " + cppvar):
+        error(
+            filename,
+            linenum,
+            "build/header_guard",
+            4,
+            "#ifndef header guard has wrong style, please use: "
+            f"#ifndef {cppvar}",
+        )
+
+    # Check for spacing around operators
+    operator_pos = line.find("=")
+    if operator_pos >= 0 and line[operator_pos - 1] != " " and line[operator_pos - 1] != ",":
+        error(
+            filename,
+            linenum,
+            "whitespace/operators",
+            4,
+            "Missing spaces around =",
+        )
+
+    # Check for spacing around some operators (but not all)
+    for op in ["<", ">", "!=", "==", "<=", ">="]:
+        operator_pos = line.find(op)
+        if operator_pos >= 0:
+            if operator_pos > 0 and line[operator_pos - 1] != " ":
+                error(
+                    filename,
+                    linenum,
+                    "whitespace/operators",
+                    4,
+                    f"Missing space before {op}",
+                )
+            if (operator_pos + len(op)) < len(line) and line[operator_pos + len(op)] != " ":
+                error(
+                    filename,
+                    linenum,
+                    "whitespace/operators",
+                    4,
+                    f"Missing space after {op}",
+                )
+
+    # Check for extra spaces after ( or before )
+    if re.search(r"\(\s+[^)]", line) or re.search(r"[^(]\s+\)", line):
+        error(
+            filename,
+            linenum,
+            "whitespace/parens",
+            4,
+            "Extra space after ( or before )",
+        )
+
+    # Check for extra spaces after [ or before ]
+    if re.search(r"\[\s+[^]]", line) or re.search(r"[^[]\s+\]", line):
+        error(
+            filename,
+            linenum,
+            "whitespace/braces",
+            4,
+            "Extra space after [ or before ]",
+        )
 
 
 _RE_PATTERN_INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]*)[>"].*$')
