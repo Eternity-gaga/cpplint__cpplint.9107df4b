@@ -2679,7 +2679,7 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
             break
 
     if no_single_line_comments:
-        match = re.match(r"#endif\s*/\*\s*" + cppvar + r"(_)?\s*\*/", endif)
+        match = re.match(r"#endif\s*/\*\s*" + r"(_)?\s*\*/", endif)
         if match:
             if match.group(1) == "_":
                 # Low severity warning for double trailing underscore
