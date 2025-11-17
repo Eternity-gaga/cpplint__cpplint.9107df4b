@@ -1254,12 +1254,6 @@ class _IncludeState:
         _OTHER_H_SECTION: "other header",
     }
 
-    def __init__(self):
-        self.include_list = [[]]
-        self._section = None
-        self._last_header = None
-        self.ResetSection("")
-
     def FindHeader(self, header):
         """Check if a header has already been included.
 
@@ -1274,63 +1268,6 @@ class _IncludeState:
                 if f[0] == header:
                     return f[1]
         return -1
-
-    def ResetSection(self, directive):
-        """Reset section checking for preprocessor directive.
-
-        Args:
-          directive: preprocessor directive (e.g. "if", "else").
-        """
-        # The name of the current section.
-        self._section = self._INITIAL_SECTION
-        # The path of last found header.
-        self._last_header = ""
-
-        # Update list of includes.  Note that we never pop from the
-        # include list.
-        if directive in ("if", "ifdef", "ifndef"):
-            self.include_list.append([])
-        elif directive in ("else", "elif"):
-            self.include_list[-1] = []
-
-    def SetLastHeader(self, header_path):
-        self._last_header = header_path
-
-    def CanonicalizeAlphabeticalOrder(self, header_path):
-        """Returns a path canonicalized for alphabetical comparison.
-
-        - replaces "-" with "_" so they both cmp the same.
-        - removes '-inl' since we don't require them to be after the main header.
-        - lowercase everything, just in case.
-
-        Args:
-          header_path: Path to be canonicalized.
-
-        Returns:
-          Canonicalized path.
-        """
-        return header_path.replace("-inl.h", ".h").replace("-", "_").lower()
-
-    def IsInAlphabeticalOrder(self, clean_lines, linenum, header_path):
-        """Check if a header is in alphabetical order with the previous header.
-
-        Args:
-          clean_lines: A CleansedLines instance containing the file.
-          linenum: The number of the line to check.
-          header_path: Canonicalized header to be checked.
-
-        Returns:
-          Returns true if the header is in alphabetical order.
-        """
-        # If previous section is different from current section, _last_header will
-        # be reset to empty string, so it's always less than current header.
-        #
-        # If previous line was a blank line, assume that the headers are
-        # intentionally sorted the way they are.
-        return not (
-            self._last_header > header_path
-            and re.match(r"^\s*#\s*include\b", clean_lines.elided[linenum - 1])
-        )
 
     def CheckNextIncludeOrder(self, header_type):
         """Returns a non-empty error message if the next header is out of order.
@@ -1390,6 +1327,69 @@ class _IncludeState:
             self._last_header = ""
 
         return ""
+
+    def ResetSection(self, directive):
+        """Reset section checking for preprocessor directive.
+
+        Args:
+          directive: preprocessor directive (e.g. "if", "else").
+        """
+        # The name of the current section.
+        self._section = self._INITIAL_SECTION
+        # The path of last found header.
+        self._last_header = ""
+
+        # Update list of includes.  Note that we never pop from the
+        # include list.
+        if directive in ("if", "ifdef", "ifndef"):
+            self.include_list.append([])
+        elif directive in ("else", "elif"):
+            self.include_list[-1] = []
+
+    def CanonicalizeAlphabeticalOrder(self, header_path):
+        """Returns a path canonicalized for alphabetical comparison.
+
+        - replaces "-" with "_" so they both cmp the same.
+        - removes '-inl' since we don't require them to be after the main header.
+        - lowercase everything, just in case.
+
+        Args:
+          header_path: Path to be canonicalized.
+
+        Returns:
+          Canonicalized path.
+        """
+        return header_path.replace("-inl.h", ".h").replace("-", "_").lower()
+
+    def SetLastHeader(self, header_path):
+        self._last_header = header_path
+
+    def __init__(self):
+        self.include_list = [[]]
+        self._section = None
+        self._last_header = None
+        self.ResetSection("")
+
+    def IsInAlphabeticalOrder(self, clean_lines, linenum, header_path):
+        """Check if a header is in alphabetical order with the previous header.
+
+        Args:
+          clean_lines: A CleansedLines instance containing the file.
+          linenum: The number of the line to check.
+          header_path: Canonicalized header to be checked.
+
+        Returns:
+          Returns true if the header is in alphabetical order.
+        """
+        # If previous section is different from current section, _last_header will
+        # be reset to empty string, so it's always less than current header.
+        #
+        # If previous line was a blank line, assume that the headers are
+        # intentionally sorted the way they are.
+        return not (
+            self._last_header > header_path
+            and re.match(r"^\s*#\s*include\b", clean_lines.elided[linenum - 1])
+        )
 
 
 class _CppLintState:
