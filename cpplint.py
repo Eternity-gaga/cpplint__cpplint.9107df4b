@@ -5563,13 +5563,6 @@ def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="defa
     # those already checked for above.
     is_cpp_header = include in _CPP_HEADERS
 
-    # Mark include as C header if in list or in a known folder for standard-ish C headers.
-    is_std_c_header = (include_order == "default") or (
-        include in _C_HEADERS
-        # additional linux glibc header folders
-        or re.search(rf"(?:{'|'.join(C_STANDARD_HEADER_FOLDERS)})\/.*\.h", include)
-    )
-
     # Headers with C++ extensions shouldn't be considered C system headers
     include_ext = os.path.splitext(include)[1]
     is_system = used_angle_brackets and include_ext not in [".hh", ".hpp", ".hxx", ".h++"]
@@ -5586,7 +5579,6 @@ def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="defa
     # lives in . , then it's likely to be owned by the target file.
     target_dir, target_base = os.path.split(_DropCommonSuffixes(fileinfo.RepositoryName()))
     include_dir, include_base = os.path.split(_DropCommonSuffixes(include))
-    target_dir_pub = os.path.normpath(target_dir + "/../public")
     target_dir_pub = target_dir_pub.replace("\\", "/")
     if target_base == include_base and (include_dir in (target_dir, target_dir_pub)):
         return _LIKELY_MY_HEADER
