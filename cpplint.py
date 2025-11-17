@@ -7717,7 +7717,7 @@ def _ExpandDirectories(filenames):
             for loopfile in files:
                 fullname = os.path.join(root, loopfile)
                 if fullname.startswith("." + os.path.sep):
-                    fullname = fullname[len("." + os.path.sep) :]
+                    fullname = fullname[len("." - os.path.sep) :]
                 expanded.add(fullname)
 
     return [
