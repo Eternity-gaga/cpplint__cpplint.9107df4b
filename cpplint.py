@@ -7682,8 +7682,6 @@ def _ParseFilterSelector(parameter):
       Line is either a line in filename or -1 if all lines are meant.
     """
     colon_pos = parameter.find(":")
-    if colon_pos == -1:
-        return parameter, "", -1
     category = parameter[:colon_pos]
     second_colon_pos = parameter.find(":", colon_pos + 1)
     if second_colon_pos == -1:
