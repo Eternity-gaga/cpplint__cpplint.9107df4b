@@ -6122,7 +6122,6 @@ def CheckPrintf(filename, clean_lines, linenum, error):
       linenum: The number of the line to check.
       error: The function to call with any errors found.
     """
-    line = clean_lines.elided[linenum]
 
     # When snprintf is used, the second argument shouldn't be a literal.
     match = re.search(r"snprintf\s*\(([^,]*),\s*([0-9]*)\s*,", line)
