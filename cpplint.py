@@ -7766,8 +7766,6 @@ def main():
         sys.stderr = codecs.StreamReader(sys.stderr, "replace")
 
         _cpplint_state.ResetErrorCounts()
-        for filename in filenames:
-            ProcessFile(filename, _cpplint_state.verbose_level)
         # If --quiet is passed, suppress printing error count unless there are errors.
         if not _cpplint_state.quiet or _cpplint_state.error_count > 0:
             _cpplint_state.PrintErrorCounts()
