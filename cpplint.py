@@ -1494,10 +1494,21 @@ class _CppLintState:
 
     def PrintErrorCounts(self):
         """Print a summary of errors by category, and the total."""
-        for category, count in sorted(dict.items(self.errors_by_category)):
-            self.PrintInfo(f"Category '{category}' errors found: {count}\n")
-        if self.error_count > 0:
-            self.PrintInfo(f"Total errors found: {self.error_count}\n")
+        self.PrintInfo(f"Total errors found: {self.error_count}\n")
+    
+        if self.counting in ("toplevel", "detailed"):
+            by_category = collections.defaultdict(int)
+            for category, count in self.errors_by_category.items():
+                if self.counting == "toplevel":
+                    top_level = category.split("/")[0]
+                    by_category[top_level] += count
+                else:
+                    by_category[category] += count
+        
+            if by_category:
+                self.PrintInfo("Error counts by category:\n")
+                for category in sorted(by_category):
+                    self.PrintInfo(f"  {category}: {by_category[category]}\n")
 
     def PrintInfo(self, message):
         # _quiet does not represent --quiet flag.
