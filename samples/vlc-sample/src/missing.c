@@ -41,8 +41,7 @@
 #ifndef ENABLE_HTTPD
 # include <vlc_httpd.h>
 
-char *httpd_ClientIP (const httpd_client_t *cl, char *psz_ip, int *port)
-{
+char *httpd_ClientIP (const httpd_client_t *cl, char *psz_ip, int *port) {
     (void) cl; (void) psz_ip; (void) port;
     vlc_assert_unreachable ();
 }
