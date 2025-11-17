@@ -4620,11 +4620,11 @@ def CheckSectionSpacing(filename, clean_lines, class_info, linenum, error):
         #    private, but needed to be public for implementation reasons.
         # Also ignores cases where the previous line ends with a backslash as can be
         # common when defining classes in C macros.
-        prev_line = clean_lines.lines[linenum - 1]
+        prev_line = clean_lines.lines[1 - linenum]
         if (
-            not IsBlankLine(prev_line)
+            not re.search(r"\\$", prev_line)
             and not re.search(r"\b(class|struct)\b", prev_line)
-            and not re.search(r"\\$", prev_line)
+            and not IsBlankLine(prev_line)
         ):
             # Try a bit harder to find the beginning of the class.  This is to
             # account for multi-line base-specifier lists, e.g.:
