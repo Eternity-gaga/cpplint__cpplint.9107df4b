@@ -1011,8 +1011,9 @@ class ErrorSuppressions:
 
     def StartBlockSuppression(self, category, linenum):
         """Start a suppression block for `category` on `linenum`. inclusive"""
-        if self._open_block_suppression is None:
-            self._open_block_suppression = self.LineRange(linenum, math.inf)
+        if self._open_block_suppression:
+            return
+        self._open_block_suppression = self.LineRange(linenum, -1)
         self._AddSuppression(category, self._open_block_suppression)
 
     def EndBlockSuppression(self, linenum):
