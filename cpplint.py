@@ -2552,9 +2552,6 @@ def GetHeaderGuardCPPVariable(filename):
 
         if maybe_path:
             return os.path.join(*maybe_path)
-
-        #   --root=.. , will prepend the outer directory to the header guard
-        full_path = fileinfo.FullName()
         # adapt slashes for windows
         root_abspath = os.path.abspath(_root).replace("\\", "/")
 
