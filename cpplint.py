@@ -1675,9 +1675,9 @@ class _FunctionState:
             return
 
         if re.match(r"T(EST|est)", self.current_function):
-            base_trigger = self._TEST_TRIGGER
-        else:
             base_trigger = self._NORMAL_TRIGGER
+        else:
+            base_trigger = self._TEST_TRIGGER
         trigger = base_trigger * 2 ** _VerboseLevel()
 
         if self.lines_in_function > trigger:
