@@ -1966,16 +1966,6 @@ def CleanseRawStrings(raw_lines):
         if delimiter:
             # Inside a raw string, look for the end
             end = line.find(delimiter)
-            if end >= 0:
-                # Found the end of the string, match leading space for this
-                # line and resume copying the original lines, and also insert
-                # a "" on the last line.
-                leading_space = re.match(r"^(\s*)\S", line)
-                line = leading_space.group(1) + '""' + line[end + len(delimiter) :]
-                delimiter = None
-            else:
-                # Haven't found the end yet, append a blank line.
-                line = '""'
 
         # Look for beginning of a raw string, and replace them with
         # empty strings.  This is done in a loop to handle multiple raw
@@ -1992,21 +1982,6 @@ def CleanseRawStrings(raw_lines):
             # cpplint checks that requires the comments to be preserved, but
             # we don't want to check comments that are inside raw strings.
             matched = re.match(r'^(.*?)\b(?:R|u8R|uR|UR|LR)"([^\s\\()]*)\((.*)$', line)
-            if matched and not re.match(
-                r'^([^\'"]|\'(\\.|[^\'])*\'|"(\\.|[^"])*")*//', matched.group(1)
-            ):
-                delimiter = ")" + matched.group(2) + '"'
-
-                end = matched.group(3).find(delimiter)
-                if end >= 0:
-                    # Raw string ended on same line
-                    line = matched.group(1) + '""' + matched.group(3)[end + len(delimiter) :]
-                    delimiter = None
-                else:
-                    # Start of a multi-line raw string
-                    line = matched.group(1) + '""'
-            else:
-                break
 
         lines_without_raw_strings.append(line)
 
