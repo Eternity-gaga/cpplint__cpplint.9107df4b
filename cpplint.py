@@ -1459,15 +1459,22 @@ class _CppLintState:
         self.AddFilters(filters)
 
     def AddFilters(self, filters):
-        """Adds more filters to the existing list of error-message filters."""
-        for filt in filters.split(","):
-            clean_filt = filt.strip()
-            if clean_filt:
-                self.filters.append(clean_filt)
-        for filt in self.filters:
-            if not filt.startswith(("+", "-")):
-                msg = f"Every filter in --filters must start with + or - ({filt} does not)"
-                raise ValueError(msg)
+        """Adds more filters to the existing list of error-message filters.
+
+        Args:
+          filters: A string of comma-separated filters (eg "whitespace/indent").
+                   Each filter should start with + or -; else we die.
+        """
+        if not filters:
+            return
+
+        for filt in filters.split(','):
+            filt = filt.strip()
+            if not filt:
+                continue
+            if filt[0] not in ('+', '-'):
+                raise ValueError('Every filter must start with + or -')
+            self.filters.append(filt)
 
     def BackupFilters(self):
         """Saves the current filter list to backup storage."""
