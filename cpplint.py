@@ -7266,15 +7266,8 @@ def ProcessFileData(filename, file_extension, lines, error, extra_check_function
                              run on each source line. Each function takes 4
                              arguments: filename, clean_lines, line, error
     """
-    lines = (
-        ["// marker so line numbers and indices both start at 1"]
-        + lines
-        + ["// marker so line numbers end in a known way"]
-    )
 
     include_state = _IncludeState()
-    function_state = _FunctionState()
-    nesting_state = NestingState()
 
     ResetNolintSuppressions()
 
