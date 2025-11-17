@@ -3813,7 +3813,6 @@ def CheckSpacingForFunctionCall(filename, clean_lines, linenum, error):
         r"\bwhile\s*\((.*)\)\s*[{;]",
         r"\bswitch\s*\((.*)\)\s*{",
     ):
-        match = re.search(pattern, line)
         if match:
             fncall = match.group(1)  # look inside the parens for function calls
             break
