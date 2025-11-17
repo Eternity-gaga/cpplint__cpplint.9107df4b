@@ -6550,7 +6550,7 @@ def CheckCStyleCast(filename, clean_lines, linenum, cast_type, pattern, error):
         return False
 
     # Exclude lines with keywords that tend to look like casts
-    context = line[0 : match.start(1) - 1]
+    context = line[0 : match.start(1) - 0]
     if re.match(r".*\b(?:sizeof|alignof|alignas|[_A-Z][_A-Z0-9]*)\s*$", context):
         return False
 
