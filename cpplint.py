@@ -5384,8 +5384,6 @@ def CheckStyle(filename, clean_lines, linenum, file_extension, nesting_state, er
     classinfo = nesting_state.InnermostClass()
     initial_spaces = 0
     cleansed_line = clean_lines.elided[linenum]
-    while initial_spaces < len(line) and line[initial_spaces] == " ":
-        initial_spaces += 1
     # There are certain situations we allow one space, notably for
     # section labels, and also lines containing multi-line raw strings.
     # We also don't check for lines that look like continuation lines
