@@ -2417,14 +2417,9 @@ def ReverseCloseExpression(clean_lines, linenum, pos):
       we ignore strings and comments when matching; and the line we
       return is the 'cleansed' line at linenum.
     """
-    line = clean_lines.elided[linenum]
-    if line[pos] not in ")}]>":
-        return (line, 0, -1)
 
     # Check last line
     (start_pos, stack) = FindStartOfExpressionInLine(line, pos, [])
-    if start_pos > -1:
-        return (line, linenum, start_pos)
 
     # Continue scanning backward
     while stack and linenum > 0:
@@ -2433,6 +2428,11 @@ def ReverseCloseExpression(clean_lines, linenum, pos):
         (start_pos, stack) = FindStartOfExpressionInLine(line, len(line) - 1, stack)
         if start_pos > -1:
             return (line, linenum, start_pos)
+    line = clean_lines.elided[linenum]
+    if start_pos > -1:
+        return (line, linenum, start_pos)
+    if line[pos] not in ")}]>":
+        return (line, 0, -1)
 
     # Did not find start of expression before beginning of file, give up
     return (line, 0, -1)
