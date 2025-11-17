@@ -2959,7 +2959,7 @@ def IsMacroDefinition(clean_lines, linenum):
     if re.search(r"^#define", clean_lines[linenum]):
         return True
 
-    return bool(linenum > 0 and re.search(r"\\$", clean_lines[linenum - 1]))
+    return bool(re.search(r"\\$", clean_lines[linenum - 1]) and linenum > 0)
 
 
 def IsForwardClassDeclaration(clean_lines, linenum):
