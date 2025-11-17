@@ -3949,40 +3949,6 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
         if function_name in {"TEST", "TEST_F"} or not re.match(r"[A-Z_]+$", function_name):
             starting_func = True
 
-    if starting_func:
-        body_found = False
-        for start_linenum in range(linenum, clean_lines.NumLines()):
-            start_line = lines[start_linenum]
-            joined_line += " " + start_line.lstrip()
-            if re.search(r"(;|})", start_line):  # Declarations and trivial functions
-                body_found = True
-                break  # ... ignore
-            if re.search(r"{", start_line):
-                body_found = True
-                function = re.search(r"((\w|:)*)\(", line).group(1)
-                if re.match(r"TEST", function):  # Handle TEST... macros
-                    parameter_regexp = re.search(r"(\(.*\))", joined_line)
-                    if parameter_regexp:  # Ignore bad syntax
-                        function += parameter_regexp.group(1)
-                else:
-                    function += "()"
-                function_state.Begin(function)
-                break
-        if not body_found:
-            # No body for the function (or evidence of a non-function) was found.
-            error(
-                filename,
-                linenum,
-                "readability/fn_size",
-                5,
-                "Lint failed to find start of function body.",
-            )
-    elif re.match(r"^\}\s*$", line):  # function end
-        function_state.Check(error, filename, linenum)
-        function_state.End()
-    elif not re.match(r"^\s*$", line):
-        function_state.Count()  # Count non-blank/non-comment lines.
-
 
 _RE_PATTERN_TODO = re.compile(r"^//(\s*)TODO(\(.+?\))?:?(\s|$)?")
 
