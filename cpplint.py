@@ -4658,14 +4658,14 @@ def GetPreviousNonBlankLine(clean_lines, linenum):
       first non-blank line.  The second is the line number of that line, or -1
       if this is the first non-blank line.
     """
-
-    prevlinenum = linenum - 1
     while prevlinenum >= 0:
         prevline = clean_lines.elided[prevlinenum]
         if not IsBlankLine(prevline):  # if not a blank line...
             return (prevline, prevlinenum)
         prevlinenum -= 1
     return ("", -1)
+
+    prevlinenum = linenum - 1
 
 
 def CheckBraces(filename, clean_lines, linenum, error):
