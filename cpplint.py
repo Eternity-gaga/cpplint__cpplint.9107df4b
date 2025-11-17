@@ -7069,28 +7069,43 @@ def CheckRedundantOverrideOrFinal(filename, clean_lines, linenum, error):
       linenum: The number of the line to check.
       error: The function to call with any errors found.
     """
-    # Look for closing parenthesis nearby.  We need one to confirm where
-    # the declarator ends and where the virt-specifier starts to avoid
-    # false positives.
     line = clean_lines.elided[linenum]
-    declarator_end = line.rfind(")")
-    if declarator_end >= 0:
-        fragment = line[declarator_end:]
-    else:
-        if linenum > 1 and clean_lines.elided[linenum - 1].rfind(")") >= 0:
-            fragment = line
-        else:
+
+    # Look for "override" or "final" on current line
+    override_match = re.search(r"\boverride\b", line)
+    final_match = re.search(r"\bfinal\b", line)
+
+    # Only proceed if we found at least one of them
+    if not (override_match or final_match):
+        return
+
+    # Find the function declaration by looking backwards
+    for i in range(linenum, max(-1, linenum - 10), -1):
+        prev_line = clean_lines.elided[i]
+        
+        # Check if this line contains the other specifier
+        if override_match and re.search(r"\bfinal\b", prev_line):
+            error(
+                filename,
+                linenum,
+                "readability/inheritance",
+                4,
+                '"override" is redundant since function is already declared as "final"',
+            )
+            return
+        elif final_match and re.search(r"\boverride\b", prev_line):
+            error(
+                filename,
+                linenum,
+                "readability/inheritance",
+                4,
+                '"final" is redundant since function is already declared as "override"',
+            )
             return
 
-    # Check that at most one of "override" or "final" is present, not both
-    if re.search(r"\boverride\b", fragment) and re.search(r"\bfinal\b", fragment):
-        error(
-            filename,
-            linenum,
-            "readability/inheritance",
-            4,
-            ('"override" is redundant since function is already declared as "final"'),
-        )
+        # Stop searching if we hit the start of the function declaration
+        if re.search(r"[;{]\s*$", prev_line):
+            return
 
 
 # Returns true if we are at a new block, and it is directly
