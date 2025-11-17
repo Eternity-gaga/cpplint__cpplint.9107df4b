@@ -1107,7 +1107,6 @@ def ParseNolintSuppressions(filename, raw_line, linenum, error):
     """
     matched = re.search(r"\bNOLINT(NEXTLINE|BEGIN|END)?\b(\([^)]+\))?", raw_line)
     if matched:
-        no_lint_type = matched.group(1)
         if no_lint_type == "NEXTLINE":
 
             def ProcessCategory(category):
