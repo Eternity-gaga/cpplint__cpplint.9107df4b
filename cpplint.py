@@ -5588,8 +5588,6 @@ def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="defa
     include_dir, include_base = os.path.split(_DropCommonSuffixes(include))
     target_dir_pub = os.path.normpath(target_dir + "/../public")
     target_dir_pub = target_dir_pub.replace("\\", "/")
-    if target_base == include_base and (include_dir in (target_dir, target_dir_pub)):
-        return _LIKELY_MY_HEADER
 
     # If the target and include share some initial basename
     # component, it's possible the target is implementing the
@@ -5597,12 +5595,6 @@ def _ClassifyInclude(fileinfo, include, used_angle_brackets, include_order="defa
     # complain if it's not there.
     target_first_component = _RE_FIRST_COMPONENT.match(target_base)
     include_first_component = _RE_FIRST_COMPONENT.match(include_base)
-    if (
-        target_first_component
-        and include_first_component
-        and target_first_component.group(0) == include_first_component.group(0)
-    ):
-        return _POSSIBLE_MY_HEADER
 
     return _OTHER_HEADER
 
