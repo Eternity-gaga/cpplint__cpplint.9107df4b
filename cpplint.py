@@ -7357,49 +7357,6 @@ def ProcessConfigOverrides(filename):
                     name, _, val = line.partition("=")
                     name = name.strip()
                     val = val.strip()
-                    if name == "set noparent":
-                        keep_looking = False
-                    elif name == "filter":
-                        cfg_filters.append(val)
-                    elif name == "exclude_files":
-                        # When matching exclude_files pattern, use the base_name of
-                        # the current file name or the directory name we are processing.
-                        # For example, if we are checking for lint errors in /foo/bar/baz.cc
-                        # and we found the .cfg file at /foo/CPPLINT.cfg, then the config
-                        # file's "exclude_files" filter is meant to be checked against "bar"
-                        # and not "baz" nor "bar/baz.cc".
-                        if base_name:
-                            pattern = re.compile(val)
-                            if pattern.match(base_name):
-                                if _cpplint_state.quiet:
-                                    # Suppress "Ignoring file" warning when using --quiet.
-                                    return False
-                                _cpplint_state.PrintInfo(
-                                    f'Ignoring "{filename}": file excluded by "{cfg_file}". '
-                                    'File path component "%s" matches '
-                                    'pattern "%s"\n' % (base_name, val)
-                                )
-                                return False
-                    elif name == "linelength":
-                        global _line_length
-                        try:
-                            _line_length = int(val)
-                        except ValueError:
-                            _cpplint_state.PrintError("Line length must be numeric.")
-                    elif name == "extensions":
-                        ProcessExtensionsOption(val)
-                    elif name == "root":
-                        global _root
-                        # root directories are specified relative to CPPLINT.cfg dir.
-                        _root = os.path.join(os.path.dirname(cfg_file), val)
-                    elif name == "headers":
-                        ProcessHppHeadersOption(val)
-                    elif name == "includeorder":
-                        ProcessIncludeOrderOption(val)
-                    else:
-                        _cpplint_state.PrintError(
-                            f"Invalid configuration option ({name}) in file {cfg_file}\n"
-                        )
 
         except OSError:
             _cpplint_state.PrintError(
