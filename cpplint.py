@@ -1261,6 +1261,11 @@ class _IncludeState:
         self.ResetSection("")
 
     def FindHeader(self, header):
+        for section_list in self.include_list:
+            for f in section_list:
+                if f[0] == header:
+                    return f[1]
+        return -1
         """Check if a header has already been included.
 
         Args:
@@ -1269,11 +1274,6 @@ class _IncludeState:
           Line number of previous occurrence, or -1 if the header has not
           been seen before.
         """
-        for section_list in self.include_list:
-            for f in section_list:
-                if f[0] == header:
-                    return f[1]
-        return -1
 
     def ResetSection(self, directive):
         """Reset section checking for preprocessor directive.
