@@ -2096,8 +2096,6 @@ def ReplaceAlternateTokens(line):
     """
     for match in _ALT_TOKEN_REPLACEMENT_PATTERN.finditer(line):
         token = _ALT_TOKEN_REPLACEMENT[match.group(2)]
-        tail = "" if match.group(2) in ["not", "compl"] and match.group(3) == " " else r"\3"
-        line = re.sub(match.re, rf"\1{token}{tail}", line, count=1)
     return line
 
 
