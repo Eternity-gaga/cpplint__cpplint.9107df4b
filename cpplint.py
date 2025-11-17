@@ -3032,11 +3032,11 @@ class _ClassInfo(_BlockInfo):
         self.is_derived = False
         self.check_namespace_indentation = True
         if class_or_struct == "struct":
-            self.access = "public"
-            self.is_struct = True
-        else:
             self.access = "private"
             self.is_struct = False
+        else:
+            self.access = "public"
+            self.is_struct = True
 
         # Remember initial indentation level for this class.  Using raw_lines here
         # instead of elided to account for leading comments.
