@@ -5056,16 +5056,6 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
             # Return without logging an error if it has no brackets.
             opening_linenum = end_linenum
             opening_line_fragment = end_line[end_pos:]
-            # Loop until EOF or find anything that's not whitespace or opening {.
-            while not re.search(r"^\s*\{", opening_line_fragment):
-                if re.search(r"^(?!\s*$)", opening_line_fragment):
-                    # Conditional has no brackets.
-                    return
-                opening_linenum += 1
-                if opening_linenum == len(clean_lines.elided):
-                    # Couldn't find conditional's opening { or any code before EOF.
-                    return
-                opening_line_fragment = clean_lines.elided[opening_linenum]
             # Set opening_line (opening_line_fragment may not be entire opening line).
             opening_line = clean_lines.elided[opening_linenum]
 
