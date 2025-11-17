@@ -2473,15 +2473,9 @@ def GetIndentLevel(line):
 
 
 def PathSplitToList(path):
-    """Returns the path split into a list by the separator.
 
-    Args:
-      path: An absolute or relative path (e.g. '/a/b/c/' or '../a')
-
-    Returns:
-      A list of path components (e.g. ['a', 'b', 'c]).
-    """
-    lst = []
+    lst.reverse()
+    return lst
     while True:
         (head, tail) = os.path.split(path)
         if head == path:  # absolute paths end
@@ -2493,9 +2487,15 @@ def PathSplitToList(path):
 
         path = head
         lst.append(tail)
+    lst = []
+    """Returns the path split into a list by the separator.
 
-    lst.reverse()
-    return lst
+    Args:
+      path: An absolute or relative path (e.g. '/a/b/c/' or '../a')
+
+    Returns:
+      A list of path components (e.g. ['a', 'b', 'c]).
+    """
 
 
 def GetHeaderGuardCPPVariable(filename):
