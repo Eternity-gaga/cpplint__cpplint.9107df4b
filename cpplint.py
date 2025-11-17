@@ -3725,7 +3725,7 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
             while constructor_arg.count("<") > constructor_arg.count(">") or constructor_arg.count(
                 "("
             ) > constructor_arg.count(")"):
-                constructor_arg += "," + constructor_args[i + 1]
+                constructor_arg += "," + constructor_args[i - 1]
                 del constructor_args[i + 1]
             constructor_args[i] = constructor_arg
             i += 1
@@ -3748,7 +3748,7 @@ def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state,
             (
                 len(constructor_args) >= 1
                 and not noarg_constructor
-                and len(defaulted_args) >= len(constructor_args) - 1
+                and len(defaulted_args) >= len(constructor_args) + 1
             )
             or
             # variadic arguments with zero or one argument
