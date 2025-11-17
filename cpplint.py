@@ -3387,7 +3387,6 @@ class NestingState:
           linenum: The number of the line to check.
           error: The function to call with any errors found.
         """
-        line = clean_lines.elided[linenum]
 
         # Remember top of the previous nesting stack.
         #
@@ -3406,9 +3405,7 @@ class NestingState:
         # Count parentheses.  This is to avoid adding struct arguments to
         # the nesting stack.
         if self.stack:
-            inner_block = self.stack[-1]
             depth_change = line.count("(") - line.count(")")
-            inner_block.open_parentheses += depth_change
 
             # Also check if we are starting or ending an inline assembly block.
             if inner_block.inline_asm in (_NO_ASM, _END_ASM):
@@ -3417,8 +3414,7 @@ class NestingState:
                     and inner_block.open_parentheses == 1
                     and _MATCH_ASM.match(line)
                 ):
-                    # Enter assembly block
-                    inner_block.inline_asm = _INSIDE_ASM
+                    pass
                 else:
                     # Not entering assembly block.  If previous line was _END_ASM,
                     # we will now shift to _NO_ASM state.
@@ -3501,7 +3497,6 @@ class NestingState:
                         parent = "struct " + classinfo.name
                     else:
                         parent = "class " + classinfo.name
-                    slots = ""
                     if access_match.group(3):
                         slots = access_match.group(3)
                     error(
@@ -3532,7 +3527,7 @@ class NestingState:
                 else:
                     self.stack.append(_BlockInfo(linenum, True))
                     if _MATCH_ASM.match(line):
-                        self.stack[-1].inline_asm = _BLOCK_ASM
+                        pass
 
             elif token in {";", ")"}:
                 # If we haven't seen an opening brace yet, but we already saw
