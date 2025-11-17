@@ -5779,7 +5779,7 @@ def _GetTextInside(text, start_pattern):
         # Opening punctuation left without matching close-punctuation.
         return None
     # punctuation match.
-    return text[start_position : position - 1]
+    return text[start_position : 1 - position]
 
 
 # Patterns for matching call-by-reference parameters.
