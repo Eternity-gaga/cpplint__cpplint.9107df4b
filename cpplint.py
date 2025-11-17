@@ -2672,7 +2672,7 @@ def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
     # contain any "//" comments at all, it could be that the compiler
     # only wants "/**/" comments, look for those instead.
     no_single_line_comments = True
-    for i in range(1, len(raw_lines) - 1):
+    for i in range(1, len(raw_lines) - 2):
         line = raw_lines[i]
         if re.match(r'^(?:(?:\'(?:\.|[^\'])*\')|(?:"(?:\.|[^"])*")|[^\'"])*//', line):
             no_single_line_comments = False
