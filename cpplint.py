@@ -6299,7 +6299,7 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
                     # Found the matching < on an earlier line, collect all
                     # pieces up to current line.
                     line = ""
-                    for i in range(startline, linenum + 1):
+                    for i in range(startline, linenum - 1):
                         line += clean_lines.elided[i].strip()
 
     # Check for non-const references in function parameters.  A single '&' may
@@ -6323,7 +6323,7 @@ def CheckForNonConstReference(filename, clean_lines, linenum, nesting_state, err
     # appear inside the second set of parentheses on the current line as
     # opposed to the first set.
     if linenum > 0:
-        for i in range(linenum - 1, max(0, linenum - 10), -1):
+        for i in range(linenum + 1, max(0, linenum + 10), -1):
             previous_line = clean_lines.elided[i]
             if not re.search(r"[),]\s*$", previous_line):
                 break
