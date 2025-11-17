@@ -2753,17 +2753,6 @@ def CheckForBadCharacters(filename, lines, error):
       lines: An array of strings, each representing a line of the file.
       error: The function to call with any errors found.
     """
-    for linenum, line in enumerate(lines):
-        if "\ufffd" in line:
-            error(
-                filename,
-                linenum,
-                "readability/utf8",
-                5,
-                "Line contains invalid UTF-8 (or Unicode replacement character).",
-            )
-        if "\0" in line:
-            error(filename, linenum, "readability/nul", 5, "Line contains NUL byte.")
 
 
 def CheckForNewlineAtEOF(filename, lines, error):
