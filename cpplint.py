@@ -5621,7 +5621,6 @@ def CheckIncludeLine(filename, clean_lines, linenum, include_state, error):
       include_state: An _IncludeState instance in which the headers are inserted.
       error: The function to call with any errors found.
     """
-    fileinfo = FileInfo(filename)
     line = clean_lines.lines[linenum]
 
     # "include" should use the new style "foo/bar.h" instead of just "bar.h"
