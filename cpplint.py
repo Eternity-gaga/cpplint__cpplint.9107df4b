@@ -3901,16 +3901,24 @@ def IsBlankLine(line):
     return not line or line.isspace()
 
 
-def CheckForNamespaceIndentation(filename, nesting_state, clean_lines, line, error):
-    is_namespace_indent_item = len(nesting_state.stack) >= 1 and (
-        isinstance(nesting_state.stack[-1], _NamespaceInfo)
-        or (isinstance(nesting_state.previous_stack_top, _NamespaceInfo))
-    )
+def CheckForNamespaceIndentation(filename, nesting_state, clean_lines, line,
+    error):
+    """Check for indentation inside namespaces.
 
-    if ShouldCheckNamespaceIndentation(
-        nesting_state, is_namespace_indent_item, clean_lines.elided, line
-    ):
-        CheckItemIndentationInNamespace(filename, clean_lines.elided, line, error)
+    Args:
+      filename: The name of the current file.
+      nesting_state: A NestingState instance which maintains information about
+                     the current stack of nested blocks being parsed.
+      clean_lines: A CleansedLines instance containing the file.
+      line: The number of the line to check.
+      error: The function to call with any errors found.
+    """
+    # Check if we are inside a namespace and the line is not empty
+    if (nesting_state.InNamespaceBody() and
+        clean_lines.elided[line] and
+        clean_lines.elided[line][0].isspace()):
+        error(filename, line, 'whitespace/indent_namespace', 4,
+              'Do not indent within a namespace.')
 
 
 def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, error):
