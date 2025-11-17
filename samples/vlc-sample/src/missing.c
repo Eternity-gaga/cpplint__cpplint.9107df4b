@@ -283,8 +283,7 @@ sout_input_t *sout_MuxAddStream( sout_mux_t *mux, const es_format_t *fmt )
     vlc_assert_unreachable ();
 }
 
-void sout_MuxDelete (sout_mux_t *mux)
-{
+void sout_MuxDelete (sout_mux_t *mux) {
     VLC_UNUSED (mux);
     vlc_assert_unreachable ();
 }
