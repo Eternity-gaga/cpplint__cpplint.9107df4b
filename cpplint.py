@@ -3020,7 +3020,12 @@ class _ExternCInfo(_BlockInfo):
     """Stores information about an 'extern "C"' block."""
 
     def __init__(self, linenum):
-        _BlockInfo.__init__(self, linenum, True)
+        """Initializes an _ExternCInfo object.
+
+        Args:
+          linenum: The line number where the 'extern "C"' block starts.
+        """
+        _BlockInfo.__init__(self, linenum, False)
 
 
 class _ClassInfo(_BlockInfo):
