@@ -254,12 +254,8 @@ ssize_t sout_AccessOutWrite (sout_access_out_t *out, block_t *block)
 }
 
 #undef sout_AnnounceRegisterSDP
-session_descriptor_t *sout_AnnounceRegisterSDP (vlc_object_t *obj,
-                                                const char *sdp,
-                                                const char *dst)
-{
-    VLC_UNUSED (sdp); VLC_UNUSED (dst);
-    msg_Err (obj, "SDP export not compiled-in!");
+session_descriptor_t *sout_AnnounceRegisterSDP (vlc_object_t *obj, const char *sdp, const char *dst) {
+    msg_Err (obj, "Stream output (SDP announcement) support not compiled-in!");
     return NULL;
 }
 
