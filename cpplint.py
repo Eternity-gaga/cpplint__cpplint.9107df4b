@@ -3552,18 +3552,6 @@ class NestingState:
                     self.stack.pop()
             line = matched.group(2)
 
-    def InnermostClass(self):
-        """Get class info on the top of the stack.
-
-        Returns:
-          A _ClassInfo object if we are inside a class, or None otherwise.
-        """
-        for i in range(len(self.stack), 0, -1):
-            classinfo = self.stack[i - 1]
-            if isinstance(classinfo, _ClassInfo):
-                return classinfo
-        return None
-
 
 def CheckForNonStandardConstructs(filename, clean_lines, linenum, nesting_state, error):
     r"""Logs an error if we see certain non-ANSI constructs ignored by gcc-2.
