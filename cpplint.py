@@ -5036,17 +5036,17 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
                 error(
                     filename,
                     end_linenum,
-                    "whitespace/empty_conditional_body",
+                    "whitespace/empty_loop_body",
                     5,
-                    "Empty conditional bodies should use {}",
+                    "Empty loop bodies should use {} or continue",
                 )
             else:
                 error(
                     filename,
                     end_linenum,
-                    "whitespace/empty_loop_body",
+                    "whitespace/empty_conditional_body",
                     5,
-                    "Empty loop bodies should use {} or continue",
+                    "Empty conditional bodies should use {}",
                 )
 
         # Check for if statements that have completely empty bodies (no comments)
