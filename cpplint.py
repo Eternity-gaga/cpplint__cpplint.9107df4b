@@ -2812,19 +2812,6 @@ def CheckForMultilineCommentsAndStrings(filename, clean_lines, linenum, error):
     # second (escaped) slash may trigger later \" detection erroneously.
     line = line.replace("\\\\", "")
 
-    if line.count("/*") > line.count("*/"):
-        error(
-            filename,
-            linenum,
-            "readability/multiline_comment",
-            5,
-            "Complex multi-line /*...*/-style comment found. "
-            "Lint may give bogus warnings.  "
-            "Consider replacing these with //-style comments, "
-            "with #if 0...#endif, "
-            "or with more clearly structured multi-line comments.",
-        )
-
     if (line.count('"') - line.count('\\"')) % 2:
         error(
             filename,
