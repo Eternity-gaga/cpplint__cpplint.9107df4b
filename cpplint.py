@@ -4076,125 +4076,42 @@ def CheckSpacing(filename, clean_lines, linenum, nesting_state, error):
                      the current stack of nested blocks being parsed.
       error: The function to call with any errors found.
     """
-
-    # Don't use "elided" lines here, otherwise we can't check commented lines.
-    # Don't want to use "raw" either, because we don't want to check inside C++11
-    # raw strings,
-    raw = clean_lines.lines_without_raw_strings
-    line = raw[linenum]
-
-    # Before nixing comments, check if the line is blank for no good
-    # reason.  This includes the first line after a block is opened, and
-    # blank lines at the end of a function (ie, right before a line like '}'
-    #
-    # Skip all the blank line checks if we are immediately inside a
-    # namespace body.  In other words, don't issue blank line warnings
-    # for this block:
-    #   namespace {
-    #
-    #   }
-    #
-    # A warning about missing end of namespace comments will be issued instead.
-    #
-    # Also skip blank line checks for 'extern "C"' blocks, which are formatted
-    # like namespaces.
-    if IsBlankLine(line) and not nesting_state.InNamespaceBody() and not nesting_state.InExternC():
-        elided = clean_lines.elided
-        prev_line = elided[linenum - 1]
-        prevbrace = prev_line.rfind("{")
-        # TODO(unknown): Don't complain if line before blank line, and line after,
-        #                both start with alnums and are indented the same amount.
-        #                This ignores whitespace at the start of a namespace block
-        #                because those are not usually indented.
-        if prevbrace != -1 and prev_line[prevbrace:].find("}") == -1:
-            # OK, we have a blank line at the start of a code block.  Before we
-            # complain, we check if it is an exception to the rule: The previous
-            # non-empty line has the parameters of a function header that are indented
-            # 4 spaces (because they did not fit in a 80 column line when placed on
-            # the same line as the function name).  We also check for the case where
-            # the previous line is indented 6 spaces, which may happen when the
-            # initializers of a constructor do not fit into a 80 column line.
-            exception = False
-            if re.match(r" {6}\w", prev_line):  # Initializer list?
-                # We are looking for the opening column of initializer list, which
-                # should be indented 4 spaces to cause 6 space indentation afterwards.
-                search_position = linenum - 2
-                while search_position >= 0 and re.match(r" {6}\w", elided[search_position]):
-                    search_position -= 1
-                exception = search_position >= 0 and elided[search_position][:5] == "    :"
-            else:
-                # Search for the function arguments or an initializer list.  We use a
-                # simple heuristic here: If the line is indented 4 spaces; and we have a
-                # closing paren, without the opening paren, followed by an opening brace
-                # or colon (for initializer lists) we assume that it is the last line of
-                # a function header.  If we have a colon indented 4 spaces, it is an
-                # initializer list.
-                exception = re.match(
-                    r" {4}\w[^\(]*\)\s*(const\s*)?(\{\s*$|:)", prev_line
-                ) or re.match(r" {4}:", prev_line)
-
-            if not exception:
-                error(
-                    filename,
-                    linenum,
-                    "whitespace/blank_line",
-                    2,
-                    "Redundant blank line at the start of a code block should be deleted.",
-                )
-        # Ignore blank lines at the end of a block in a long if-else
-        # chain, like this:
-        #   if (condition1) {
-        #     // Something followed by a blank line
-        #
-        #   } else if (condition2) {
-        #     // Something else
-        #   }
-        if linenum + 1 < clean_lines.NumLines():
-            next_line = raw[linenum + 1]
-            if next_line and re.match(r"\s*}", next_line) and next_line.find("} else ") == -1:
-                error(
-                    filename,
-                    linenum,
-                    "whitespace/blank_line",
-                    3,
-                    "Redundant blank line at the end of a code block should be deleted.",
-                )
-
-        matched = re.match(r"\s*(public|protected|private):", prev_line)
-        if matched:
-            error(
-                filename,
-                linenum,
-                "whitespace/blank_line",
-                3,
-                f'Do not leave a blank line after "{matched.group(1)}:"',
-            )
-
-    # Next, check comments
-    next_line_start = 0
-    if linenum + 1 < clean_lines.NumLines():
-        next_line = raw[linenum + 1]
-        next_line_start = len(next_line) - len(next_line.lstrip())
-    CheckComment(line, filename, linenum, next_line_start, error)
-
-    # get rid of comments and strings
     line = clean_lines.elided[linenum]
+    prev_line = clean_lines.elided[linenum - 1] if linenum > 0 else ""
+    next_line = clean_lines.elided[linenum + 1] if linenum + 1 < clean_lines.NumLines() else ""
 
-    # You shouldn't have spaces before your brackets, except for C++11 attributes
-    # or maybe after 'delete []', 'return []() {};', or 'auto [abc, ...] = ...;'.
-    if re.search(r"\w\s+\[(?!\[)", line) and not re.search(r"(?:auto&?|delete|return)\s+\[", line):
-        error(filename, linenum, "whitespace/braces", 5, "Extra space before [")
+    # Check for blank lines around blocks
+    if re.match(r'\s*{\s*$', line) and IsBlankLine(prev_line):
+        error(filename, linenum, 'whitespace/blank_line', 4,
+              'Do not start a block with a blank line')
 
-    # In range-based for, we wanted spaces before and after the colon, but
-    # not around "::" tokens that might appear.
-    if re.search(r"for *\(.*[^:]:[^: ]", line) or re.search(r"for *\(.*[^: ]:[^:]", line):
-        error(
-            filename,
-            linenum,
-            "whitespace/forcolon",
-            2,
-            "Missing space around colon in range-based for loop",
-        )
+    # Check for blank lines at end of function
+    if (re.match(r'^\s*}\s*$', line) and 
+        linenum + 1 < clean_lines.NumLines() and 
+        IsBlankLine(next_line) and
+        nesting_state.previous_stack_top and
+        isinstance(nesting_state.previous_stack_top, _FunctionState)):
+        error(filename, linenum, 'whitespace/blank_line', 4,
+              'Do not end a function with a blank line')
+
+    # Check for blank lines after access specifiers
+    if (re.match(r'\s*(public|protected|private):\s*$', prev_line) and
+        IsBlankLine(line)):
+        error(filename, linenum, 'whitespace/blank_line', 4,
+              'Do not add blank line after public/protected/private')
+
+    # Check for excessive blank lines
+    if (IsBlankLine(line) and IsBlankLine(prev_line) and
+        linenum > 1 and IsBlankLine(clean_lines.elided[linenum - 2])):
+        error(filename, linenum, 'whitespace/blank_line', 4,
+              'More than two blank lines in a row')
+
+    # Check for two spaces between code and comments
+    if '//' in line:
+        match = re.match(r'^(.*?[^ \t])[ \t]*(//.*)$', line)
+        if match and len(match.group(1)) > 0 and not match.group(1).endswith('  '):
+            error(filename, linenum, 'whitespace/comments', 2,
+                  'Should have two spaces between code and comments')
 
 
 def CheckOperatorSpacing(filename, clean_lines, linenum, error):
