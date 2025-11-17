@@ -1869,32 +1869,6 @@ def Error(filename, linenum, category, confidence, message):
         and 1 meaning that it could be a legitimate construct.
       message: The error message.
     """
-    if _ShouldPrintError(category, confidence, filename, linenum):
-        _cpplint_state.IncrementErrorCount(category)
-        if _cpplint_state.output_format == "vs7":
-            _cpplint_state.PrintError(
-                f"{filename}({linenum}): error cpplint: [{category}] {message} [{confidence}]\n"
-            )
-        elif _cpplint_state.output_format == "eclipse":
-            sys.stderr.write(
-                f"{filename}:{linenum}: warning: {message}  [{category}] [{confidence}]\n"
-            )
-        elif _cpplint_state.output_format == "junit":
-            _cpplint_state.AddJUnitFailure(filename, linenum, message, category, confidence)
-        elif _cpplint_state.output_format in ["sed", "gsed"]:
-            if message in _SED_FIXUPS:
-                sys.stdout.write(
-                    f"{_cpplint_state.output_format} -i"
-                    f" '{linenum}{_SED_FIXUPS[message]}' {filename}"
-                    f" # {message}  [{category}] [{confidence}]\n"
-                )
-            else:
-                sys.stderr.write(
-                    f'# {filename}:{linenum}:  "{message}"  [{category}] [{confidence}]\n'
-                )
-        else:
-            final_message = f"{filename}:{linenum}:  {message}  [{category}] [{confidence}]\n"
-            sys.stderr.write(final_message)
 
 
 # Matches standard C++ escape sequences per 2.13.2.3 of the C++ standard.
