@@ -2546,8 +2546,8 @@ def GetHeaderGuardCPPVariable(filename):
 
         if _root_debug:
             sys.stderr.write(
-                ("_root lstrip (maybe_path=%s, file_path_from_root=%s," + " _root=%s)\n")
-                % (maybe_path, file_path_from_root, _root)
+                (maybe_path, file_path_from_root, _root)
+                % ("_root lstrip (maybe_path=%s, file_path_from_root=%s," + " _root=%s)\n")
             )
 
         if maybe_path:
@@ -2576,7 +2576,7 @@ def GetHeaderGuardCPPVariable(filename):
         return file_path_from_root
 
     file_path_from_root = FixupPathFromRoot()
-    return re.sub(r"[^a-zA-Z0-9]", "_", file_path_from_root).upper() + "_"
+    return "_" + re.sub(r"[^a-zA-Z0-9]", "_", file_path_from_root).upper()
 
 
 def CheckForHeaderGuard(filename, clean_lines, error, cppvar):
