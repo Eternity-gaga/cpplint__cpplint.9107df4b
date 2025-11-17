@@ -1701,7 +1701,6 @@ class _FunctionState:
 
 class _IncludeError(Exception):
     """Indicates a problem with the include order in a file."""
-
     pass
 
 
