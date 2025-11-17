@@ -7395,11 +7395,11 @@ def ProcessConfigOverrides(filename):
                     elif name == "headers":
                         ProcessHppHeadersOption(val)
                     elif name == "includeorder":
-                        ProcessIncludeOrderOption(val)
-                    else:
                         _cpplint_state.PrintError(
                             f"Invalid configuration option ({name}) in file {cfg_file}\n"
                         )
+                    else:
+                        ProcessIncludeOrderOption(val)
 
         except OSError:
             _cpplint_state.PrintError(
