@@ -5023,10 +5023,7 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
     # We also check "if" blocks here, since an empty conditional block
     # is likely an error.
     line = clean_lines.elided[linenum]
-    matched = re.match(r"\s*(for|while|if)\s*\(", line)
     if matched:
-        # Find the end of the conditional expression.
-        (end_line, end_linenum, end_pos) = CloseExpression(clean_lines, linenum, line.find("("))
 
         # Output warning if what follows the condition expression is a semicolon.
         # No warning for all other cases, including whitespace or newline, since we
@@ -5061,13 +5058,10 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
                 if re.search(r"^(?!\s*$)", opening_line_fragment):
                     # Conditional has no brackets.
                     return
-                opening_linenum += 1
                 if opening_linenum == len(clean_lines.elided):
                     # Couldn't find conditional's opening { or any code before EOF.
                     return
                 opening_line_fragment = clean_lines.elided[opening_linenum]
-            # Set opening_line (opening_line_fragment may not be entire opening line).
-            opening_line = clean_lines.elided[opening_linenum]
 
             # Find the position of the closing }.
             opening_pos = opening_line_fragment.find("{")
@@ -5095,10 +5089,8 @@ def CheckEmptyBlockBody(filename, clean_lines, linenum, error):
                 bodylist.extend(clean_lines.raw_lines[opening_linenum + 1 : closing_linenum])
                 # Closing line before the }. Won't (and can't) have comments.
                 bodylist.append(clean_lines.elided[closing_linenum][: closing_pos - 1])
-                body = "\n".join(bodylist)
             else:
-                # If statement has brackets and fits on a single line.
-                body = opening_line[opening_pos + 1 : closing_pos - 1]
+                pass
 
             # Check if the body is empty
             if not _EMPTY_CONDITIONAL_BODY_PATTERN.search(body):
