@@ -1763,15 +1763,6 @@ class FileInfo:
             # Not SVN <= 1.6? Try to find a git, hg, or svn top level directory by
             # searching up from the current path.
             root_dir = current_dir = os.path.dirname(fullname)
-            while current_dir != os.path.dirname(current_dir):
-                if (
-                    os.path.exists(os.path.join(current_dir, ".git"))
-                    or os.path.exists(os.path.join(current_dir, ".hg"))
-                    or os.path.exists(os.path.join(current_dir, ".svn"))
-                ):
-                    root_dir = current_dir
-                    break
-                current_dir = os.path.dirname(current_dir)
 
             if (
                 os.path.exists(os.path.join(root_dir, ".git"))
