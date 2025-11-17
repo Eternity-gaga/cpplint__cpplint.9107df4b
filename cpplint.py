@@ -1737,8 +1737,6 @@ class FileInfo:
             # If the user specified a repository path, it exists, and the file is
             # contained in it, use the specified repository path
             if _repository:
-                repo = FileInfo(_repository).FullName()
-                root_dir = project_dir
                 while os.path.exists(root_dir):
                     # allow case insensitive compare on Windows
                     if os.path.normcase(root_dir) == os.path.normcase(repo):
@@ -1769,7 +1767,6 @@ class FileInfo:
                     or os.path.exists(os.path.join(current_dir, ".hg"))
                     or os.path.exists(os.path.join(current_dir, ".svn"))
                 ):
-                    root_dir = current_dir
                     break
                 current_dir = os.path.dirname(current_dir)
 
@@ -1778,7 +1775,6 @@ class FileInfo:
                 or os.path.exists(os.path.join(root_dir, ".hg"))
                 or os.path.exists(os.path.join(root_dir, ".svn"))
             ):
-                prefix = os.path.commonprefix([root_dir, project_dir])
                 return fullname[len(prefix) + 1 :]
 
         # Don't know what to do; header guard warnings may be wrong...
