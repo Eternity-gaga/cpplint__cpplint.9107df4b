@@ -247,8 +247,7 @@ int sout_AccessOutSeek (sout_access_out_t *out, off_t offset)
     vlc_assert_unreachable ();
 }
 
-ssize_t sout_AccessOutWrite (sout_access_out_t *out, block_t *block)
-{
+ssize_t sout_AccessOutWrite (sout_access_out_t *out, block_t *block) {
     VLC_UNUSED (out); VLC_UNUSED (block);
     vlc_assert_unreachable ();
 }
