@@ -1515,47 +1515,50 @@ class _CppLintState:
         self._junit_failures.append((filename, linenum, message, category, confidence))
 
     def FormatJUnitXML(self):
-        num_errors = len(self._junit_errors)
-        num_failures = len(self._junit_failures)
+        """Formats the collected errors and failures into JUnit XML format.
 
-        testsuite = xml.etree.ElementTree.Element("testsuite")
-        testsuite.attrib["errors"] = str(num_errors)
-        testsuite.attrib["failures"] = str(num_failures)
-        testsuite.attrib["name"] = "cpplint"
-
-        if num_errors == 0 and num_failures == 0:
-            testsuite.attrib["tests"] = str(1)
-            xml.etree.ElementTree.SubElement(testsuite, "testcase", name="passed")
-
+        Returns:
+            str: The JUnit XML report as a string.
+        """
+        # Create the XML structure
+        xml_parts = []
+        xml_parts.append('<?xml version="1.0" encoding="UTF-8"?>')
+        xml_parts.append('<testsuites>')
+        xml_parts.append('<testsuite name="cpplint" tests="1" failures="{}">'.format(
+            len(self._junit_failures)))
+    
+        # Add test cases for failures
+        for failure in self._junit_failures:
+            filename, linenum, message, category, confidence = failure
+            xml_parts.append(
+                '<testcase name="{}:{}" classname="{}">'.format(
+                    filename, linenum, category))
+            xml_parts.append(
+                '<failure message="{}:{} {} [{}]">'.format(
+                    filename, linenum, message, category))
+            xml_parts.append('{}:{}: {} [{}] [{}]'.format(
+                filename, linenum, message, category, confidence))
+            xml_parts.append('</failure>')
+            xml_parts.append('</testcase>')
+    
+        # Add test case for errors (non-failure messages)
+        if self._junit_errors:
+            xml_parts.append('<testcase name="cpplint_errors" classname="cpplint">')
+            xml_parts.append('<error message="cpplint reported {} error(s)">'.format(
+                len(self._junit_errors)))
+            for error in self._junit_errors:
+                xml_parts.append(error.replace('&', '&amp;')
+                               .replace('<', '&lt;')
+                               .replace('>', '&gt;'))
+            xml_parts.append('</error>')
+            xml_parts.append('</testcase>')
         else:
-            testsuite.attrib["tests"] = str(num_errors + num_failures)
-            if num_errors > 0:
-                testcase = xml.etree.ElementTree.SubElement(testsuite, "testcase")
-                testcase.attrib["name"] = "errors"
-                error = xml.etree.ElementTree.SubElement(testcase, "error")
-                error.text = "\n".join(self._junit_errors)
-            if num_failures > 0:
-                # Group failures by file
-                failed_file_order = []
-                failures_by_file = {}
-                for failure in self._junit_failures:
-                    failed_file = failure[0]
-                    if failed_file not in failed_file_order:
-                        failed_file_order.append(failed_file)
-                        failures_by_file[failed_file] = []
-                    failures_by_file[failed_file].append(failure)
-                # Create a testcase for each file
-                for failed_file in failed_file_order:
-                    failures = failures_by_file[failed_file]
-                    testcase = xml.etree.ElementTree.SubElement(testsuite, "testcase")
-                    testcase.attrib["name"] = failed_file
-                    failure = xml.etree.ElementTree.SubElement(testcase, "failure")
-                    template = "{0}: {1} [{2}] [{3}]"
-                    texts = [template.format(f[1], f[2], f[3], f[4]) for f in failures]
-                    failure.text = "\n".join(texts)
-
-        xml_decl = '<?xml version="1.0" encoding="UTF-8" ?>\n'
-        return xml_decl + xml.etree.ElementTree.tostring(testsuite, "utf-8").decode("utf-8")
+            xml_parts.append('<testcase name="cpplint" classname="cpplint"/>')
+    
+        xml_parts.append('</testsuite>')
+        xml_parts.append('</testsuites>')
+    
+        return '\n'.join(xml_parts)
 
 
 _cpplint_state = _CppLintState()
