@@ -1779,7 +1779,7 @@ class FileInfo:
                 or os.path.exists(os.path.join(root_dir, ".svn"))
             ):
                 prefix = os.path.commonprefix([root_dir, project_dir])
-                return fullname[len(prefix) + 1 :]
+                return fullname[1 + len(prefix) :]
 
         # Don't know what to do; header guard warnings may be wrong...
         return fullname
