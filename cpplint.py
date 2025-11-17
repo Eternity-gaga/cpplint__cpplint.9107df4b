@@ -1393,48 +1393,37 @@ class _IncludeState:
 
 
 class _CppLintState:
-    """Maintains module-wide state.."""
+    """Maintains module-wide state for cpplint."""
 
     def __init__(self):
-        self.verbose_level = 1  # global setting.
-        self.error_count = 0  # global count of reported errors
-        # filters to apply when emitting error messages
+        """Initializes the state with default values."""
+        self.error_count = 0
         self.filters = _DEFAULT_FILTERS[:]
-        # backup of filter list. Used to restore the state after each file.
-        self._filters_backup = self.filters[:]
-        self.counting = "total"  # In what way are we counting errors?
-        self.errors_by_category = {}  # string to int dict storing error counts
-        self.quiet = False  # Suppress non-error messages?
-
-        # output format:
-        # "emacs" - format that emacs can parse (default)
-        # "eclipse" - format that eclipse can parse
-        # "vs7" - format that Microsoft Visual Studio 7 can parse
-        # "junit" - format that Jenkins, Bamboo, etc can parse
-        # "sed" - returns a gnu sed command to fix the problem
-        # "gsed" - like sed, but names the command gsed, e.g. for macOS homebrew users
-        self.output_format = "emacs"
-
-        # For JUnit output, save errors and failures until the end so that they
-        # can be written into the XML
-        self._junit_errors = []
-        self._junit_failures = []
+        self.backup_filters = []
+        self.verbose_level = 1
+        self.output_format = 'emacs'
+        self.quiet = False
+        self.counting = 'total'
+        self.errors_by_category = collections.defaultdict(int)
+        self.junit_errors = []
 
     def SetOutputFormat(self, output_format):
         """Sets the output format for errors."""
+        old_format = self.output_format
         self.output_format = output_format
+        return old_format
 
     def SetQuiet(self, quiet):
         """Sets the module's quiet settings, and returns the previous setting."""
-        last_quiet = self.quiet
+        old_quiet = self.quiet
         self.quiet = quiet
-        return last_quiet
+        return old_quiet
 
     def SetVerboseLevel(self, level):
         """Sets the module's verbosity, and returns the previous setting."""
-        last_verbose_level = self.verbose_level
+        old_level = self.verbose_level
         self.verbose_level = level
-        return last_verbose_level
+        return old_level
 
     def SetCountingStyle(self, counting_style):
         """Sets the module's counting options."""
@@ -1442,120 +1431,91 @@ class _CppLintState:
 
     def SetFilters(self, filters):
         """Sets the error-message filters.
-
-        These filters are applied when deciding whether to emit a given
-        error message.
-
+        
         Args:
-          filters: A string of comma-separated filters (eg "+whitespace/indent").
-                   Each filter should start with + or -; else we die.
-
-        Raises:
-          ValueError: The comma-separated filters did not all start with '+' or '-'.
-                      E.g. "-,+whitespace,-whitespace/indent,whitespace/badfilter"
+          filters: A string of comma-separated filters (e.g. "+whitespace/indent").
+                   Each filter should start with + or -; else raises ValueError.
         """
-        # Default filters always have less priority than the flag ones.
-        self.filters = _DEFAULT_FILTERS[:]
-        self.AddFilters(filters)
+        filters = filters.split(',')
+        for filt in filters:
+            if not (filt.startswith('+') or filt.startswith('-')):
+                raise ValueError('Every filter must start with + or -')
+        self.filters = filters
 
     def AddFilters(self, filters):
         """Adds more filters to the existing list of error-message filters."""
-        for filt in filters.split(","):
-            clean_filt = filt.strip()
-            if clean_filt:
-                self.filters.append(clean_filt)
-        for filt in self.filters:
-            if not filt.startswith(("+", "-")):
-                msg = f"Every filter in --filters must start with + or - ({filt} does not)"
-                raise ValueError(msg)
+        self.filters.extend(filters.split(','))
 
     def BackupFilters(self):
         """Saves the current filter list to backup storage."""
-        self._filters_backup = self.filters[:]
+        self.backup_filters = self.filters[:]
 
     def RestoreFilters(self):
         """Restores filters previously backed up."""
-        self.filters = self._filters_backup[:]
+        self.filters = self.backup_filters
 
     def ResetErrorCounts(self):
         """Sets the module's error statistic back to zero."""
         self.error_count = 0
-        self.errors_by_category = {}
+        self.errors_by_category.clear()
 
     def IncrementErrorCount(self, category):
         """Bumps the module's error statistic."""
         self.error_count += 1
-        if self.counting in ("toplevel", "detailed"):
-            if self.counting != "detailed":
-                category = category.split("/")[0]
-            if category not in self.errors_by_category:
-                self.errors_by_category[category] = 0
-            self.errors_by_category[category] += 1
+        self.errors_by_category[category] += 1
 
     def PrintErrorCounts(self):
         """Print a summary of errors by category, and the total."""
-        for category, count in sorted(dict.items(self.errors_by_category)):
-            self.PrintInfo(f"Category '{category}' errors found: {count}\n")
-        if self.error_count > 0:
-            self.PrintInfo(f"Total errors found: {self.error_count}\n")
+        for category, count in sorted(self.errors_by_category.items()):
+            self.PrintError(f'Category \'{category}\' errors found: {count}\n')
+        self.PrintError(f'Total errors found: {self.error_count}\n')
 
     def PrintInfo(self, message):
-        # _quiet does not represent --quiet flag.
-        # Hide infos from stdout to keep stdout pure for machine consumption
-        if not _quiet and self.output_format not in _MACHINE_OUTPUTS:
-            sys.stdout.write(message)
+        """Prints an informational message to stderr unless quiet mode is on."""
+        if not self.quiet:
+            sys.stderr.write(message)
 
     def PrintError(self, message):
-        if self.output_format == "junit":
-            self._junit_errors.append(message)
-        else:
+        """Prints an error message to stderr unless quiet mode is on."""
+        if not self.quiet:
             sys.stderr.write(message)
 
     def AddJUnitFailure(self, filename, linenum, message, category, confidence):
-        self._junit_failures.append((filename, linenum, message, category, confidence))
+        """Adds a JUnit test failure for XML output."""
+        self.junit_errors.append({
+            'filename': filename,
+            'linenum': linenum,
+            'message': message,
+            'category': category,
+            'confidence': confidence
+        })
 
     def FormatJUnitXML(self):
-        num_errors = len(self._junit_errors)
-        num_failures = len(self._junit_failures)
+        """Formats the collected errors as JUnit XML."""
+        if not self.junit_errors:
+            return ''
 
-        testsuite = xml.etree.ElementTree.Element("testsuite")
-        testsuite.attrib["errors"] = str(num_errors)
-        testsuite.attrib["failures"] = str(num_failures)
-        testsuite.attrib["name"] = "cpplint"
-
-        if num_errors == 0 and num_failures == 0:
-            testsuite.attrib["tests"] = str(1)
-            xml.etree.ElementTree.SubElement(testsuite, "testcase", name="passed")
-
-        else:
-            testsuite.attrib["tests"] = str(num_errors + num_failures)
-            if num_errors > 0:
-                testcase = xml.etree.ElementTree.SubElement(testsuite, "testcase")
-                testcase.attrib["name"] = "errors"
-                error = xml.etree.ElementTree.SubElement(testcase, "error")
-                error.text = "\n".join(self._junit_errors)
-            if num_failures > 0:
-                # Group failures by file
-                failed_file_order = []
-                failures_by_file = {}
-                for failure in self._junit_failures:
-                    failed_file = failure[0]
-                    if failed_file not in failed_file_order:
-                        failed_file_order.append(failed_file)
-                        failures_by_file[failed_file] = []
-                    failures_by_file[failed_file].append(failure)
-                # Create a testcase for each file
-                for failed_file in failed_file_order:
-                    failures = failures_by_file[failed_file]
-                    testcase = xml.etree.ElementTree.SubElement(testsuite, "testcase")
-                    testcase.attrib["name"] = failed_file
-                    failure = xml.etree.ElementTree.SubElement(testcase, "failure")
-                    template = "{0}: {1} [{2}] [{3}]"
-                    texts = [template.format(f[1], f[2], f[3], f[4]) for f in failures]
-                    failure.text = "\n".join(texts)
-
-        xml_decl = '<?xml version="1.0" encoding="UTF-8" ?>\n'
-        return xml_decl + xml.etree.ElementTree.tostring(testsuite, "utf-8").decode("utf-8")
+        errors = self.junit_errors
+        xml = []
+        xml.append('<?xml version="1.0" encoding="UTF-8"?>')
+        xml.append('<testsuites>')
+        xml.append('<testsuite name="cpplint" tests="%d" failures="%d">' % 
+                  (len(errors), len(errors)))
+        
+        for error in errors:
+            xml.append('<testcase name="%s:%d">' % (error['filename'], error['linenum']))
+            xml.append('<failure message="%s:%d: %s [%s] [%d]">' % (
+                error['filename'],
+                error['linenum'],
+                error['message'],
+                error['category'],
+                error['confidence']))
+            xml.append('</failure>')
+            xml.append('</testcase>')
+        
+        xml.append('</testsuite>')
+        xml.append('</testsuites>')
+        return '\n'.join(xml)
 
 
 _cpplint_state = _CppLintState()
