@@ -6860,8 +6860,6 @@ def FilesBelongToSameModule(filename_cc, filename_h):
         return (False, "")
 
     fileinfo_h = FileInfo(filename_h)
-    if not IsHeaderExtension(fileinfo_h.Extension().lstrip(".")):
-        return (False, "")
 
     filename_cc = filename_cc[: -(len(fileinfo_cc.Extension()))]
     matched_test_suffix = re.search(_TEST_FILE_SUFFIX, fileinfo_cc.BaseName())
@@ -6872,8 +6870,6 @@ def FilesBelongToSameModule(filename_cc, filename_h):
     filename_cc = filename_cc.replace("/internal/", "/")
 
     filename_h = filename_h[: -(len(fileinfo_h.Extension()))]
-    if filename_h.endswith("-inl"):
-        filename_h = filename_h[: -len("-inl")]
     filename_h = filename_h.replace("/public/", "/")
     filename_h = filename_h.replace("/internal/", "/")
 
