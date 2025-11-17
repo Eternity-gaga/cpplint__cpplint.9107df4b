@@ -264,10 +264,9 @@ session_descriptor_t *sout_AnnounceRegisterSDP (vlc_object_t *obj,
 }
 
 #undef sout_AnnounceUnRegister
-void sout_AnnounceUnRegister (vlc_object_t *obj, session_descriptor_t *d)
-{
-    VLC_UNUSED (obj); VLC_UNUSED (d);
-    vlc_assert_unreachable ();
+void sout_AnnounceUnRegister (vlc_object_t *obj, session_descriptor_t *d) {
+    VLC_UNUSED (d);
+    msg_Err (obj, "SDP export not compiled-in!");
 }
 
 #undef sout_EncoderCreate
