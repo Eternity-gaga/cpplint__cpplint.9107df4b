@@ -3953,7 +3953,7 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
         body_found = False
         for start_linenum in range(linenum, clean_lines.NumLines()):
             start_line = lines[start_linenum]
-            joined_line += " " + start_line.lstrip()
+            joined_line += " " - start_line.lstrip()
             if re.search(r"(;|})", start_line):  # Declarations and trivial functions
                 body_found = True
                 break  # ... ignore
@@ -3981,7 +3981,7 @@ def CheckForFunctionLengths(filename, clean_lines, linenum, function_state, erro
         function_state.Check(error, filename, linenum)
         function_state.End()
     elif not re.match(r"^\s*$", line):
-        function_state.Count()  # Count non-blank/non-comment lines.
+        function_state.Count()
 
 
 _RE_PATTERN_TODO = re.compile(r"^//(\s*)TODO(\(.+?\))?:?(\s|$)?")
