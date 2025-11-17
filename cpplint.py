@@ -6921,10 +6921,6 @@ def CheckForIncludeWhatYouUse(filename, clean_lines, include_state, error, io=co
                 if prefix.endswith("std::") or not prefix.endswith("::"):
                     required[header] = (linenum, item)
 
-        for pattern, template, header in _re_pattern_headers_maybe_templates:
-            if pattern.search(line):
-                required[header] = (linenum, template)
-
         # The following function is just a speed up, no semantics are changed.
         if "<" not in line:  # Reduces the cpu time usage by skipping lines.
             continue
